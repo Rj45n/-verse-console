@@ -14,3 +14,4 @@ web/missions.json
 web/vaisseaux.json
 /equipement.json
 journal.log*
+*.sauvegarde.xml

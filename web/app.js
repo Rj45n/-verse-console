@@ -163,26 +163,28 @@ function cockpit(t, evenements) {
   $('v-g').textContent = i ? num(i.speed) : env ? num(env.external_temperature, 0, '°C') : ''; $('l-g').textContent = i ? 'm/s' : env ? 'Dehors' : '';
   $('v-d').textContent = i ? dist(mesure(i.altitude) ? i.altitude : i.radar_altitude) : vit ? num(vit.gravity, 2, 'G') : ''; $('l-d').textContent = i ? (mesure(i.altitude) ? 'Altitude' : 'Hauteur sol') : vit ? 'Gravité' : '';
 
-  blocs('gauche', [
+  const zones = {};
+  zones.gauche = [
     i && { titre: 'Propulsion', rang: [J('Hydrogène', i.hydrogen_fuel), L('Hydrogène vide dans', Vol.environ(Vol.h2()) || '–'), i.quantum_fuel !== undefined && J('Carburant quantum', i.quantum_fuel), J(i.boost?.critical ? 'Boost critique' : i.boost?.engaged ? 'Boost engagé' : 'Boost', i.boost?.reserves), i.g_meter && J('Force G', i.g_meter.max ? Math.abs(i.g_meter.current / i.g_meter.max) : 0, `${num(i.g_meter.current, 1)} G, max ${num(i.g_meter.max, 1)}`, true), L('Vitesse verticale', num(i.vertical_speed_indicator, 1, 'm/s')), L('Hauteur sol', dist(i.radar_altitude))].filter(Boolean) },
-    vit && { titre: 'Pilote', rang: [jg('Santé', vit.health), jg('Oxygène', vit.oxygen), jg('Satiété', vit.hunger), jg('Hydratation', vit.thirst), L('Pouls', num(vit.heart_rate, 0, 'bpm')), L('Température', num(vit.body_temperature?.current, 1, '°C'))].filter(Boolean) }]);
+    vit && { titre: 'Pilote', rang: [jg('Santé', vit.health), jg('Oxygène', vit.oxygen), jg('Satiété', vit.hunger), jg('Hydratation', vit.thirst), L('Pouls', num(vit.heart_rate, 0, 'bpm')), L('Température', num(vit.body_temperature?.current, 1, '°C'))].filter(Boolean) }];
   const lieu = e?.location, c = e?.tracked_contract?.details;
   const pannes = an ? Object.entries(SYSTEMES).map(([k, n]) => [n, fin(an[k], 'ANNUNCIATOR_STATE_')]).filter(([, s]) => /^M(IN|AJ)OR/.test(s)) : [];
-  blocs('droite', [
+  zones.droite = [
     v && (v.health !== undefined || pannes.length) && { titre: 'Dégâts', rang: [v.health !== undefined && J('Coque', v.health), ...pannes.map(([n, s]) => L(n, s.startsWith('MAJOR') ? 'Alerte majeure' : 'Alerte mineure')), v.health < .995 && L('Pièces touchées', 'Non transmises par le jeu')].filter(Boolean) },
     !v && dernier && { titre: 'Dernier vaisseau', rang: [L('Modèle', dernier.nom), dernier.sante !== undefined && J('Coque', dernier.sante), L('Relevé à', new Date(dernier.t).toLocaleTimeString(Langue.region))].filter(Boolean) },
     v && { titre: 'Vaisseau', rang: [v.master_mode && L('Mode', (MODES[fin(v.master_mode.mode, 'VEHICLE_MASTER_MODE_')] || '–') + (v.master_mode.spooled ? '' : ', en préparation'), 'mode'), vol?.state?.gear && L('Train', DEPLOI[fin(vol.state.gear, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_')] || '–', 'train'), vol?.state?.vtol && L('VTOL', DEPLOI[fin(vol.state.vtol, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_')] || '–', 'vtol'), vol?.state && L('Posé', vol.state.is_landed ? 'Oui' : 'Non'), v.doors && L('Portes', v.doors.open_state.endsWith('OPENED') ? 'Ouvertes' : 'Fermées', 'portes'), v.doors && L('Verrous', v.doors.lock_state.endsWith('_LOCKED') ? 'Verrouillés' : 'Ouverts', 'verrous'), L('Feux', v.lights_enabled ? 'Allumés' : 'Éteints', 'feux'), taille && L('Dimensions', `${num(taille[0], taille[0] % 1 ? 1 : 0)} × ${num(taille[1], taille[1] % 1 ? 1 : 0)} × ${num(taille[2], taille[2] % 1 ? 1 : 0)} m`)].filter(Boolean) },
     q && { titre: 'Quantum', rang: [L('État', QT[fin(q.state, 'QUANTUM_TRAVEL_STATE_')] || '–'), J('Montée en charge', q.spool_ratio, undefined, true), J('Calibration', q.calibration_ratio, undefined, true), q.destination && L('Destination', q.destination.display_name), q.eta_seconds !== undefined && L('Arrivée dans', duree(q.eta_seconds)), q.remaining_distance_m !== undefined && L('Distance', dist(q.remaining_distance_m))].filter(Boolean) },
-    !v && lieu && { titre: 'Position', rang: position(lieu, e) }]);
+    !v && lieu && { id: 'Position à pied', titre: 'Position', rang: position(lieu, e) }];
   const reg = (o, noms) => ({ t: 'i', nom: '', liste: Object.entries(noms).filter(([k]) => k in o).map(([k, n]) => [n, typeof o[k] === 'object' ? (o[k].enabled ? o[k].active : null) : o[k], k]) });
-  blocs('soute', [
-    v && lieu && { titre: 'Position', rang: position(lieu, e) },
+  zones.soute = [
+    v && lieu && { id: 'Position à bord', titre: 'Position', rang: position(lieu, e) },
     vol?.settings && { titre: 'Assistances de vol', rang: [reg(vol.settings, VOL)] },
     v?.power && { titre: 'Énergie', rang: [reg(v.power, ENERGIE)] },
     w && { titre: w.preset_name ? `Armement, ${w.preset_name}` : 'Armement', rang: [...(w.weapons || []).map((x, k) => L((x.name || 'Arme ' + (k + 1)).replace(/_\d{6,}$/, '').replace(/_/g, ' '), x.ready_to_fire ? 'Prête' : x.is_powered ? 'Bloquée' : 'Éteinte')), ...(w.countermeasures || []).map(x => L(x.type.endsWith('DECOY') ? 'Leurres' : 'Paillettes', num(x.amount))), w.settings && reg(w.settings, ARMES)].filter(Boolean) },
     c && { titre: 'Contrat suivi', rang: [L('Mission', c.title), c.giver_name && L('Donneur', c.giver_name), c.current_objective && L('Objectif', c.current_objective.text), J('Avancement', c.objectives_total ? c.objectives_completed / c.objectives_total : 0, `${c.objectives_completed} / ${c.objectives_total}`, true), c.ends_at_unix_ms && L('Temps restant', duree((c.ends_at_unix_ms - Date.now()) / 1000))].filter(Boolean) },
     dbg && { titre: 'Performances', rang: [L('Images par seconde', num(dbg.fps)), dbg.vram && J('Mémoire vidéo', dbg.vram.budget_mb ? dbg.vram.used_mb / dbg.vram.budget_mb : 0, `${num(dbg.vram.used_mb / 1024, 1)} / ${num(dbg.vram.budget_mb / 1024, 1)} Go`, true), dbg.network && L('Latence', num(dbg.network.ping_ms, 0, 'ms')), dbg.network && L('Perte de paquets', num(dbg.network.packet_loss_percent, 1, '%')), dbg.server && L('Serveur', num(dbg.server.fps, 1, 'ips')), dbg.shard_name && L('Shard', dbg.shard_name)].filter(Boolean) },
-    evenements.length && { titre: 'Derniers événements', rang: evenements.slice(-6).reverse().map(x => L(new Date(x.t).toLocaleTimeString(Langue.region), EVT[fin(x.type, 'GAME_EVENT_TYPE_')] || x.type)) }]);
+    evenements.length && { titre: 'Derniers événements', rang: evenements.slice(-6).reverse().map(x => L(new Date(x.t).toLocaleTimeString(Langue.region), EVT[fin(x.type, 'GAME_EVENT_TYPE_')] || x.type)) }];
+  for (const [h, l] of Object.entries(typeof Rangement === 'undefined' ? zones : Rangement.placer(zones))) blocs(h, l);
 }
 const position = (l, e) => [L('Lieu', l.hierarchy?.map(h => h.display_name).filter((n, i, t) => n !== t[i - 1]).join(' › ') || 'Inconnu'), L('Juridiction', l.jurisdiction?.display_name || 'Aucune'), L('Zone d\u2019armistice', l.armistice_zone ? 'Oui' : 'Non'), L('CrimeStat', e.crime_stat), L('Solde', memoire.discret ? 'Masqué' : num(e.uec_balance, 0, 'aUEC')), e.crew_role && fin(e.crew_role, 'ACTOR_CREW_ROLE_') !== 'UNSPECIFIED' && L('Rôle', ROLE[fin(e.crew_role, 'ACTOR_CREW_ROLE_')]), e.operator_mode && OPER[fin(e.operator_mode, 'ACTOR_OPERATOR_MODE_')] && L('Poste', OPER[fin(e.operator_mode, 'ACTOR_OPERATOR_MODE_')])].filter(Boolean);
 

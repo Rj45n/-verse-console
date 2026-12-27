@@ -28,6 +28,8 @@
 
 ![Compras](captures/achats.png)
 
+![Ordenar la pantalla](captures/rangement.png)
+
 <sub>Capturas del modo demo, con datos de ejemplo e interfaz en inglés. Imágenes de Star Citizen Wiki, recortadas por la interfaz: nave de [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), equipo de [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) y Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Las capturas de la cabina y del piloto se comparten bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Por qué te gustará
@@ -41,6 +43,7 @@
 Gratuito y no oficial, para uso personal y no comercial. Lee `GameTelemetryService` (127.0.0.1:2942) y puede consultar starcitizen-api.com.
 
 ## Novedades
+- **1.9.0**: Paneles que se pueden mover y ocultar, aviso opcional de nuevas versiones y ayuda para activar Game Telemetry.
 - **1.8.0**: Compras: dónde comprar naves, armas, armaduras, componentes y otros artículos, dónde alquilar naves y qué puedes pagar.
 - **1.7.0**: Historial de tus muertes, con el minuto anterior a cada una, y de tus naves: tiempo a bordo, tiempo en vuelo, saltos y pérdidas.
 - **1.6.0**: Alertas ajustables: voz, sonido, ambos, solo pantalla o nada para cada una, con tus propios niveles, un botón de prueba y repetición de las alertas graves. Los temporizadores terminados suenan ahora aunque la voz esté desactivada.
@@ -71,6 +74,9 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
 - **Alertas**: misil, casco, escudos, combustible, oxígeno, armisticio, llegada. Con voz si la activas. Nunca envían órdenes. Elige para cada una: voz, sonido, solo pantalla o nada, y ajusta el nivel de diez de ellas. Las alertas graves pueden repetirse.
 - **Historial**: cada muerte con su lugar, su causa probable y el último minuto en curvas (casco, escudos, salud, oxígeno, velocidad), y para cada nave el tiempo a bordo, el tiempo en vuelo, los saltos y las pérdidas. Las muertes y pérdidas más antiguas se leen del registro del juego. El juego no da la causa de una muerte: la consola la deduce. Todo se queda en tu PC, sin los nombres de otros jugadores.
 - **Compras**: dónde comprar unos 3.000 artículos (naves, armas, armaduras, componentes, equipo de minería, ropa) y dónde alquilar naves, primero el lugar más barato. Filtra por sección, por sistema o por lo que puedes pagar. Los precios los registran jugadores en UEX, con su antigüedad. La lista completa se descarga al hacer clic: tus búsquedas y tu saldo nunca salen de tu PC.
+- **Tu disposición**: mueve los paneles de la Cabina y de los Mandos arrastrándolos o con flechas, cámbialos de columna u ocúltalos. Cada dispositivo guarda la suya.
+- **Nuevas versiones**: si aceptas, la consola pide a GitHub el último número de versión una vez al día y muestra un enlace. Nunca descarga nada por sí sola.
+- **Puesta en marcha más sencilla**: con el juego cerrado, un clic activa Game Telemetry en los ajustes del juego, tras guardar una copia del archivo anterior junto a los datos de la consola. Otro clic usa la frase secreta del juego sin copiarla a mano. Esa copia contiene la frase secreta: no la compartas.
 - **Pedir ayuda**: en Mandos, copia un mensaje con tu lugar, tu salud y el estado de la nave. Lo pegas tú, por ejemplo en Discord: la consola no envía nada.
 - **Botones a tu gusto**: *Editar los botones* ordena, quita o añade cualquier orden del juego, según la situación. El ajuste se queda en el dispositivo.
 - **Cronología**: alertas, llegadas y aterrizajes, en orden.

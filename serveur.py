@@ -13,7 +13,7 @@ sys.path.insert(0, str(ICI / "gen"))
 import grpc
 from google.protobuf.json_format import MessageToDict
 import donnees
-import achats, historique, plans, prix
+import achats, historique, nouveautes, plans, prix, reglages_jeu
 import traces
 from equipe import RELAIS, Equipe, Refus
 import visuels
@@ -25,7 +25,7 @@ from sc.game.telemetry.v1 import api_pb2 as api, api_pb2_grpc as api_grpc
 
 FICHIERS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
             "/trois.js": ("trois.js", "text/javascript"), "/visuels.js": ("visuels.js", "text/javascript"), "/modeles3d.js": ("modeles3d.js", "text/javascript"), "/vaisseau.js": ("vaisseau.js", "text/javascript"),
-            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/achats.js": ("achats.js", "text/javascript"), "/histoire.js": ("histoire.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/veille.webm": ("veille.webm", "video/webm"), "/vol.js": ("vol.js", "text/javascript"), "/equipe.js": ("equipe.js", "text/javascript"), "/commerce.js": ("commerce.js", "text/javascript"), "/minage.js": ("minage.js", "text/javascript"), "/plans.js": ("plans.js", "text/javascript"), "/qr.js": ("qr.js", "text/javascript"), "/obs": ("obs.html", "text/html"), "/obs.js": ("obs.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
+            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/achats.js": ("achats.js", "text/javascript"), "/confort.js": ("confort.js", "text/javascript"), "/histoire.js": ("histoire.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/veille.webm": ("veille.webm", "video/webm"), "/vol.js": ("vol.js", "text/javascript"), "/equipe.js": ("equipe.js", "text/javascript"), "/commerce.js": ("commerce.js", "text/javascript"), "/minage.js": ("minage.js", "text/javascript"), "/plans.js": ("plans.js", "text/javascript"), "/qr.js": ("qr.js", "text/javascript"), "/obs": ("obs.html", "text/html"), "/obs.js": ("obs.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
             "/vaisseaux.json": ("vaisseaux.json", "application/json"), "/bio.js": ("bio.js", "text/javascript"), "/carte.js": ("carte.js", "text/javascript"), "/carte.json": ("carte.json", "application/json")}
 BASE_DISTANTE = "https://api.starcitizen-api.com"
 # Lecture seule : les seules routes d'écriture du service (DELETE /v2/me) suppriment le compte.
@@ -409,7 +409,7 @@ def page(nom, langue):
     return b.replace(b'<html lang="fr"', f'<html lang="fr" data-langue="{l}"'.encode(), 1) if l else b
 
 
-def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: None):
+def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: None, journal=lambda: None):
     hotes = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
     class Page(BaseHTTPRequestHandler):
@@ -474,6 +474,10 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                 self.envoyer(200, donnees.etat())
             elif u.path == "/api/prix":
                 self.envoyer(200, prix.etat())
+            elif u.path == "/api/version":
+                self.envoyer(200, {"version": VERSION, "choix": False, "neuve": ""} if demo else nouveautes.etat())
+            elif u.path == "/api/telemetrie":
+                self.envoyer(200, reglages_jeu.etat(journal()))
             elif u.path == "/api/achats":
                 self.envoyer(200, achats.etat())
             elif u.path == "/api/plans":
@@ -538,6 +542,10 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                 if not isinstance(d, dict):
                     raise ValueError
                 if self.path == "/api/connecter":
+                    if d.get("du_jeu") is True:  # la phrase passe du fichier du jeu au serveur, jamais par la page
+                        d["phrase"] = reglages_jeu.phrase(journal())
+                        if not d["phrase"]:
+                            return self.envoyer(400, {"erreur": "PHRASE_INVALIDE"})
                     phrase = str(d.get("phrase") or secrets.lire("phrase")).strip()
                     if not phrase or len(phrase) > 128 or not (phrase.isascii() and phrase.isprintable()):
                         return self.envoyer(400, {"erreur": "PHRASE_INVALIDE"})
@@ -561,6 +569,16 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                     return self.envoyer(200, donnees.lancer())
                 elif self.path == "/api/prix":
                     return self.envoyer(200, prix.actualiser())
+                elif self.path == "/api/version":
+                    if not isinstance(d.get("prevenir"), bool):
+                        raise ValueError
+                    return self.envoyer(200, {"version": VERSION, "choix": False, "neuve": ""} if demo else nouveautes.etat(d["prevenir"]))
+                elif self.path == "/api/telemetrie":
+                    if d.get("activer") is not True:
+                        raise ValueError
+                    faute = reglages_jeu.activer(journal(), d.get("actions") is True)
+                    traces.noter("reglages", f"Game Telemetry : {faute or 'activée à la demande du joueur'}")
+                    return self.envoyer(200, {**reglages_jeu.etat(journal()), **({"erreur": faute} if faute else {})})
                 elif self.path == "/api/achats":
                     return self.envoyer(200, achats.actualiser())
                 elif self.path == "/api/plans":
@@ -700,7 +718,7 @@ def main():
             print("Game.log introuvable : l'équipement ne sera pas affiché. Indiquez-le avec --log.")
     mobile = Mobile(o.port + 8, o.wifi_adresse, secrets)
     try:
-        web = fabriquer(liaison, secrets, o.port, o.demo, mobile, lambda: langue_jeu(o.log or trouver_log()))
+        web = fabriquer(liaison, secrets, o.port, o.demo, mobile, lambda: langue_jeu(o.log or trouver_log()), lambda: None if o.demo else o.log or trouver_log())
     except OSError:
         autre = deja_lancee(o.port, o.demo)
         if autre == VERSION:

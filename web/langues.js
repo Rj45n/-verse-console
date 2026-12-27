@@ -1043,4 +1043,42 @@ Louer|Rent|Mieten|Alquilar
 Aucun article ne correspond.|No matching item.|Kein passender Artikel.|Ningún artículo coincide.
 {0} articles|{0} items|{0} Artikel|{0} artículos
 1 article|1 item|1 Artikel|1 artículo
+Ranger l'écran|Arrange the screen|Anzeige anordnen|Ordenar la pantalla
+Écran|Screen|Anzeige|Pantalla
+Glissez un panneau par sa poignée, ou utilisez les flèches. Certains panneaux n'apparaissent que lorsqu'ils servent.|Drag a panel by its handle, or use the arrows. Some panels only appear when they are useful.|Ziehen Sie ein Feld am Griff oder nutzen Sie die Pfeile. Manche Felder erscheinen nur bei Bedarf.|Arrastre un panel por su asa o use las flechas. Algunos paneles solo aparecen cuando sirven.
+Glisser|Drag|Ziehen|Arrastrar
+Masquer|Hide|Ausblenden|Ocultar
+Afficher|Show|Einblenden|Mostrar
+À gauche|Left|Links|Izquierda
+À droite|Right|Rechts|Derecha
+En bas|Bottom|Unten|Abajo
+Au centre|Centre|Mitte|Centro
+Sur le côté|Side|Seite|Lateral
+Position à pied|Position on foot|Position zu Fuß|Posición a pie
+Position à bord|Position on board|Position an Bord|Posición a bordo
+Mesures et commandes|Readings and commands|Messwerte und Befehle|Medidas y comandos
+Journal et historique|Log and history|Flugbuch und Verlauf|Diario e historial
+Me prévenir des nouvelles versions|Tell me about new versions|Über neue Versionen informieren|Avisarme de nuevas versiones
+La version {0} est disponible, vous avez la {1}.|Version {0} is available, you have {1}.|Version {0} ist verfügbar, Sie haben {1}.|La versión {0} está disponible, usted tiene la {1}.
+Voir et télécharger|View and download|Ansehen und herunterladen|Ver y descargar
+Plus tard|Later|Später|Más tarde
+Être prévenu des nouvelles versions ? La console demandera une fois par jour le dernier numéro à GitHub, sans rien envoyer de votre partie.|Be told about new versions? The console will ask GitHub for the latest number once a day, without sending anything about your game.|Über neue Versionen informieren? Die Konsole fragt GitHub einmal am Tag nach der neuesten Nummer, ohne etwas über Ihr Spiel zu senden.|¿Avisarle de nuevas versiones? La consola pedirá a GitHub el último número una vez al día, sin enviar nada de su partida.
+Le jeu est ouvert. Fermez-le, puis réessayez.|The game is open. Close it, then try again.|Das Spiel läuft. Schließen Sie es und versuchen Sie es erneut.|El juego está abierto. Ciérrelo e inténtelo de nuevo.
+Les réglages du jeu sont introuvables.|The game settings cannot be found.|Die Spieleinstellungen wurden nicht gefunden.|No se encuentran los ajustes del juego.
+Les réglages du jeu ont un format inattendu : rien n'a été changé.|The game settings have an unexpected format: nothing was changed.|Die Spieleinstellungen haben ein unerwartetes Format: Nichts wurde geändert.|Los ajustes del juego tienen un formato inesperado: no se cambió nada.
+Windows a refusé la modification : rien n'a été changé.|Windows refused the change: nothing was changed.|Windows hat die Änderung abgelehnt: Nichts wurde geändert.|Windows rechazó el cambio: no se cambió nada.
+Rien n'a été changé.|Nothing was changed.|Nichts wurde geändert.|No se cambió nada.
+C'est activé. Lancez le jeu, entrez dans l'univers, puis revenez ici.|It is on. Start the game, enter the universe, then come back here.|Es ist aktiviert. Starten Sie das Spiel, betreten Sie das Universum und kommen Sie dann zurück.|Está activado. Inicie el juego, entre en el universo y vuelva aquí.
+Game Telemetry est coupée dans le jeu. Fermez-le pour que la console l'active, ou suivez les étapes ci-dessous.|Game Telemetry is off in the game. Close the game so the console can turn it on, or follow the steps below.|Game Telemetry ist im Spiel aus. Schließen Sie das Spiel, damit die Konsole es einschaltet, oder folgen Sie den Schritten unten.|Game Telemetry está desactivada en el juego. Ciérrelo para que la consola la active, o siga los pasos de abajo.
+Game Telemetry est coupée dans le jeu. La console peut l'activer pour vous.|Game Telemetry is off in the game. The console can turn it on for you.|Game Telemetry ist im Spiel aus. Die Konsole kann es für Sie einschalten.|Game Telemetry está desactivada en el juego. La consola puede activarla por usted.
+Game Telemetry est activée, mais le jeu n'a pas encore de phrase secrète. Suivez les étapes ci-dessous.|Game Telemetry is on, but the game has no passphrase yet. Follow the steps below.|Game Telemetry ist an, aber das Spiel hat noch keine Passphrase. Folgen Sie den Schritten unten.|Game Telemetry está activada, pero el juego aún no tiene frase secreta. Siga los pasos de abajo.
+Game Telemetry est déjà activée dans le jeu.|Game Telemetry is already on in the game.|Game Telemetry ist im Spiel bereits an.|Game Telemetry ya está activada en el juego.
+Game Telemetry est activée, mais les commandes sont coupées.|Game Telemetry is on, but commands are off.|Game Telemetry ist an, aber Befehle sind aus.|Game Telemetry está activada, pero los comandos están desactivados.
+Autoriser aussi les commandes depuis la console|Also allow commands from the console|Auch Befehle von der Konsole erlauben|Permitir también comandos desde la consola
+Activer les commandes|Turn on commands|Befehle einschalten|Activar los comandos
+Activer pour moi|Turn it on for me|Für mich einschalten|Activar por mí
+La console change seulement ces réglages dans le fichier du jeu, et garde d'abord une copie de l'ancien.|The console only changes these settings in the game file, and first keeps a copy of the old one.|Die Konsole ändert nur diese Einstellungen in der Spieldatei und sichert zuerst die alte.|La consola solo cambia estos ajustes en el archivo del juego y antes guarda una copia del anterior.
+Utiliser la phrase du jeu|Use the game's passphrase|Passphrase des Spiels verwenden|Usar la frase del juego
+La phrase du jeu est illisible. Collez-la à la main.|The game's passphrase cannot be read. Paste it yourself.|Die Passphrase des Spiels ist nicht lesbar. Fügen Sie sie selbst ein.|No se puede leer la frase del juego. Péguela a mano.
+Vérifier à nouveau|Check again|Erneut prüfen|Comprobar de nuevo
 `;

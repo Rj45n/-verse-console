@@ -337,6 +337,29 @@ class Tests(unittest.TestCase):
             with mock.patch.object(achats, "DELAI", -1): f.side_effect = OSError; r = achats.actualiser()
             self.assertEqual((r["erreur"], len(r["objets"])), ("UEX_INJOIGNABLE", 1))
 
+    def test_nouveautes(self):
+        import nouveautes; from unittest import mock
+        self.assertGreater(nouveautes.rang("v1.10.0"), nouveautes.rang("1.9.9")); self.assertEqual(nouveautes.rang("<b>9.9.9"), (0, 0, 0))
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(donnees, "DOSSIER", Path(d)), mock.patch.object(nouveautes, "VERSION", "1.8.0"), mock.patch.object(nouveautes, "demander", return_value="v1.9.0") as f:
+            self.assertIsNone(json.loads(self.req("GET", "/api/version")[1])["choix"]); nouveautes.etat(False); f.assert_not_called()  # rien sans accord
+            self.assertEqual(json.loads(self.req("POST", "/api/version", {"prevenir": True})[1])["neuve"], "1.9.0"); nouveautes.etat(); self.assertEqual(f.call_count, 1)
+            with mock.patch.object(nouveautes, "JOUR", -1): f.side_effect = OSError; self.assertEqual(nouveautes.etat()["neuve"], "1.9.0"); f.side_effect = None; f.return_value = "v1.8.0"; self.assertEqual(nouveautes.etat()["neuve"], "")
+            self.assertEqual(nouveautes.etat(False)["choix"], False); self.assertEqual(self.req("POST", "/api/version", {})[0], 400)
+
+    def test_reglages_du_jeu(self):
+        import reglages_jeu as R; from unittest import mock
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(R, "DONNEES", Path(d)):
+            log = Path(d) / "LIVE" / "Game.log"; f = log.parent / R.PROFIL; self.assertEqual(R.etat(log), {"la": False}); self.assertEqual(R.activer(log, True), "INTROUVABLE"); f.parent.mkdir(parents=True)
+            brut = b'<Attributes Version="1">\r\n <Attr name="FOV" value="90"/>\r\n <Attr name="GameTelemetryEnabled" value="0"/>\r\n <Attr name="GameTelemetryPassphrase" value="a &amp; b"/>\r\n</Attributes>\r\n'; f.write_bytes(brut)
+            with mock.patch.object(R, "ouvert", return_value=True): self.assertEqual(R.activer(log, True), "JEU_OUVERT"); self.assertEqual(f.read_bytes(), brut)
+            with mock.patch.object(R, "ouvert", return_value=False):
+                self.assertIsNone(R.activer(log, False)); self.assertEqual(f.read_bytes(), brut.replace(b'Enabled" value="0"', b'Enabled" value="1"'))  # une seule valeur change
+                self.assertEqual((Path(d) / "reglages-du-jeu.sauvegarde.xml").read_bytes(), brut); self.assertEqual(R.etat(log), {"la": True, "active": True, "actions": False, "phrase": True, "ouvert": False})
+                self.assertIsNone(R.activer(log, True)); self.assertTrue(R.etat(log)["actions"]); self.assertEqual(R.phrase(log), "a & b"); self.assertIn(b'name="FOV" value="90"', f.read_bytes())
+                f.write_bytes(b"autre chose"); self.assertEqual(R.activer(log, True), "ILLISIBLE"); self.assertEqual(f.read_bytes(), b"autre chose")
+            with mock.patch.object(R, "phrase", return_value="bonne phrase"): r = self.req("POST", "/api/connecter", {"du_jeu": True}); self.assertEqual(r[0], 200); self.assertNotIn(b"bonne", r[1]); self.phase("direct")
+            self.assertEqual(self.req("POST", "/api/connecter", {"du_jeu": True})[0], 400)
+
     def test_plans(self):
         import plans
         from unittest import mock

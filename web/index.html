@@ -29,6 +29,7 @@
 <div id="alerte" class="bandeau" role="status" hidden></div>
 <div id="eq-bandeau" class="bandeau" role="status" hidden></div>
 
+<div id="maj-bandeau" class="bandeau hors-widget" role="status" hidden></div>
 <div id="donnees-absentes" role="status" hidden><p id="da-texte"></p><button id="da-lancer">Télécharger les données</button></div>
 <main>
   <section id="cockpit" role="tabpanel">
@@ -67,14 +68,14 @@
   </section>
 
   <section id="pupitre" role="tabpanel" hidden>
-    <div class="outils"><h2 id="pu-situation"></h2><span id="pu-lieu" class="info"></span><button id="pu-aide" title="Copie un message avec votre lieu et votre état. Rien n'est envoyé : vous le collez où vous voulez.">Appel à l'aide</button><button id="pu-mini">Ouvrir la mini-fenêtre</button><button id="pu-mobile">Téléphone ou tablette</button><button id="pu-editer">Modifier les boutons</button><button id="pu-alertes">Régler les alertes</button><button id="pu-voix" aria-pressed="false">Activer la voix</button></div>
+    <div class="outils"><h2 id="pu-situation"></h2><span id="pu-lieu" class="info"></span><button id="pu-aide" title="Copie un message avec votre lieu et votre état. Rien n'est envoyé : vous le collez où vous voulez.">Appel à l'aide</button><button id="pu-mini">Ouvrir la mini-fenêtre</button><button id="pu-mobile">Téléphone ou tablette</button><button id="pu-editer">Modifier les boutons</button><button id="pu-alertes">Régler les alertes</button><button id="pu-ranger">Ranger l'écran</button><button id="pu-voix" aria-pressed="false">Activer la voix</button></div>
     <div class="deux">
-      <div><p id="pu-note" class="info" hidden>Le jeu n'envoie ni vitesse, ni carburant, ni état pour ce véhicule.</p><div id="pu-panneau"></div><button id="pu-minage" hidden>Minerais, vente et raffinage</button>
+      <div><div id="pu-bord"><p id="pu-note" class="info" hidden>Le jeu n'envoie ni vitesse, ni carburant, ni état pour ce véhicule.</p><div id="pu-panneau"></div><button id="pu-minage" hidden>Minerais, vente et raffinage</button></div>
         <div id="vols"><div class="outils"><div id="hi-vues" role="group" aria-label="Vue"><button data-vue="vols" aria-pressed="true">Journal de vol</button><button data-vue="morts" aria-pressed="false">Morts</button><button data-vue="vaisseaux" aria-pressed="false">Vaisseaux</button></div><button id="vo-export" hidden>Exporter en CSV</button><button id="vo-vider" hidden>Effacer</button></div><p id="vo-bilan" class="info"></p><div id="vo-liste"></div><div id="hi-corps" hidden></div></div></div>
       <aside>
         <div id="pu-controle" hidden><h2>Avant le décollage</h2><p id="pu-pret"></p><ul id="pu-liste"></ul></div>
-        <div><h2>Session</h2><div id="pu-session"></div><div id="pu-mvts"></div><button id="pu-raz">Nouvelle session</button></div>
-        <div><h2>Minuteries</h2><div id="pu-minuteries"></div><form id="pu-ajout"><input name="nom" placeholder="Raffinage" aria-label="Nom de la minuterie" maxlength="40"><input name="min" type="number" min="1" max="10000" placeholder="min" aria-label="Durée en minutes" required><button>Lancer</button></form></div>
+        <div id="pu-bloc-session"><h2>Session</h2><div id="pu-session"></div><div id="pu-mvts"></div><button id="pu-raz">Nouvelle session</button></div>
+        <div id="pu-bloc-minuteries"><h2>Minuteries</h2><div id="pu-minuteries"></div><form id="pu-ajout"><input name="nom" placeholder="Raffinage" aria-label="Nom de la minuterie" maxlength="40"><input name="min" type="number" min="1" max="10000" placeholder="min" aria-label="Durée en minutes" required><button>Lancer</button></form></div>
         <details id="pu-fil"><summary>Fil de la partie</summary><div id="pu-evts"></div></details>
       </aside>
     </div>
@@ -204,10 +205,11 @@
 </main>
 <p id="retour" role="status"></p>
 
-<footer><label class="langue">Langue <select id="langue"><option value="">Comme le jeu</option><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option></select></label><label class="langue case" title="Pour diffuser ou partager une capture sans montrer votre compte"><input type="checkbox" id="discret"> Mode discret : cacher mon pseudo et mon solde</label><button id="obs-voir" class="hors-widget">Affichage pour OBS</button><button id="journal-voir" class="hors-widget">Journal technique</button><span id="photos" hidden><span id="photos-etat"></span> <button id="photos-lancer">Télécharger les photos</button></span> Outil non officiel et indépendant, à usage personnel. Star Citizen est une marque de Cloud Imperium.</footer>
+<footer><label class="langue">Langue <select id="langue"><option value="">Comme le jeu</option><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option></select></label><label class="langue case" title="Pour diffuser ou partager une capture sans montrer votre compte"><input type="checkbox" id="discret"> Mode discret : cacher mon pseudo et mon solde</label><label class="langue case hors-widget"><input type="checkbox" id="maj-choix"> Me prévenir des nouvelles versions</label><button id="ranger" class="hors-widget">Ranger l'écran</button><button id="obs-voir" class="hors-widget">Affichage pour OBS</button><button id="journal-voir" class="hors-widget">Journal technique</button><span id="photos" hidden><span id="photos-etat"></span> <button id="photos-lancer">Télécharger les photos</button></span> Outil non officiel et indépendant, à usage personnel. Star Citizen est une marque de Cloud Imperium.</footer>
 
 <dialog id="dlg-jeu"><form method="dialog">
   <h2>Connecter Star Citizen</h2>
+  <div id="tj" hidden><p id="tj-etat" role="status"></p><div id="tj-choix"></div></div>
   <ol>
     <li>Dans le jeu, ouvrez Options, puis Comms, FOIP, VR &amp; Head Tracking, tout en bas de la liste.</li>
     <li>Mettez Game Telemetry sur Oui. Pour piloter depuis cette page, activez aussi Game Telemetry Actions.</li>
@@ -253,6 +255,14 @@
   <p class="info">L'oxygène et l'hydrogène alertent aussi quand la console estime qu'il en reste pour peu de temps. Le navigateur n'autorise le son qu'après un premier appui dans la page. Ce réglage est gardé sur cet appareil.</p>
   <div class="boutons"><button type="button" id="al-defaut">Rétablir</button><button value="fermer" class="fort">Fermer</button></div>
 </form></dialog>
+<dialog id="dlg-ranger"><form method="dialog">
+  <h2>Ranger l'écran</h2>
+  <label class="champ">Écran <select id="ra-ecran"><option value="cockpit">Cockpit</option><option value="pupitre">Pupitre</option></select></label>
+  <p class="info">Glissez un panneau par sa poignée, ou utilisez les flèches. Certains panneaux n'apparaissent que lorsqu'ils servent.</p>
+  <div id="ra-liste"></div>
+  <p class="info">Ce réglage est gardé sur cet appareil.</p>
+  <div class="boutons"><button type="button" id="ra-defaut">Rétablir</button><button value="fermer" class="fort">Fermer</button></div>
+</form></dialog>
 <dialog id="dlg-boutons"><form method="dialog">
   <h2>Boutons du Pupitre</h2>
   <label class="champ">Situation <select id="bo-situation"></select></label>
@@ -288,5 +298,6 @@
 <script src="minage.js"></script>
 <script src="commerce.js"></script>
 <script src="achats.js"></script>
+<script src="confort.js"></script>
 </body>
 </html>
