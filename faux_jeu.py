@@ -26,9 +26,9 @@ ACTIONS += [(a, "vehicle_flight", False) for a in (*BASCULES, *FIXES, "v_lights"
             "v_flightready", "v_atc_request", "v_toggle_all_doors", "v_master_mode_cycle", "v_set_quantum_mode", "v_toggle_qdrive_engagement", "v_set_guns_mode", "v_set_scan_mode",
             "v_starmap", "toggle_flashlight", "toggleEquipHelmet", "visor_wipe", "v_ifcs_speed_limiter_toggle")]
 
-EQUIPEMENT = [("armor_helmet", "qrt_combat_heavy_helmet_05_01_01"), ("armor_torso", "srvl_armor_heavy_core_02_02_01"), ("armor_arms", "srvl_armor_heavy_arms_02_02_01"),
-              ("armor_legs", "srvl_armor_heavy_legs_02_02_01"), ("armor_undersuit", "rsi_odyssey_undersuit_01_01_01"), ("backpack", "vgl_backpack_heavy_01_02_01"),
-              ("wep_stocked_3", "behr_lmg_ballistic_01"), ("wep_sidearm", "klwe_pistol_energy_01"), ("medpen_attach_1", "crlf_consumable_healing_01"), ("medpen_attach_2", "crlf_consumable_healing_01")]
+EQUIPEMENT = [("armor_helmet", "srvl_armor_heavy_helmet_01_01_gld"), ("armor_torso", "srvl_armor_heavy_core_01_01_gld"), ("armor_arms", "srvl_armor_heavy_arms_01_01_gld"),
+              ("armor_legs", "srvl_armor_heavy_legs_01_01_gld"), ("armor_undersuit", "rsi_deckcrew_undersuit_01_01_01"), ("backpack", "cds_combat_heavy_backpack_01_01_01"),
+              ("wep_stocked_3", "behr_rifle_ballistic_01"), ("wep_sidearm", "ksar_pistol_ballistic_01"), ("medpen_attach_1", "crlf_consumable_healing_01"), ("medpen_attach_2", "crlf_consumable_healing_01")]
 
 
 class FauxJeu(api_grpc.GameTelemetryServiceServicer):
