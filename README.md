@@ -20,6 +20,8 @@
 | **Mining** | **Selling and refining** |
 | ![Mining](captures/minage.png) | ![Selling and refining](captures/raffinage.png) |
 
+![Blueprints](captures/plans.png)
+
 <sub>Screenshots taken in demo mode, with sample data. Pictures from the Star Citizen Wiki, cropped by the interface: ship by [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), equipment by [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) and Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The cockpit and pilot screenshots are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Why you will like it
@@ -44,6 +46,7 @@ The executable is not signed, so Windows SmartScreen may show "Windows protected
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## What's new
+- **1.5.0**: Crafting blueprints: materials, crafting time and missions that can give each one, with a shopping list. New blueprints are ticked as soon as the game announces them. The console now says so when the game stays connected but stops sending data.
 - **1.4.0**: Mining: identify a deposit from its radar signature, ores by location, raw and refined prices, best refinery and refining timers. Ground vehicles recognised by their seat. Night vision hint, and gun mode hidden in navigation, where it has no effect.
 - **1.3.1**: The page no longer freezes when the connection drops: it says so and reconnects by itself. Pilot's seat recognised as soon as you sit down.
 - **1.3.0**: Crew screen; trading routes and prices; OBS overlay; QR code, optional kept access and connection hints for the tablet.
@@ -66,6 +69,7 @@ All downloads are on the [releases page](https://github.com/Rj45n/-verse-console
   - Only what you type is sent, never the telemetry. Anyone with the code can read and write in the crew.
 - **Trading**: best routes for your cargo hold and budget, where to sell and where to buy. Prices recorded by the [UEX](https://uexcorp.space) community, downloaded as a whole when you click, then worked out on this PC.
 - **Mining** (in *Trading*): type the signature shown on your radar to get the ore and the number of rocks, see what can be mined where you are, where to sell raw or refined, and which refinery gives the best yield. Refining timers go to the control desk. Signatures and deposits come from the game files extracted by the [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data); the console never reads your scanner.
+- **Blueprints** (in *Trading*): search over 1,700 crafting blueprints, see the materials, the crafting time and the missions that can give them. Pick what you want to craft and the console adds up the materials; click an ore to see where to find it. New blueprints are ticked automatically from the game log; tick the ones you already had once. Data extracted from the game files by the [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data).
 - **Ground vehicles**: the game may send no speed, fuel or condition for them. The console then recognises the vehicle by its seat and adapts the buttons.
 - **OBS overlay**: speed, height, shields, hull and hydrogen for your streams, without handle, balance or location.
 - **Easier tablet access**: a QR code replaces the address and the code, and the access can be kept for the next start (off by default).

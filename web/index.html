@@ -124,7 +124,7 @@
   </section>
 
   <section id="commerce" role="tabpanel" hidden>
-    <div class="outils"><h2>Commerce</h2><div id="co-vues" role="group" aria-label="Vue"><button data-vue="trajets" aria-pressed="true">Trajets</button><button data-vue="minage" aria-pressed="false">Minage</button></div><span id="co-age" class="info"></span><button id="co-maj">Télécharger les prix</button></div>
+    <div class="outils"><h2>Commerce</h2><div id="co-vues" role="group" aria-label="Vue"><button data-vue="trajets" aria-pressed="true">Trajets</button><button data-vue="minage" aria-pressed="false">Minage</button><button data-vue="plans" aria-pressed="false">Plans</button></div><span id="pl-age" class="info"></span><button id="pl-maj">Télécharger les plans</button><span id="co-age" class="info"></span><button id="co-maj">Télécharger les prix</button></div>
     <p id="co-vide">Téléchargez les prix relevés par la communauté UEX pour trouver où acheter, où vendre, où miner et où raffiner.</p>
     <div id="co-la" hidden><div id="co-vue">
       <form id="co-route" class="co-form"><label class="champ">Soute (SCU) <input name="soute" type="number" min="1" max="100000" value="46" inputmode="numeric"></label><label class="champ">Budget (aUEC) <input name="budget" type="number" min="0" inputmode="numeric" placeholder="Sans limite"></label><label class="champ">Départ dans <select name="sys"></select></label><label class="volume"><input name="meme" type="checkbox" checked> Rester dans le même système</label></form>
@@ -141,7 +141,16 @@
       <div id="mn-vente"><h2>Vendre et raffiner</h2><div class="co-form"><label class="champ">Minerai <select id="mn-minerai"></select></label><label class="champ">Système <select id="mn-systeme"></select></label></div><p id="mn-ou"></p><div id="mn-ventes" class="mn-trois"></div></div>
       <p class="info">Signatures et gisements : fichiers du jeu, extraits par le <a href="https://github.com/StarCitizenWiki/scunpacked-data" target="_blank" rel="noreferrer">wiki Star Citizen</a>. La console ne lit pas votre scanner : c'est vous qui tapez le nombre.</p></div></div>
     </div>
-    <p class="info">Prix : <a href="https://uexcorp.space" target="_blank" rel="noreferrer">UEX</a>, relevés par des joueurs, donc indicatifs. La liste entière est téléchargée quand vous cliquez : UEX ne sait ni où vous êtes, ni ce que vous cherchez.</p>
+    <div id="pl-vue" hidden>
+      <p id="pl-vide">Téléchargez la liste des plans de fabrication pour voir les matières nécessaires et les missions qui les donnent.</p>
+      <div id="pl-la" hidden><div class="deux">
+        <div><form id="pl-filtres" class="co-form"><label class="champ">Chercher un plan <input name="texte" type="search" autocomplete="off"></label><label class="champ">Type <select name="genre"></select></label><label class="champ">Matière <select name="matiere"></select></label><label class="champ">Possession <select name="avoir"><option value="">Tous les plans</option><option value="oui">Ceux que j'ai</option><option value="non">Ceux qui me manquent</option><option value="mission">Manquants, donnés en mission</option></select></label></form>
+          <p id="pl-nombre" class="info" aria-live="polite"></p><div id="pl-liste"></div></div>
+        <aside><div><h2>À fabriquer</h2><div id="pl-atelier"></div></div><div id="pl-inconnus"></div></aside></div>
+      <p class="info">Les nouveaux plans se cochent seuls quand le jeu les annonce. Le jeu ne transmet pas ceux que vous aviez déjà : cochez-les une fois. Votre liste reste sur ce PC.</p>
+      <p class="info">Plans et missions : fichiers du jeu, extraits par le <a href="https://github.com/StarCitizenWiki/scunpacked-data" target="_blank" rel="noreferrer">wiki Star Citizen</a>. Une mission peut donner un plan de sa liste, sans garantie.</p></div>
+    </div>
+    <p id="co-credit" class="info">Prix : <a href="https://uexcorp.space" target="_blank" rel="noreferrer">UEX</a>, relevés par des joueurs, donc indicatifs. La liste entière est téléchargée quand vous cliquez : UEX ne sait ni où vous êtes, ni ce que vous cherchez.</p>
   </section>
 
   <section id="missions" role="tabpanel" hidden>
@@ -260,6 +269,7 @@
 <script src="qr.js"></script>
 <script src="jeu.js"></script>
 <script src="equipe.js"></script>
+<script src="plans.js"></script>
 <script src="minage.js"></script>
 <script src="commerce.js"></script>
 </body>

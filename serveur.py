@@ -13,7 +13,7 @@ sys.path.insert(0, str(ICI / "gen"))
 import grpc
 from google.protobuf.json_format import MessageToDict
 import donnees
-import prix
+import plans, prix
 import traces
 from equipe import RELAIS, Equipe, Refus
 import visuels
@@ -25,7 +25,7 @@ from sc.game.telemetry.v1 import api_pb2 as api, api_pb2_grpc as api_grpc
 
 FICHIERS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
             "/trois.js": ("trois.js", "text/javascript"), "/visuels.js": ("visuels.js", "text/javascript"), "/modeles3d.js": ("modeles3d.js", "text/javascript"), "/vaisseau.js": ("vaisseau.js", "text/javascript"),
-            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/veille.webm": ("veille.webm", "video/webm"), "/vol.js": ("vol.js", "text/javascript"), "/equipe.js": ("equipe.js", "text/javascript"), "/commerce.js": ("commerce.js", "text/javascript"), "/minage.js": ("minage.js", "text/javascript"), "/qr.js": ("qr.js", "text/javascript"), "/obs": ("obs.html", "text/html"), "/obs.js": ("obs.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
+            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/veille.webm": ("veille.webm", "video/webm"), "/vol.js": ("vol.js", "text/javascript"), "/equipe.js": ("equipe.js", "text/javascript"), "/commerce.js": ("commerce.js", "text/javascript"), "/minage.js": ("minage.js", "text/javascript"), "/plans.js": ("plans.js", "text/javascript"), "/qr.js": ("qr.js", "text/javascript"), "/obs": ("obs.html", "text/html"), "/obs.js": ("obs.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
             "/vaisseaux.json": ("vaisseaux.json", "application/json"), "/bio.js": ("bio.js", "text/javascript"), "/carte.js": ("carte.js", "text/javascript"), "/carte.json": ("carte.json", "application/json")}
 BASE_DISTANTE = "https://api.starcitizen-api.com"
 # Lecture seule : les seules routes d'écriture du service (DELETE /v2/me) suppriment le compte.
@@ -76,6 +76,9 @@ class Secrets:
 
 
 # ---------- Liaison avec le jeu ----------
+SILENCE = 30
+
+
 class Liaison:
     def __init__(self, adresse):
         self.adresse, self.cond = adresse, threading.Condition()
@@ -83,6 +86,8 @@ class Liaison:
         self.version, self.generation, self.evenements, self.n_evt = 0, 0, [], 0
         self.phrase, self.canal, self.stub = "", None, None
         self.equipement, self.contrats, self.equipe = [], [], None
+        self.carnet, self.plan = plans.Carnet(), [0, ""]
+        self.recu, self.muet = time.time(), False
 
     @property
     def meta(self):
@@ -95,6 +100,7 @@ class Liaison:
             self.phase, self.code = phase, code
             if phase != "direct":
                 self.trame = None
+            self.recu = time.time()
             self.version += 1
             self.cond.notify_all()
 
@@ -113,6 +119,12 @@ class Liaison:
     def noter_contrats(self, liste):
         with self.cond:
             self.contrats = liste
+            self.version += 1
+            self.cond.notify_all()
+
+    def noter_plan(self, nom):
+        with self.cond:
+            self.plan = [self.plan[0] + 1, nom]
             self.version += 1
             self.cond.notify_all()
 
@@ -165,6 +177,7 @@ class Liaison:
             traces.noter("liaison", "direct")
         traces.trame(t)
         with self.cond:
+            self.recu = time.time()
             if c:
                 if "details" in c:
                     self.contrat = c
@@ -181,9 +194,13 @@ class Liaison:
         with self.cond:
             self.cond.wait_for(lambda: self.version != vue, timeout=3)  # au plus 3 s de silence : la page sait ainsi que la liaison vit
             version = self.version
+            muet = self.phase in ("connexion", "direct") and time.time() - self.recu > SILENCE  # relié, mais le jeu n'envoie plus rien
+            if muet != self.muet:
+                self.muet = muet
+                traces.noter("liaison", "le jeu n'envoie plus rien" if muet else "le jeu envoie de nouveau")
         groupe = {"equipe": self.equipe.vue()} if self.equipe else {}  # hors du verrou : l'équipe prend le sien puis celui-ci
         with self.cond:
-            return version, {**groupe, "phase": self.phase, "code": self.code, "adresse": self.adresse, "trame": self.trame, "evenements": self.evenements, "equipement": self.equipement, "contrats": self.contrats}
+            return version, {**groupe, "phase": self.phase, "code": self.code, "adresse": self.adresse, "trame": self.trame, "evenements": self.evenements, "equipement": self.equipement, "contrats": self.contrats, "plan": self.plan, "muet": self.muet}
 
     def _appel(self, methode, requete):
         stub = self.stub
@@ -263,8 +280,8 @@ class Equipement:
     """Le jeu écrit chaque pièce qui se fixe au personnage, mais pas les retraits : une pièce ôtée reste affichée
     jusqu'à son remplacement ou la prochaine apparition du personnage."""
 
-    def __init__(self, fichier, signaler, contrats=None):
-        self.contrats = contrats
+    def __init__(self, fichier, signaler, contrats=None, carnet=None):
+        self.contrats, self.carnet = contrats, carnet
         self.fichier, self.signaler, self.noms = fichier, signaler, donnees.lire("equipement.json", {})
         self.generation = donnees.generation
         self.raz()
@@ -295,6 +312,8 @@ class Equipement:
                 self.lu += len(bloc)
                 if self.contrats:
                     self.contrats.lire(bloc)
+                if self.carnet:
+                    self.carnet.lire(bloc)
                 for m in LIGNE.finditer(bloc):
                     change |= self.piece(*(x.decode("utf-8", "replace") for x in m.groups()))
         except OSError:
@@ -452,6 +471,8 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                 self.envoyer(200, donnees.etat())
             elif u.path == "/api/prix":
                 self.envoyer(200, prix.etat())
+            elif u.path == "/api/plans":
+                self.envoyer(200, liaison.carnet.etat())
             elif u.path == "/api/photos":
                 self.envoyer(200, visuels.etat())
             elif u.path == "/api/mobile" and mobile:
@@ -527,6 +548,15 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                     return self.envoyer(200, donnees.lancer())
                 elif self.path == "/api/prix":
                     return self.envoyer(200, prix.actualiser())
+                elif self.path == "/api/plans":
+                    erreur = None
+                    if isinstance(d.get("id"), str):
+                        liaison.carnet.cocher(d["id"], d.get("a"))
+                    elif isinstance(d.get("retirer"), str):
+                        liaison.carnet.retirer(d["retirer"])
+                    else:
+                        erreur = plans.actualiser()
+                    return self.envoyer(200, {**liaison.carnet.etat(), **({"erreur": erreur} if erreur else {})})
                 elif self.path == "/api/photos":
                     return self.envoyer(200, visuels.lancer())
                 elif self.path == "/api/trace":
@@ -638,7 +668,9 @@ def main():
         log = o.log or trouver_log()
         traces.noter("demarrage", f"Game.log : {log or 'introuvable'}")
         if log:
-            threading.Thread(target=Equipement(log, liaison.equiper, Contrats(liaison.noter_contrats)).boucle, daemon=True).start()
+            liaison.carnet = plans.Carnet(donnees.DOSSIER / "mes_plans.json", log, liaison.noter_plan)
+            threading.Thread(target=liaison.carnet.archives, daemon=True).start()
+            threading.Thread(target=Equipement(log, liaison.equiper, Contrats(liaison.noter_contrats), liaison.carnet).boucle, daemon=True).start()
         else:
             print("Game.log introuvable : l'équipement ne sera pas affiché. Indiquez-le avec --log.")
     mobile = Mobile(o.port + 8, o.wifi_adresse, secrets)

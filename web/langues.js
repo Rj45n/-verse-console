@@ -892,4 +892,52 @@ Présent aussi dans des grottes.|Also found in caves.|Auch in Höhlen zu finden.
 Indiquez la durée affichée par la raffinerie.|Enter the time shown by the refinery.|Geben Sie die von der Raffinerie angezeigte Dauer ein.|Indique el tiempo que muestra la refinería.
 Minuterie lancée. Elle est dans le Pupitre et sonnera à la fin.|Timer started. It is on the control desk and will alert you when it ends.|Timer gestartet. Er steht im Bedienpult und meldet sich am Ende.|Temporizador iniciado. Está en los mandos y avisará al terminar.
 Aucun gisement connu à votre position. Choisissez un autre lieu.|No known deposit at your position. Choose another location.|Keine bekannten Vorkommen an Ihrer Position. Wählen Sie einen anderen Ort.|Ningún yacimiento conocido en su posición. Elija otro lugar.
+Plans|Blueprints|Baupläne|Planos
+Télécharger les plans|Download the blueprints|Baupläne herunterladen|Descargar los planos
+Actualiser les plans|Update the blueprints|Baupläne aktualisieren|Actualizar los planos
+Téléchargez la liste des plans de fabrication pour voir les matières nécessaires et les missions qui les donnent.|Download the list of crafting blueprints to see the materials needed and the missions that give them.|Laden Sie die Liste der Baupläne herunter, um die nötigen Materialien und die Missionen zu sehen, die sie vergeben.|Descargue la lista de planos de fabricación para ver los materiales necesarios y las misiones que los dan.
+Chercher un plan|Search for a blueprint|Bauplan suchen|Buscar un plano
+Matière|Material|Material|Material
+Possession|Owned|Besitz|Posesión
+Tous les plans|All blueprints|Alle Baupläne|Todos los planos
+Ceux que j'ai|The ones I have|Die ich habe|Los que tengo
+Ceux qui me manquent|The ones I am missing|Die mir fehlen|Los que me faltan
+Manquants, donnés en mission|Missing, given by missions|Fehlende aus Missionen|Los que faltan y dan las misiones
+À fabriquer|To craft|Herzustellen|Por fabricar
+Les nouveaux plans se cochent seuls quand le jeu les annonce. Le jeu ne transmet pas ceux que vous aviez déjà : cochez-les une fois. Votre liste reste sur ce PC.|New blueprints are ticked automatically when the game announces them. The game does not send the ones you already had: tick them once. Your list stays on this PC.|Neue Baupläne werden automatisch markiert, wenn das Spiel sie meldet. Bereits vorhandene überträgt das Spiel nicht: Markieren Sie sie einmal. Ihre Liste bleibt auf diesem PC.|Los planos nuevos se marcan solos cuando el juego los anuncia. El juego no transmite los que ya tenía: márquelos una vez. Su lista se queda en este PC.
+Plans et missions : fichiers du jeu, extraits par le|Blueprints and missions: game files, extracted by the|Baupläne und Missionen: Spieldateien, extrahiert vom|Planos y misiones: archivos del juego, extraídos por la
+. Une mission peut donner un plan de sa liste, sans garantie.|. A mission can give a blueprint from its list, with no guarantee.|. Eine Mission kann einen Bauplan aus ihrer Liste geben, ohne Garantie.|. Una misión puede dar un plano de su lista, sin garantía.
+Armures et vêtements|Armour and clothing|Rüstung und Kleidung|Armaduras y ropa
+Armes personnelles|Personal weapons|Handwaffen|Armas personales
+Chargeurs et accessoires|Magazines and attachments|Magazine und Aufsätze|Cargadores y accesorios
+Armes de vaisseau|Ship weapons|Schiffswaffen|Armas de nave
+Composants de vaisseau|Ship components|Schiffskomponenten|Componentes de nave
+Minage et récupération|Mining and salvage|Bergbau und Bergung|Minería y salvamento
+Divers|Other|Sonstiges|Otros
+La liste des plans ne répond pas. Réessayez plus tard.|The blueprint list is not responding. Try again later.|Die Bauplanliste antwortet nicht. Versuchen Sie es später erneut.|La lista de planos no responde. Inténtelo más tarde.
+Voir où le trouver|See where to find it|Fundort anzeigen|Ver dónde encontrarlo
+ou|or|oder|o
+Je l'ai|I have it|Habe ich|Lo tengo
+Prévu|Planned|Geplant|Previsto
+{0} missions peuvent le donner|{0} missions can give it|{0} Missionen können ihn geben|{0} misiones pueden darlo
+1 mission peut le donner|1 mission can give it|1 Mission kann ihn geben|1 misión puede darlo
+Aucune mission connue ne le donne.|No known mission gives it.|Keine bekannte Mission vergibt ihn.|Ninguna misión conocida lo da.
+Aucun plan ne correspond.|No blueprint matches.|Kein Bauplan passt.|Ningún plano coincide.
+{0} plans|{0} blueprints|{0} Baupläne|{0} planos
+1 plan|1 blueprint|1 Bauplan|1 plano
+{0} plans à vous sur {1}|You own {0} of {1} blueprints|Sie besitzen {0} von {1} Bauplänen|Tiene {0} de {1} planos
+Toutes les matières|All materials|Alle Materialien|Todos los materiales
+Plan à obtenir|Blueprint still needed|Bauplan fehlt noch|Falta el plano
+Un de moins|One less|Einer weniger|Uno menos
+Un de plus|One more|Einer mehr|Uno más
+Matières à réunir|Materials to gather|Benötigte Materialien|Materiales por reunir
+Temps de fabrication :|Crafting time:|Herstellungszeit:|Tiempo de fabricación:
+Cliquez sur « À fabriquer » : la console additionne les matières nécessaires.|Click "To craft": the console adds up the materials needed.|Klicken Sie auf „Herzustellen“: Die Konsole addiert die nötigen Materialien.|Haga clic en «Por fabricar»: la consola suma los materiales necesarios.
+Plans reçus à cocher vous-même|Received blueprints to tick yourself|Erhaltene Baupläne zum Selbstmarkieren|Planos recibidos que debe marcar usted
+Le jeu a annoncé ces plans, mais leur nom ne correspond pas à un seul plan de la liste.|The game announced these blueprints, but their name does not match exactly one in the list.|Das Spiel hat diese Baupläne gemeldet, aber der Name passt nicht eindeutig zu einem Eintrag der Liste.|El juego anunció estos planos, pero su nombre no corresponde a un único plano de la lista.
+C'est fait|Done|Erledigt|Hecho
+Plan reçu : {0}|Blueprint received: {0}|Bauplan erhalten: {0}|Plano recibido: {0}
+Le jeu se tait|Game is silent|Spiel sendet nichts|El juego no envía nada
+Le jeu n'envoie plus de données. Cliquez sur « Le jeu se tait » pour savoir quoi faire.|The game has stopped sending data. Click "Game is silent" to see what to do.|Das Spiel sendet keine Daten mehr. Klicken Sie auf „Spiel sendet nichts“, um zu sehen, was zu tun ist.|El juego ha dejado de enviar datos. Haga clic en «El juego no envía nada» para saber qué hacer.
+Le jeu accepte la liaison, mais n'envoie plus de données. Dans ses options, mettez Game Telemetry sur Non puis sur Oui. Si cela ne suffit pas, relancez le jeu.|The game accepts the connection but no longer sends data. In its options, set Game Telemetry to No, then Yes. If that is not enough, restart the game.|Das Spiel nimmt die Verbindung an, sendet aber keine Daten mehr. Stellen Sie Game Telemetry in den Spieloptionen auf Nein und dann auf Ja. Hilft das nicht, starten Sie das Spiel neu.|El juego acepta la conexión, pero ya no envía datos. En sus opciones, ponga Game Telemetry en No y luego en Sí. Si no basta, reinicie el juego.
 `;

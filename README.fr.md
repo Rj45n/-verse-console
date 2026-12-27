@@ -20,6 +20,8 @@
 | **Minage** | **Vendre et raffiner** |
 | ![Minage](captures/minage.png) | ![Vendre et raffiner](captures/raffinage.png) |
 
+![Plans de fabrication](captures/plans.png)
+
 <sub>Captures du mode démo, avec des données d'exemple et l'interface en anglais. Photos du Star Citizen Wiki, recadrées par l'interface : vaisseau par [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), équipement par [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) et Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Les captures du cockpit et du pilote sont partagées sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Pourquoi vous allez l'aimer
@@ -33,6 +35,7 @@
 Gratuit et non officiel, à usage personnel et non commercial. Il lit `GameTelemetryService` (127.0.0.1:2942) et peut consulter starcitizen-api.com.
 
 ## Nouveautés
+- **1.5.0** : Plans de fabrication : matières, temps et missions qui peuvent donner chaque plan, avec la liste des matières à réunir. Les nouveaux plans se cochent dès que le jeu les annonce. La console signale maintenant un jeu relié qui n'envoie plus de données.
 - **1.4.0** : Minage : reconnaître un gisement à sa signature radar, minerais par lieu, prix du brut et du raffiné, meilleure raffinerie et minuteries de raffinage. Véhicules terrestres reconnus à leur siège. Astuce pour la vision nocturne, et mode tir masqué en navigation, où il n'a pas d'effet.
 - **1.3.1** : La page ne se fige plus quand la liaison coupe : elle le signale et se reconnecte seule. Poste de pilotage reconnu dès que vous vous asseyez.
 - **1.3.0** : Écran Équipe ; trajets et prix du commerce ; affichage pour OBS ; QR code, accès gardé au choix et aide à la connexion pour la tablette.
@@ -61,6 +64,7 @@ Tous les téléchargements sont sur la [page des versions](https://github.com/Rj
   - Seul ce que vous saisissez est envoyé, jamais la télémétrie. Toute personne qui a le code peut lire et écrire dans l'équipe.
 - **Commerce** : meilleurs trajets selon votre soute et votre budget, où vendre et où acheter. Prix relevés par la communauté [UEX](https://uexcorp.space), téléchargés en entier quand vous cliquez, puis calculés sur ce PC.
 - **Minage** (dans *Commerce*) : tapez la signature affichée par votre radar pour connaître le minerai et le nombre de roches, voyez quoi miner là où vous êtes, où vendre brut ou raffiné, et quelle raffinerie a le meilleur rendement. Les minuteries de raffinage vont dans le Pupitre. Signatures et gisements viennent des fichiers du jeu extraits par le [wiki Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data) ; la console ne lit jamais votre scanner.
+- **Plans de fabrication** (dans *Commerce*) : cherchez parmi plus de 1 700 plans, voyez les matières, le temps de fabrication et les missions qui peuvent les donner. Choisissez ce que vous voulez fabriquer, la console additionne les matières ; cliquez sur un minerai pour voir où le trouver. Les nouveaux plans se cochent seuls grâce au journal du jeu ; cochez une fois ceux que vous aviez déjà. Données extraites des fichiers du jeu par le [wiki Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data).
 - **Véhicules terrestres** : le jeu peut n'envoyer ni vitesse, ni carburant, ni état. La console reconnaît alors le véhicule à son siège et adapte les boutons.
 - **Affichage pour OBS** : vitesse, hauteur, boucliers, coque et hydrogène pour vos directs, sans pseudo, solde ni lieu.
 - **Tablette plus simple** : un QR code remplace l'adresse et le code, et l'accès peut être gardé au prochain démarrage (désactivé par défaut).

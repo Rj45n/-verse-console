@@ -44,10 +44,10 @@ const Minage = (() => {
   }
   /* Le lieu suit le joueur tant qu'il n'en a pas choisi un autre */
   function maj(t) { if (!sol() || $('mn-la').hidden) return; const p = position(t); if (p === ici) return; ici = p; if (auto) $('mn-lieu').value = p || ''; lieu(); }
-  function montrer(quoi) { for (const b of $('co-vues').children) b.setAttribute('aria-pressed', b.dataset.vue === quoi); $('co-vue').hidden = quoi !== 'trajets'; $('mn-vue').hidden = quoi !== 'minage'; memoire.vueCommerce = quoi; garder(); }
+  function montrer(quoi) { for (const b of $('co-vues').children) b.setAttribute('aria-pressed', b.dataset.vue === quoi); $('co-vue').hidden = quoi !== 'trajets'; $('mn-vue').hidden = quoi !== 'minage'; $('pl-vue').hidden = quoi !== 'plans'; $('commerce').classList.toggle('plans', quoi === 'plans'); if (quoi === 'plans' && !$('commerce').hidden) Plans.ouvrir(); memoire.vueCommerce = quoi; garder(); }
   for (const b of $('co-vues').children) b.onclick = () => montrer(b.dataset.vue);
   $('mn-signature').oninput = reconnaitre; $('mn-lieu').onchange = () => { auto = !$('mn-lieu').value || $('mn-lieu').value === ici; lieu(); }; $('mn-minerai').onchange = e => { choix = memoire.minerai = e.target.value; garder(); vendre(); }; $('mn-systeme').onchange = vendre;
   $('mn-commande').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), min = (+f.get('h') || 0) * 60 + (+f.get('min') || 0); if (!(min > 0)) { dire('Indiquez la durée affichée par la raffinerie.', true); return; } Jeu.minuterie([f.get('nom').trim() || Langue.tr('Raffinage'), f.get('lieu').trim()].filter(Boolean).join(', '), min); e.target.reset(); dire('Minuterie lancée. Elle est dans le Pupitre et sonnera à la fin.'); };
-  montrer(memoire.vueCommerce === 'minage' ? 'minage' : 'trajets');
-  return { mettre, maj, montrer, _decoder: decoder };
+  montrer(['minage', 'plans'].includes(memoire.vueCommerce) ? memoire.vueCommerce : 'trajets');
+  return { mettre, maj, montrer, connait: nom => !!sol()?.minerais[nom], aller: nom => { montrer('minage'); choisir(nom); }, _decoder: decoder };
 })();

@@ -323,9 +323,9 @@ let etat = { phase: 'arret', trame: null, evenements: [] }, prevu = false, derni
 function dessiner() {
   prevu = false;
   const b = $('liaison'); b.dataset.phase = etat.phase;
-  b.lastElementChild.textContent = { arret: 'Connecter le jeu', connexion: 'Connexion…', direct: demo ? 'Démonstration' : 'En direct', attente: 'Jeu injoignable', refus: 'Phrase refusée', console: mobile ? 'Liaison perdue' : 'Console arrêtée' }[etat.phase];
+  b.dataset.muet = !!etat.muet; b.lastElementChild.textContent = etat.muet ? 'Le jeu se tait' : { arret: 'Connecter le jeu', connexion: 'Connexion…', direct: demo ? 'Démonstration' : 'En direct', attente: 'Jeu injoignable', refus: 'Phrase refusée', console: mobile ? 'Liaison perdue' : 'Console arrêtée' }[etat.phase];
   entete(etat.trame);
-  if (ecran === 'donnees') { if (performance.now() - dernierBrut > 200) { dernierBrut = performance.now(); donnees(etat.trame); } } else if (ecran === 'cockpit') cockpit(etat.trame, etat.evenements); else if (ecran === 'carte') Carte.ouvrir(); else if (ecran === 'pilote') Bio.maj(etat.trame, etat.equipement || []); else if (ecran === 'missions') Missions.maj(etat); else if (ecran === 'pupitre') Jeu.maj(); else if (ecran === 'commerce') { Commerce.ouvrir(); Minage.maj(etat.trame); }
+  if (ecran === 'donnees') { if (performance.now() - dernierBrut > 200) { dernierBrut = performance.now(); donnees(etat.trame); } } else if (ecran === 'cockpit') cockpit(etat.trame, etat.evenements); else if (ecran === 'carte') Carte.ouvrir(); else if (ecran === 'pilote') Bio.maj(etat.trame, etat.equipement || []); else if (ecran === 'missions') Missions.maj(etat); else if (ecran === 'pupitre') Jeu.maj(); else if (ecran === 'commerce') { Commerce.ouvrir(); Minage.maj(etat.trame); if (memoire.vueCommerce === 'plans') Plans.ouvrir(); }
 }
 /* Bascule entre vaisseau et personnage, une fois le changement stable. Un autre écran ouvert n'est jamais quitté. */
 let dernier = null, aBord = null, essai = null, depuis = 0;
@@ -339,11 +339,12 @@ function masquer(e) { if (!e || !memoire.discret) return; Object.defineProperty(
 $('discret').checked = !!memoire.discret; $('discret').onchange = e => { memoire.discret = e.target.checked; garder(); masquer(etat.trame?.actor?.state); dessiner(); };
 addEventListener('storage', e => { if (e.key !== 'console') return; try { memoire.discret = !!JSON.parse(e.newValue || '{}').discret; } catch {} $('discret').checked = memoire.discret; });
 function recevoir(n) {
-  masquer(n.trame?.actor?.state); const avant = etat.phase; etat = n; const vu = n.trame?.vehicle?.state; if (vu) dernier = { nom: vu.name, sante: vu.health, t: Date.now() }; Carte.suivre(n.trame); basculer(n.trame); window.suivreJeu?.(n); window.suivreEquipe?.(n.equipe);
-  if (n.phase !== avant) {
+  masquer(n.trame?.actor?.state); const avant = etat.phase, tu = !!etat.muet; etat = n; const vu = n.trame?.vehicle?.state; if (vu) dernier = { nom: vu.name, sante: vu.health, t: Date.now() }; Carte.suivre(n.trame); basculer(n.trame); window.suivreJeu?.(n); window.suivreEquipe?.(n.equipe); Plans.maj(n.plan);
+  if (n.phase !== avant || !!n.muet !== tu) {
+    if (n.muet) dire('Le jeu n\u2019envoie plus de données. Cliquez sur « Le jeu se tait » pour savoir quoi faire.', true);
     if (n.phase === 'direct') { chargerActions(); if (!mobile && !Langue.choix) appel('/api/config').then(c => { if (c.langue && c.langue !== Langue.jeu) location.reload(); }).catch(() => {}); $('dlg-jeu').close(); }
     else if (avant === 'direct') { actions = []; afficherActions(); $('info-actions').textContent = 'Connectez le jeu pour voir les commandes.'; }
-    $('err-jeu').textContent = n.phase === 'refus' ? (n.code === 'UNAUTHENTICATED' ? 'Le jeu refuse cette phrase. Copiez-la à nouveau dans ses options.' : `Le jeu refuse la connexion (${n.code}).`) : n.phase === 'attente' ? `Rien ne répond sur ${n.adresse}. Lancez le jeu et vérifiez que Game Telemetry est sur Oui. Nouvel essai automatique.` : '';
+    $('err-jeu').textContent = n.muet ? 'Le jeu accepte la liaison, mais n\u2019envoie plus de données. Dans ses options, mettez Game Telemetry sur Non puis sur Oui. Si cela ne suffit pas, relancez le jeu.' : n.phase === 'refus' ? (n.code === 'UNAUTHENTICATED' ? 'Le jeu refuse cette phrase. Copiez-la à nouveau dans ses options.' : `Le jeu refuse la connexion (${n.code}).`) : n.phase === 'attente' ? `Rien ne répond sur ${n.adresse}. Lancez le jeu et vérifiez que Game Telemetry est sur Oui. Nouvel essai automatique.` : '';
   }
   if (!prevu) { prevu = true; document.hidden ? (prevu = false) : requestAnimationFrame(dessiner); }
 }

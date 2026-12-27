@@ -20,6 +20,8 @@
 | **Minería** | **Vender y refinar** |
 | ![Minería](captures/minage.png) | ![Vender y refinar](captures/raffinage.png) |
 
+![Planos](captures/plans.png)
+
 <sub>Capturas del modo demo, con datos de ejemplo e interfaz en inglés. Imágenes de Star Citizen Wiki, recortadas por la interfaz: nave de [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), equipo de [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) y Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Las capturas de la cabina y del piloto se comparten bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Por qué te gustará
@@ -33,6 +35,7 @@
 Gratuito y no oficial, para uso personal y no comercial. Lee `GameTelemetryService` (127.0.0.1:2942) y puede consultar starcitizen-api.com.
 
 ## Novedades
+- **1.5.0**: Planos de fabricación: materiales, tiempo y misiones que pueden dar cada uno, con la lista de materiales por reunir. Los planos nuevos se marcan en cuanto el juego los anuncia. La consola avisa ahora si el juego sigue conectado pero deja de enviar datos.
 - **1.4.0**: Minería: identifica un yacimiento por su firma de radar, minerales por lugar, precios en bruto y refinado, mejor refinería y temporizadores de refinado. Vehículos terrestres reconocidos por su asiento. Consejo sobre la visión nocturna, y modo de disparo oculto en navegación, donde no tiene efecto.
 - **1.3.1**: La página ya no se congela si se corta la conexión: lo indica y se reconecta sola. Puesto de piloto reconocido en cuanto te sientas.
 - **1.3.0**: Pantalla Equipo; rutas y precios de comercio; vista para OBS; código QR, acceso conservado opcional y ayuda de conexión para la tableta.
@@ -66,6 +69,7 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
   - Solo se envía lo que escribes, nunca la telemetría. Quien tenga el código puede leer y escribir en el equipo.
 - **Comercio**: mejores rutas según tu bodega y presupuesto, dónde vender y dónde comprar. Precios de la comunidad [UEX](https://uexcorp.space), descargados enteros al hacer clic y calculados en este PC.
 - **Minería** (en *Comercio*): escribe la firma que muestra tu radar para saber el mineral y el número de rocas, mira qué se puede minar donde estás, dónde vender en bruto o refinado y qué refinería rinde más. Los temporizadores de refinado van a los mandos. Las firmas y los yacimientos vienen de los archivos del juego extraídos por la [wiki de Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data); la consola nunca lee tu escáner.
+- **Planos** (en *Comercio*): busca entre más de 1700 planos de fabricación y mira los materiales, el tiempo y las misiones que pueden darlos. Elige lo que quieres fabricar y la consola suma los materiales; haz clic en un mineral para ver dónde encontrarlo. Los planos nuevos se marcan solos gracias al registro del juego; marca una vez los que ya tenías. Datos extraídos de los archivos del juego por la [wiki de Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data).
 - **Vehículos terrestres**: el juego puede no enviar velocidad, combustible ni estado. La consola reconoce entonces el vehículo por su asiento y adapta los botones.
 - **Vista para OBS**: velocidad, altura, escudos, casco e hidrógeno para tus directos, sin alias, saldo ni ubicación.
 - **Tableta más fácil**: un código QR sustituye a la dirección y al código, y el acceso puede conservarse para el próximo arranque (desactivado por defecto).

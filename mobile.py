@@ -200,7 +200,7 @@ def page_mobile(Page, mobile, liaison, demo, racine, page):
                 super().do_GET()
 
         def do_POST(self):
-            if self.path in ("/api/action", "/api/trace", "/api/equipe", "/api/prix"):
+            if self.path in ("/api/action", "/api/trace", "/api/equipe", "/api/prix", "/api/plans"):
                 return super().do_POST()
             if self.path != "/api/code":
                 self.close_connection = True

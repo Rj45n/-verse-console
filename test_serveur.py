@@ -298,6 +298,43 @@ class Tests(unittest.TestCase):
         p = prix.preparer([{"id_terminal": 1, "commodity_name": "Gold", "price_sell": 9}], [{"id": 1, "name": "R", "type": "refinery", "star_system_name": "Stanton", "is_available_live": 1}], [{"id_terminal": 1, "commodity_name": "Gold (Ore)", "price_sell": 4}], [{"id_terminal": 1, "commodity_name": "Gold (Ore)", "value": -3}], [{"name": "Cormack", "rating_yield": 1, "rating_cost": 2, "rating_speed": 3}])
         self.assertEqual((p["bruts"], p["rendements"], p["methodes"]), ([["Gold", 0, 4, 0]], [["Gold", 0, -3, 0]], [["Cormack", 1, 2, 3]]))
 
+    def test_plans(self):
+        import plans
+        from unittest import mock
+        res = lambda n, q: {"Kind": "resource", "Name": n, "QuantityScu": q}
+        groupe = lambda *e, n=1: {"Kind": "group", "RequiredCount": n, "Children": list(e)}
+        bp = lambda u, nom, classe, *g: {"UUID": u, "Key": "BP_" + u, "Kind": "creation", "Output": {"Class": classe, "Type": "Char_Armor_Arms", "Name": nom}, "Availability": {"Default": u == "z"}, "Tiers": [{"CraftTimeSeconds": 60, "Requirements": {"Kind": "root", "Children": list(g)}}]}
+        L = [bp("a", 'Bras "Nuit"', "x_arms_01", groupe(res("Gold", .5)), groupe(res("Tin", 1), {"Kind": "item", "Name": "Saldynium (Ore)", "Quantity": 4})), bp("b", "Double", "d_01", groupe(res("Tin", 1))), bp("c", "Double", "d_02", groupe(res("Tin", 1))), bp("z", "Office", "o_01", groupe(res("Tin", 1))), bp("e", "<= PLACEHOLDER =>", "p", groupe(res("Tin", 1)))]
+        M = [{"title": "Prime", "released": True, "faction": {"name": "Guilde"}, "star_systems": ["Pyro"], "version": "5.0.0-LIVE.1", "blueprints": [{"link": "https://w/api/blueprints/a"}]}, {"title": "Cachée", "released": False, "blueprints": [{"link": "https://w/api/blueprints/b"}]}]
+        d = plans.preparer(L, M)
+        self.assertEqual([p[0] for p in d["plans"]], ["BP_a", "BP_b", "BP_c", "BP_z"]); self.assertEqual((d["version"], d["missions"]), ("5.0.0", [["Prime", "Guilde", ["Pyro"], "", 0]]))
+        self.assertEqual(d["plans"][0][3:], ["armure", 60, 0, [["Gold", .5, 1, 0], ["Tin", 1, 1, 1], ["Saldynium", 4, 0, 1]], [0]])
+        jeu = Path(self.tmp.name) / "JEU"; (jeu / "data/Localization/french_(france)").mkdir(parents=True); (jeu / "logbackups").mkdir()
+        (jeu / "user.cfg").write_text("g_language = french_(france)")
+        (jeu / "data/Localization/french_(france)/global.ini").write_text("\ufeffitem_Namex_arms_01=Bras de nuit\ncrafting_hud_notification_received_blueprint,P=Plan obtenu : %s !\n", "utf-8")
+        note = lambda t: f'<t> [Notice] <X> Added notification "{t}: " [12] to queue. New queue size: 1\r\n'
+        (jeu / "logbackups/vieux.log").write_text(note("Received Blueprint: Inconnu"), "utf-8")
+        garde, donnees.DOSSIER, vus = donnees.DOSSIER, Path(self.tmp.name) / "plans", []; donnees.DOSSIER.mkdir()
+        try:
+            (donnees.DOSSIER / "plans.json").write_text(json.dumps(d), "utf-8"); f = donnees.DOSSIER / "mes_plans.json"
+            c = plans.Carnet(f, jeu / "Game.log", vus.append); self.assertEqual(c.etat()["miens"], ["BP_z"]); self.assertEqual(c.etat()["noms"], {"BP_a": "Bras de nuit"})
+            c.archives(); c.lire((note("Contrat accepté : Received Blueprint") + note("Plan obtenu : Bras de nuit !") + note("Schémas reçu : Double")).encode())
+            self.assertEqual(vus, ["Inconnu", "Double"]); e = c.etat(); self.assertEqual((e["miens"], e["inconnus"]), (["BP_a", "BP_z"], ["Inconnu", "Double"]))
+            c.lire(note('Received Blueprint: Bras "Nuit"').encode()); self.assertNotIn('Bras "Nuit"', c.etat()["inconnus"])
+            c.cocher("BP_a", False); c.cocher("BP_b", True); c.retirer("Double")
+            with self.assertRaises(ValueError): c.cocher("BP_faux", True)
+            c = plans.Carnet(f, jeu / "Game.log", vus.append); c.archives(); e = c.etat(); self.assertEqual((e["miens"], e["inconnus"], len(vus)), (["BP_b", "BP_z"], ["Inconnu"], 3))
+            with mock.patch.object(plans, "ouvrir") as o: self.assertIsNone(plans.actualiser()); o.assert_not_called()
+            self.assertEqual(self.req("POST", "/api/plans", {"id": "BP_faux", "a": True})[0], 400)
+            self.assertIn("BP_c", json.loads(self.req("POST", "/api/plans", {"id": "BP_c", "a": True})[1])["miens"])
+        finally: donnees.DOSSIER = garde
+
+    def test_jeu_muet(self):
+        l = serveur.Liaison("127.0.0.1:1"); l.phase = "direct"; l.recu = time.time()
+        self.assertFalse(l.attendre(-1)[1]["muet"]); l.recu -= serveur.SILENCE + 1; self.assertTrue(l.attendre(-1)[1]["muet"])
+        l._recevoir(serveur.api.TelemetryStreamResponse()) if hasattr(serveur.api, "TelemetryStreamResponse") else setattr(l, "recu", time.time()); self.assertFalse(l.attendre(-1)[1]["muet"])
+        l.phase, l.recu = "arret", 0; self.assertFalse(l.attendre(-1)[1]["muet"])
+
     def test_obs_discret(self):
         self.assertEqual(self.req("GET", "/obs", X_Console=None)[0], 200); js = self.req("GET", "/obs.js", X_Console=None)[1].decode()
         for x in ("player_name", "uec", "location", "/api/action"): self.assertNotIn(x, js)

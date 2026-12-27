@@ -20,6 +20,8 @@
 | **Bergbau** | **Verkaufen und raffinieren** |
 | ![Bergbau](captures/minage.png) | ![Verkaufen und raffinieren](captures/raffinage.png) |
 
+![Baupläne](captures/plans.png)
+
 <sub>Aufnahmen aus dem Demomodus mit Beispieldaten, englische Oberfläche. Bilder aus dem Star Citizen Wiki, von der Oberfläche zugeschnitten: Schiff von [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), Ausrüstung von [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) und Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Die Aufnahmen von Cockpit und Pilot stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Darum lohnt es sich
@@ -33,6 +35,7 @@
 Kostenlos und inoffiziell, nur für den persönlichen und nicht kommerziellen Gebrauch. Liest `GameTelemetryService` (127.0.0.1:2942) und kann starcitizen-api.com abfragen.
 
 ## Neuigkeiten
+- **1.5.0**: Baupläne: Materialien, Herstellungszeit und Missionen, die sie vergeben können, mit Materialliste. Neue Baupläne werden markiert, sobald das Spiel sie meldet. Die Konsole zeigt jetzt an, wenn das Spiel verbunden ist, aber keine Daten mehr sendet.
 - **1.4.0**: Bergbau: Vorkommen an der Radarsignatur erkennen, Erze nach Ort, Preise für Roherz und Raffiniertes, beste Raffinerie und Raffinerie-Timer. Bodenfahrzeuge werden am Sitz erkannt. Hinweis zur Nachtsicht; Schussmodus in der Navigation ausgeblendet, wo er nichts bewirkt.
 - **1.3.1**: Die Seite friert bei Verbindungsabbruch nicht mehr ein: Sie zeigt ihn an und verbindet sich selbst neu. Pilotensitz wird sofort beim Hinsetzen erkannt.
 - **1.3.0**: Team-Bildschirm; Handelsrouten und Preise; OBS-Anzeige; QR-Code, optional gespeicherter Zugang und Verbindungshinweise fürs Tablet.
@@ -66,6 +69,7 @@ Demo ohne das Spiel: `ConsoleDeBord.exe --demo --port 8643`
   - Nur deine Eingaben werden gesendet, nie die Telemetrie. Wer den Code hat, kann im Team lesen und schreiben.
 - **Handel**: beste Routen für Frachtraum und Budget, wo verkaufen und wo kaufen. Preise der [UEX](https://uexcorp.space)-Community, beim Klick vollständig geladen und auf diesem PC berechnet.
 - **Bergbau** (unter *Handel*): Gib die Signatur von deinem Radar ein und erhalte Erz und Anzahl der Felsen. Sieh, was es an deinem Ort abzubauen gibt, wo du roh oder raffiniert verkaufst und welche Raffinerie die beste Ausbeute hat. Raffinerie-Timer landen im Bedienpult. Signaturen und Vorkommen stammen aus den Spieldateien, extrahiert vom [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data); die Konsole liest deinen Scanner nie aus.
+- **Baupläne** (unter *Handel*): Durchsuche über 1.700 Baupläne und sieh Materialien, Herstellungszeit und Missionen, die sie vergeben können. Wähle, was du herstellen willst, und die Konsole addiert die Materialien; ein Klick auf ein Erz zeigt den Fundort. Neue Baupläne werden über das Spielprotokoll automatisch markiert; bereits vorhandene markierst du einmal selbst. Daten aus den Spieldateien, extrahiert vom [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data).
 - **Bodenfahrzeuge**: Das Spiel sendet für sie teils weder Tempo, Treibstoff noch Zustand. Die Konsole erkennt das Fahrzeug dann am Sitz und passt die Tasten an.
 - **OBS-Anzeige**: Geschwindigkeit, Höhe, Schilde, Hülle und Wasserstoff für Streams, ohne Handle, Guthaben oder Ort.
 - **Einfacher Tablet-Zugang**: Ein QR-Code ersetzt Adresse und Code, und der Zugang kann beim nächsten Start erhalten bleiben (standardmäßig aus).
