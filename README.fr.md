@@ -43,6 +43,7 @@
 Gratuit et non officiel, à usage personnel et non commercial. Il lit `GameTelemetryService` (127.0.0.1:2942) et peut consulter starcitizen-api.com.
 
 ## Nouveautés
+- **1.9.1** : Tourelles : le Pupitre reconnaît votre tourelle et affiche boucliers, coque, armes prêtes et réglages du viseur. La fausse alerte d'hydrogène bas en tourelle a disparu.
 - **1.9.0** : Panneaux déplaçables et masquables, annonce facultative des nouvelles versions, et aide pour activer Game Telemetry.
 - **1.8.0** : Achats : où acheter vaisseaux, armes, armures, composants et autres articles, où louer un vaisseau, et ce que vous pouvez vous offrir.
 - **1.7.0** : Historique de vos morts, avec la minute qui précède chacune, et de vos vaisseaux : temps à bord, temps en vol, sauts et pertes.
@@ -65,7 +66,7 @@ Tous les téléchargements sont sur la [page des versions](https://github.com/Rj
 - **Avertissement de Windows** : l'exécutable n'est pas signé. SmartScreen peut afficher « Windows a protégé votre ordinateur ». Vous pouvez aussi lancer le code source, ou fabriquer l'exécutable vous-même.
 - **Démo sans le jeu** : `ConsoleDeBord.exe --demo --port 8643`
 - **Langue** : lue dans le `user.cfg` du jeu, jamais modifié. Vous pouvez aussi la choisir en bas de la page. Les noms de missions et de lieux restent en anglais.
-- **Pupitre** : chiffres et gros boutons selon la situation (posé, vol, saut, combat, minage, récupération, scan, à pied), contrôle avant décollage, gains de la session et minuteries. Un clic envoie une seule commande.
+- **Pupitre** : chiffres et gros boutons selon la situation (posé, vol, saut, combat, minage, récupération, scan, tourelle, à pied), contrôle avant décollage, gains de la session et minuteries. Un clic envoie une seule commande.
 - **Alertes** : missile, coque, boucliers, carburant, oxygène, armistice, arrivée. Affichées sur tous les écrans, dites à voix haute si vous activez la voix. Elles n'envoient jamais de commande. Pour chacune, choisissez la voix, un son, l'écran seul ou rien, et réglez le niveau de dix d'entre elles. Les alertes graves peuvent se répéter.
 - **Historique** : chaque mort avec son lieu, sa cause probable et la dernière minute en courbes (coque, boucliers, santé, oxygène, vitesse), et pour chaque vaisseau le temps à bord, le temps en vol, les sauts et les pertes. Les morts et pertes plus anciennes sont lues dans le journal du jeu. Le jeu ne donne pas la cause d'une mort : la console la déduit. Tout reste sur votre PC, sans le nom des autres joueurs.
 - **Achats** : où acheter environ 3 000 articles (vaisseaux, armes, armures, composants, matériel de minage, vêtements) et où louer un vaisseau, le lieu le moins cher en premier. Filtrez par rayon, par système ou selon vos moyens. Les prix sont relevés par des joueurs sur UEX, avec leur âge. La liste entière est téléchargée quand vous cliquez : vos recherches et votre solde ne quittent jamais votre PC.

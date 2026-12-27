@@ -149,12 +149,12 @@ function cockpit(t, evenements) {
   compas.style.visibility = curseur.style.visibility = i ? '' : 'hidden';
   coque.style.display = 'none'; Vaisseau.maj(v, w);
   viseur(w);
-  if (i) compas.setAttribute('transform', `rotate(${-i.heading} 300 300)`);
+  if (i) compas.setAttribute('transform', `rotate(${-(i.heading || 0)} 300 300)`);
   gros.setAttribute('y', v ? 526 : 304); gros.setAttribute('font-size', v ? 17 : 54); petit.setAttribute('y', v ? 543 : 334);
   if (v) {
     dessinerArcs([]);
     coque.setAttribute('stroke', v.health === undefined ? 'var(--t)' : couleur(v.health));
-    gros.textContent = [v.health !== undefined && 'Coque ' + pct(v.health), i && 'Cap ' + num(i.heading, 0) + '°'].filter(Boolean).join('\u2003'); petit.textContent = '';
+    gros.textContent = [v.health !== undefined && 'Coque ' + pct(v.health), i && mesure(i.heading) && 'Cap ' + num(i.heading, 0) + '°'].filter(Boolean).join('\u2003'); petit.textContent = '';
   } else if (vit) {
     dessinerArcs([['Santé', vit.health], ['Oxygène', vit.oxygen], ['Satiété', vit.hunger], ['Hydratation', vit.thirst]].map(([nom, g]) => ({ nom, v: g?.max ? g.current / g.max : 0, txt: nom })));
     gros.textContent = num(vit.heart_rate); petit.textContent = 'battements par minute';
@@ -165,7 +165,7 @@ function cockpit(t, evenements) {
 
   const zones = {};
   zones.gauche = [
-    i && { titre: 'Propulsion', rang: [J('Hydrogène', i.hydrogen_fuel), L('Hydrogène vide dans', Vol.environ(Vol.h2()) || '–'), i.quantum_fuel !== undefined && J('Carburant quantum', i.quantum_fuel), J(i.boost?.critical ? 'Boost critique' : i.boost?.engaged ? 'Boost engagé' : 'Boost', i.boost?.reserves), i.g_meter && J('Force G', i.g_meter.max ? Math.abs(i.g_meter.current / i.g_meter.max) : 0, `${num(i.g_meter.current, 1)} G, max ${num(i.g_meter.max, 1)}`, true), L('Vitesse verticale', num(i.vertical_speed_indicator, 1, 'm/s')), L('Hauteur sol', dist(i.radar_altitude))].filter(Boolean) },
+    i && { titre: 'Propulsion', rang: [i.hydrogen_fuel !== undefined && J('Hydrogène', i.hydrogen_fuel), i.hydrogen_fuel !== undefined && L('Hydrogène vide dans', Vol.environ(Vol.h2()) || '–'), i.quantum_fuel !== undefined && J('Carburant quantum', i.quantum_fuel), J(i.boost?.critical ? 'Boost critique' : i.boost?.engaged ? 'Boost engagé' : 'Boost', i.boost?.reserves), i.g_meter && J('Force G', i.g_meter.max ? Math.abs(i.g_meter.current / i.g_meter.max) : 0, `${num(i.g_meter.current, 1)} G, max ${num(i.g_meter.max, 1)}`, true), i.vertical_speed_indicator !== undefined && L('Vitesse verticale', num(i.vertical_speed_indicator, 1, 'm/s')), mesure(i.radar_altitude) && L('Hauteur sol', dist(i.radar_altitude))].filter(Boolean) },
     vit && { titre: 'Pilote', rang: [jg('Santé', vit.health), jg('Oxygène', vit.oxygen), jg('Satiété', vit.hunger), jg('Hydratation', vit.thirst), L('Pouls', num(vit.heart_rate, 0, 'bpm')), L('Température', num(vit.body_temperature?.current, 1, '°C'))].filter(Boolean) }];
   const lieu = e?.location, c = e?.tracked_contract?.details;
   const pannes = an ? Object.entries(SYSTEMES).map(([k, n]) => [n, fin(an[k], 'ANNUNCIATOR_STATE_')]).filter(([, s]) => /^M(IN|AJ)OR/.test(s)) : [];
@@ -340,7 +340,10 @@ function basculer(t) {
 function masquer(e) { if (!e || !memoire.discret) return; Object.defineProperty(e, '_solde', { value: e.uec_balance, enumerable: false }); delete e.uec_balance; delete e.player_name; }
 $('discret').checked = !!memoire.discret; $('discret').onchange = e => { memoire.discret = e.target.checked; garder(); masquer(etat.trame?.actor?.state); dessiner(); };
 addEventListener('storage', e => { if (e.key !== 'console') return; try { memoire.discret = !!JSON.parse(e.newValue || '{}').discret; } catch {} $('discret').checked = memoire.discret; });
+/* Dans une tourelle, le jeu laisse ces mesures à zéro : mieux vaut ne rien dire qu'annoncer une panne d'hydrogène */
+function ecarter(t) { const i = t?.vehicle?.state?.flight?.instruments; if (i && (t.turret || /GUNNER$/.test(t.actor?.state?.crew_role || ''))) for (const k of ['hydrogen_fuel', 'vertical_speed_indicator', 'heading']) if (!i[k]) delete i[k]; }
 function recevoir(n) {
+  ecarter(n.trame);
   masquer(n.trame?.actor?.state); const avant = etat.phase, tu = !!etat.muet; etat = n; const vu = n.trame?.vehicle?.state; if (vu) dernier = { nom: vu.name, sante: vu.health, t: Date.now() }; Carte.suivre(n.trame); basculer(n.trame); window.suivreJeu?.(n); window.suivreEquipe?.(n.equipe); Plans.maj(n.plan); if (typeof Histoire !== 'undefined') Histoire.maj(n.histoire);
   if (n.phase !== avant || !!n.muet !== tu) {
     if (n.muet) dire('Le jeu n\u2019envoie plus de données. Cliquez sur « Le jeu se tait » pour savoir quoi faire.', true);

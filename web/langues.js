@@ -1081,4 +1081,16 @@ La console change seulement ces réglages dans le fichier du jeu, et garde d'abo
 Utiliser la phrase du jeu|Use the game's passphrase|Passphrase des Spiels verwenden|Usar la frase del juego
 La phrase du jeu est illisible. Collez-la à la main.|The game's passphrase cannot be read. Paste it yourself.|Die Passphrase des Spiels ist nicht lesbar. Fügen Sie sie selbst ein.|No se puede leer la frase del juego. Péguela a mano.
 Vérifier à nouveau|Check again|Erneut prüfen|Comprobar de nuevo
+En tourelle|In a turret|Im Geschützturm|En torreta
+Coupés|Off|Aus|Apagados
+Armes prêtes|Weapons ready|Waffen bereit|Armas listas
+Mode du vaisseau|Ship mode|Schiffsmodus|Modo de la nave
+Viseur en retard|Lag pip|Nachlaufendes Visier|Mira retrasada
+Lignes de précision|Precision lines|Präzisionslinien|Líneas de precisión
+Un viseur par arme|One pip per weapon|Ein Visier pro Waffe|Una mira por arma
+Viseurs estompés|Fading pips|Ausblendende Visiere|Miras atenuadas
+Viseurs agrandis|Magnified pips|Vergrößerte Visiere|Miras ampliadas
+Tourelle à distance 1|Remote turret 1|Fernturm 1|Torreta remota 1
+Tourelle à distance 2|Remote turret 2|Fernturm 2|Torreta remota 2
+Tourelle à distance 3|Remote turret 3|Fernturm 3|Torreta remota 3
 `;

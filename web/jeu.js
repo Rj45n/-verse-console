@@ -15,7 +15,7 @@ const Jeu = (() => {
   function vue(t) {
     const v = t?.vehicle?.state, a = t?.actor, q = v?.quantum_travel;
     return { t, v, i: v?.flight?.instruments, f: v?.flight?.state, r: v?.flight?.settings, w: t?.weapons, p: v?.power, e: a?.state, vit: a?.vitals, env: a?.environment, q, qt: fin(q?.state, 'QUANTUM_TRAVEL_STATE_'),
-      loco: fin(a?.state?.locomotion, 'ACTOR_LOCOMOTION_STATE_'), poste: fin(a?.state?.operator_mode, 'ACTOR_OPERATOR_MODE_'), mm: fin(v?.master_mode?.mode, 'VEHICLE_MASTER_MODE_'), train: fin(v?.flight?.state?.gear, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_'), sol: !!v?.flight?.state?.is_landed, terre: terrestre(t) };
+      loco: fin(a?.state?.locomotion, 'ACTOR_LOCOMOTION_STATE_'), poste: fin(a?.state?.operator_mode, 'ACTOR_OPERATOR_MODE_'), mm: fin(v?.master_mode?.mode, 'VEHICLE_MASTER_MODE_'), train: fin(v?.flight?.state?.gear, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_'), tireur: !!t?.turret || /GUNNER$/.test(a?.state?.crew_role || ''), sol: !!v?.flight?.state?.is_landed, terre: terrestre(t) };
   }
 
   /* ---------- Réglages des alertes : comment chacune prévient, et à partir de quel niveau ---------- */
@@ -114,12 +114,14 @@ const Jeu = (() => {
   const C = {
     pret: ['v_flightready', 'Prêt au vol', x => x.p && x.p.powerplants && x.p.engines], tour: ['v_atc_request', 'Contacter la tour'], train: ['v_toggle_landing_system', 'Train', x => x.train && x.train === 'DEPLOYED'],
     portes: ['v_toggle_all_doors', 'Portes', x => x.v?.doors && x.v.doors.open_state.endsWith('OPENED')], verrous: ['v_toggle_all_doorlocks', 'Verrous', x => x.v?.doors && x.v.doors.lock_state.endsWith('_LOCKED')], feux: ['v_lights', 'Feux', x => x.v?.lights_enabled],
-    nuit: ['v_light_amplification_toggle', 'Vision nocturne', x => x.r?.flight_light_amplification], mode: ['v_master_mode_cycle', 'Changer de mode', x => MODES[fin(x.v?.master_mode?.mode, 'VEHICLE_MASTER_MODE_')]], vtol: ['v_vtol_toggle', 'VTOL', x => fin(x.f?.vtol, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_') === 'DEPLOYED'],
+    nuit: ['v_light_amplification_toggle', 'Vision nocturne', x => x.t?.turret ? !!x.t.turret.light_amplification : x.r?.flight_light_amplification], mode: ['v_master_mode_cycle', 'Changer de mode', x => MODES[fin(x.v?.master_mode?.mode, 'VEHICLE_MASTER_MODE_')]], vtol: ['v_vtol_toggle', 'VTOL', x => fin(x.f?.vtol, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_') === 'DEPLOYED'],
     scm: ['v_master_mode_set_scm', 'Mode SCM', x => x.mm && x.mm === 'SCM'], nav: ['v_master_mode_set_nav', 'Mode navigation', x => x.mm && x.mm === 'NAVIGATION'],
     quantum: ['v_set_quantum_mode', 'Mode quantum', x => x.poste === 'QUANTUM_NAVIGATION'], sauter: ['v_toggle_qdrive_engagement', 'Lancer ou arrêter le saut', x => x.qt === 'TRAVELING'], vol: ['v_set_flight_mode', 'Mode vol', x => x.poste === 'FLIGHT'], tir: ['v_set_guns_mode', 'Mode tir', x => x.poste === 'COMBAT'],
     scan: ['v_set_scan_mode', 'Mode scan', x => x.poste === 'SCANNING'], ping: ['v_invoke_ping', 'Ping radar'], scanner: ['v_scanning_trigger_scan', 'Scanner'], large: ['v_dec_scan_focus_level', 'Élargir le scan'], etroit: ['v_inc_scan_focus_level', 'Resserrer le scan'],
     decouple: ['v_ifcs_vector_decoupling_toggle', 'Couplé', x => x.r?.ifcs_coupled?.active], limite: ['v_ifcs_speed_limiter_toggle', 'Limiteur de vitesse', x => x.r?.ifcs_speed_limiter?.active], prox: ['v_ifcs_proximity_assist_toggle', 'Aide de proximité', x => x.r?.ifcs_proximity_assist?.active],
     cardans: ['v_weapon_gimbals_state_toggle', 'Cardans bloqués', x => x.w?.settings?.gimbals_locked], alterne: ['v_weapon_staggered_fire_toggle', 'Tir alterné', x => x.w?.settings?.staggered_fire], armes: ['v_power_toggle_weapons', 'Énergie armes', x => x.p?.weapons], bouclier: ['v_power_toggle_shields', 'Énergie boucliers', x => x.p?.shield_generators], hele: ['v_target_hail', 'Appeler la cible'], amarrer: ['v_toggle_docking_request', 'Demander l\u2019amarrage'],
+    lag: ['v_weapon_pip_toggle_lead_lag', 'Viseur en retard', x => x.w?.settings?.use_lag_pips], lignes: ['v_weapon_pip_prec_line_toggle', 'Lignes de précision', x => x.w?.settings?.precision_lines], separes: ['v_weapon_pip_combination_type_toggle', 'Un viseur par arme', x => x.w?.settings?.use_single_pips], estompe: ['v_weapon_pip_fade_toggle', 'Viseurs estompés', x => x.w?.settings?.use_fading_pips], grands: ['v_weapon_ui_scale_toggle', 'Viseurs agrandis', x => x.w?.settings?.magnified_ui],
+    t1: ['v_enter_remote_turret_1', 'Tourelle à distance 1'], t2: ['v_enter_remote_turret_2', 'Tourelle à distance 2'], t3: ['v_enter_remote_turret_3', 'Tourelle à distance 3'],
     minage: ['v_set_mining_mode', 'Mode minage', x => x.poste === 'MINING'], laser: ['v_toggle_mining_laser_type', 'Changer de laser'], m1: ['v_mining_use_consumable1', 'Module 1'], m2: ['v_mining_use_consumable2', 'Module 2'], m3: ['v_mining_use_consumable3', 'Module 3'], larguer: ['v_jettison_volatile_cargo', 'Larguer le minerai instable', null, () => true],
     recup: ['v_set_salvage_mode', 'Mode récupération', x => x.poste === 'SALVAGE'], tetes: ['v_salvage_focus_all_heads', 'Toutes les têtes'], gauche: ['v_salvage_focus_left', 'Tête gauche'], droite: ['v_salvage_focus_right', 'Tête droite'], fracture: ['v_salvage_focus_fracture', 'Fracturer'], desint: ['v_salvage_focus_disintegrate', 'Désintégrer'], plus: ['v_salvage_increase_beam_spacing', 'Écarter les faisceaux'], moins: ['v_salvage_decrease_beam_spacing', 'Rapprocher les faisceaux'],
     mobi: ['mobiglas', 'mobiGlas'], carte: ['v_starmap', 'Carte stellaire'], lampe: ['toggle_flashlight', 'Lampe torche'], casque: ['toggleEquipHelmet', 'Casque', null, x => x.env?.breathable_atmosphere === false], visiere: ['visor_wipe', 'Essuyer la visière'], saluer: ['emote_wave', 'Faire signe'],
@@ -137,7 +139,8 @@ const Jeu = (() => {
     pied: ['À pied', ['mobi', 'carte', 'lampe', 'visiere', 'casque', 'saluer']],
     pilote: ['Aux commandes', ['pret', 'portes', 'verrous', 'feux', 'tour', 'quantum', 'nuit', 'mobi', 'carte']],
     route: ['Au volant', ['minage', 'laser', 'scan', 'scanner', 'ping', 'tir', 'feux', 'portes', 'nuit', 'mobi', 'carte']],
-    siege: ['À un poste d\u2019équipage', ['tir', 'scan', 'minage', 'recup', 'cardans', 'alterne', 'ping', 'nuit', 'mobi', 'carte']],
+    tourelle: ['En tourelle', ['cardans', 'alterne', 'lag', 'lignes', 'separes', 'estompe', 'grands', 'nuit', 'ping', 'hele', 'mobi', 'carte']],
+    siege: ['À un poste d\u2019équipage', ['t1', 't2', 't3', 'tir', 'scan', 'minage', 'recup', 'cardans', 'alterne', 'ping', 'nuit', 'mobi', 'carte']],
     rien: ['En attente du jeu', []],
   };
   /* Le joueur peut choisir ses boutons par situation : clés de C, ou « a: » suivi d'une commande du jeu */
@@ -147,17 +150,17 @@ const Jeu = (() => {
   /* Le jeu accepte sans rien faire « Mode vol » en SCM et « Mode tir » en navigation : inutile de les proposer */
   const touchesDe = (s, x) => listeDe(s).filter(k => offerte(k) && (k !== 'vol' || x.mm === 'NAVIGATION' || !x.v) && (k !== 'tir' || x.mm !== 'NAVIGATION'));
   /* En SCM le poste est toujours COMBAT, même pour se poser : le train sorti fait foi */
-  const situation = x => !x.vit ? 'rien' : x.terre && /PILOT$/.test(x.e?.crew_role) ? 'route' : x.v ? (x.sol ? 'sol' : x.qt === 'TRAVELING' ? 'voyage' : x.poste === 'COMBAT' && x.train === 'DEPLOYED' ? 'vol' : { COMBAT: 'combat', TURRET: 'combat', MISSILE: 'combat', MINING: 'minage', SALVAGE: 'recup', SCANNING: 'scan' }[x.poste] || 'vol') : x.loco === 'EVA' ? 'eva' : x.loco === 'SEATED' ? (/PILOT$/.test(x.e?.crew_role) ? 'pilote' : 'siege') : /* assis, le jeu met plusieurs secondes à envoyer le vaisseau */ 'pied';
+  const situation = x => !x.vit ? 'rien' : x.terre && /PILOT$/.test(x.e?.crew_role) ? 'route' : x.tireur ? 'tourelle' : x.v ? (x.sol ? 'sol' : x.qt === 'TRAVELING' ? 'voyage' : x.poste === 'COMBAT' && x.train === 'DEPLOYED' ? 'vol' : { COMBAT: 'combat', TURRET: 'combat', MISSILE: 'combat', MINING: 'minage', SALVAGE: 'recup', SCANNING: 'scan' }[x.poste] || 'vol') : x.loco === 'EVA' ? 'eva' : x.loco === 'SEATED' ? (/PILOT$/.test(x.e?.crew_role) ? 'pilote' : 'siege') : /* assis, le jeu met plusieurs secondes à envoyer le vaisseau */ 'pied';
   let derniere = vue(null);
   /* États qui changent aussitôt, à la différence du train ou des portes */
-  const INSTANTANES = new Set(['feux', 'nuit', 'quantum', 'vol', 'tir', 'scan', 'minage', 'recup', 'decouple', 'limite', 'prox', 'cardans', 'alterne', 'armes', 'bouclier']);
+  const INSTANTANES = new Set(['feux', 'nuit', 'quantum', 'vol', 'tir', 'scan', 'minage', 'recup', 'decouple', 'limite', 'prox', 'cardans', 'alterne', 'armes', 'bouclier', 'lag', 'lignes', 'separes', 'estompe', 'grands']);
   async function presser(k, b) {
     const [nom, titre, , sur] = cmd(k), a = action(nom) && viser(nom, b.getAttribute('aria-pressed') === 'true'); if (!a) return;
     if (sur?.(derniere) && !(+b.dataset.sur > performance.now())) { b.dataset.sur = performance.now() + 3000; b.classList.add('confirme'); b.lastChild.textContent = 'Confirmer ?'; setTimeout(() => { b.classList.remove('confirme'); b.lastChild.textContent = ''; }, 3000); return; }
     const fixe = nom.startsWith('v_set_'), avant = !!cmd(k)[2]?.(derniere), voulu = fixe || !avant; b.dataset.sur = 0; const r = await tirer(a, b); if (r !== 'Envoyée') return dire(`${titre} : ${r}`, true);
     /* Le jeu peut accepter une commande sans l'appliquer : on le dit, et le clic suivant essaie l'autre commande */
     if (INSTANTANES.has(k) && avant !== voulu) setTimeout(() => {
-      const f = cmd(k)[2](derniere); if (f !== undefined && !!f === voulu && voulu && k === 'nuit') dire('Vision nocturne activée. Elle ne se voit qu\u2019à travers la verrière, depuis le cockpit.'); if (f === undefined || !!f === voulu) return; tracer(`sans effet : ${a.action_name}`);
+      const f = cmd(k)[2](derniere); if (f !== undefined && !!f === voulu && voulu && k === 'nuit' && !derniere.tireur) dire('Vision nocturne activée. Elle ne se voit qu\u2019à travers la verrière, depuis le cockpit.'); if (f === undefined || !!f === voulu) return; tracer(`sans effet : ${a.action_name}`);
       sansEffet.has(nom) ? sansEffet.delete(nom) : sansEffet.add(nom); dire(`${titre} : le jeu n\u2019a rien changé. Réessayez, ou vérifiez le mode du vaisseau.`, true);
     }, 1500);
   }
@@ -166,7 +169,8 @@ const Jeu = (() => {
   const part = (n, v, s) => v === undefined ? null : [n, pct(v), v, s === undefined ? '' : `vide dans ${Vol.environ(s)}`], jauge = (n, g, s) => part(n, ratio(g), s);
   function chiffres(x, s) {
     const b = part('Boucliers', x.v?.shields?.level), h2 = part('Hydrogène', x.i?.hydrogen_fuel, Vol.h2()), at = Vol.dernier(), qf = part('Carburant quantum', x.i?.quantum_fuel), co = part('Coque', x.v?.health), vit = x.i && ['Vitesse', num(x.i.speed, 0, 'm/s')], ha = x.i && ['Hauteur sol', dist(x.i.radar_altitude)];
-    const l = { sol: [co, b, h2, qf, at && ['Dernier atterrissage', at.note, undefined, `contact à ${num(at.vz, 1, 'm/s')}`]], voyage: [['Arrivée dans', duree(x.q?.eta_seconds)], ['Distance', dist(x.q?.remaining_distance_m)], qf, mesure(saut?.reste) ? ['À l\u2019arrivée, environ', pct(Math.max(0, saut.reste)), Math.max(0, saut.reste)] : ['À l\u2019arrivée', 'Calcul…']],
+    const armes = x.w?.weapons || [], leurres = x.w?.countermeasures || [];
+    const l = { tourelle: [x.v && x.p?.shield_generators === false ? ['Boucliers', 'Coupés'] : b, co, armes.length && ['Armes prêtes', `${armes.filter(a => a.is_powered && a.ready_to_fire).length} / ${armes.length}`], x.mm && ['Mode du vaisseau', MODES[x.mm] || x.mm], x.qt === 'TRAVELING' ? ['Arrivée dans', duree(x.q?.eta_seconds)] : vit, leurres.some(c => c.amount) && ['Leurres et paillettes', leurres.map(c => c.amount).join(' / ')]], sol: [co, b, h2, qf, at && ['Dernier atterrissage', at.note, undefined, `contact à ${num(at.vz, 1, 'm/s')}`]], voyage: [['Arrivée dans', duree(x.q?.eta_seconds)], ['Distance', dist(x.q?.remaining_distance_m)], qf, mesure(saut?.reste) ? ['À l\u2019arrivée, environ', pct(Math.max(0, saut.reste)), Math.max(0, saut.reste)] : ['À l\u2019arrivée', 'Calcul…']],
       combat: [b, co, ['Leurres et paillettes', x.w?.countermeasures?.length ? x.w.countermeasures.map(c => c.amount).join(' / ') : '–'], part('Boost', x.i?.boost?.reserves), vit], rien: [] }[s] || (x.v ? [vit, ha, b, co, h2, qf] : [jauge('Santé', x.vit?.health), jauge('Oxygène', x.vit?.oxygen, Vol.o2()), jauge('Hydratation', x.vit?.thirst), jauge('Satiété', x.vit?.hunger)]);
     return l.filter(Boolean);
   }

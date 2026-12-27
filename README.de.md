@@ -43,6 +43,7 @@
 Kostenlos und inoffiziell, nur für den persönlichen und nicht kommerziellen Gebrauch. Liest `GameTelemetryService` (127.0.0.1:2942) und kann starcitizen-api.com abfragen.
 
 ## Neuigkeiten
+- **1.9.1**: Geschütztürme: Das Bedienpult erkennt deinen Turm und zeigt Schilde, Hülle, bereite Waffen und Visiereinstellungen. Der falsche Alarm wegen wenig Wasserstoff im Turm ist weg.
 - **1.9.0**: Verschiebbare und ausblendbare Felder, optionaler Hinweis auf neue Versionen und Hilfe beim Einschalten von Game Telemetry.
 - **1.8.0**: Einkauf: wo es Schiffe, Waffen, Rüstungen, Komponenten und andere Artikel gibt, wo man Schiffe mietet und was du dir leisten kannst.
 - **1.7.0**: Verlauf deiner Tode mit der Minute davor und deiner Schiffe: Zeit an Bord, Flugzeit, Sprünge und Verluste.
@@ -70,7 +71,7 @@ Demo ohne das Spiel: `ConsoleDeBord.exe --demo --port 8643`
 
 ## Funktionen
 - **Cockpit**: Schiffsstatus, Treibstoff, Warnungen und ein Hologramm des geflogenen Schiffs. Optionen mit durchgezogenem Rahmen sind anklickbar und senden einen Befehl pro Klick. Gepunktete sind nur Anzeigen. Energie, Triebwerke oder IFCS abzuschalten erfordert einen zweiten Klick.
-- **Bedienpult**: Werte und große Tasten passend zur Lage (gelandet, Flug, Quantum, Kampf, Bergbau, Bergung, Scan, zu Fuß), Check vor dem Start, Einnahmen der Sitzung und Timer.
+- **Bedienpult**: Werte und große Tasten passend zur Lage (gelandet, Flug, Quantum, Kampf, Bergbau, Bergung, Scan, Geschützturm, zu Fuß), Check vor dem Start, Einnahmen der Sitzung und Timer.
 - **Warnungen**: Rakete, Hülle, Schilde, Treibstoff, Sauerstoff, Waffenstillstandszone, Ankunft. Auf Wunsch mit Sprachausgabe. Sie senden nie einen Befehl. Wähle für jede: Stimme, Ton, nur Anzeige oder nichts, und stelle bei zehn die Schwelle ein. Ernste Warnungen können sich wiederholen.
 - **Verlauf**: jeder Tod mit Ort, wahrscheinlicher Ursache und der letzten Minute als Kurven (Hülle, Schilde, Gesundheit, Sauerstoff, Geschwindigkeit), dazu für jedes Schiff Zeit an Bord, Flugzeit, Sprünge und Verluste. Ältere Tode und Verluste stammen aus dem Spielprotokoll. Das Spiel nennt die Todesursache nicht, die Konsole leitet sie ab. Alles bleibt auf deinem PC, ohne die Namen anderer Spieler.
 - **Einkauf**: wo es rund 3.000 Artikel gibt (Schiffe, Waffen, Rüstungen, Komponenten, Bergbauausrüstung, Kleidung) und wo man Schiffe mietet, der günstigste Ort zuerst. Filtere nach Abteilung, System oder Budget. Die Preise erfassen Spieler auf UEX, ihr Alter wird angezeigt. Die ganze Liste wird auf Klick geladen: Deine Suchen und dein Kontostand verlassen nie deinen PC.

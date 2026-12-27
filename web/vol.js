@@ -45,7 +45,8 @@ const Vol = (() => {
       enAir ||= m; vues.push({ m, h: x.i?.radar_altitude, vz: x.i?.vertical_speed_indicator || 0, coque: x.v.health }); while (m - vues[0].m > 4000) vues.shift();
       if (m - sauve > 5000) { sauve = m; ecrire('vol', vol); }
     } else {
-      if (x.sol && vues.length && m - vues.at(-1).m < 3000 && m - enAir > 5000) {
+      if (x.sol && x.tireur) clore({ vu: m, vers: lieu(x) || vol?.vers }); /* en tourelle, le jeu ne donne pas la vitesse verticale : pas de note */
+      else if (x.sol && vues.length && m - vues.at(-1).m < 3000 && m - enAir > 5000) {
         pose = dernier = noter(x); ecrire('atterrissage', dernier);
         clore({ vu: m, vers: lieu(x) || vol?.vers, note: pose.note, vz: pose.vz, conso: vol?.h2 - x.i?.hydrogen_fuel });
       }

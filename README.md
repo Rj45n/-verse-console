@@ -54,6 +54,7 @@ The executable is not signed, so Windows SmartScreen may show "Windows protected
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## What's new
+- **1.9.1**: Turrets: the Control desk recognises your turret and shows shields, hull, weapons ready and sight settings. The false low hydrogen alert in a turret is gone.
 - **1.9.0**: Movable and hideable panels, optional notice of new versions, and help turning on Game Telemetry.
 - **1.8.0**: Shopping: where to buy ships, weapons, armour, components and other items, where to rent ships, and what you can afford.
 - **1.7.0**: History of your deaths, with the minute before each one, and of your ships: time on board, time in flight, jumps and losses.
@@ -70,7 +71,7 @@ All downloads are on the [releases page](https://github.com/Rj45n/-verse-console
 
 ## Features
 - **Cockpit**: ship status, fuel, alerts and a hologram of the ship you are flying. Options with a solid border can be clicked and send one game command per click. Dotted ones are indicators only. Cutting power, engines or IFCS asks for a second click.
-- **Control desk**: figures and large buttons that follow the situation (landed, flight, quantum, combat, mining, salvage, scanning, on foot), a pre-flight check, session earnings and timers.
+- **Control desk**: figures and large buttons that follow the situation (landed, flight, quantum, combat, mining, salvage, scanning, turret, on foot), a pre-flight check, session earnings and timers.
 - **Alerts**: missile, hull, shields, fuel, oxygen, armistice, arrival. Spoken aloud if you turn the voice on. They never send a command. Choose for each one: voice, sound, screen only or nothing, and set the level for ten of them. Serious alerts can repeat.
 - **History**: every death with its place, likely cause and the last minute as curves (hull, shields, health, oxygen, speed), and for each ship the time on board, time in flight, jumps and losses. Older deaths and losses are read from the game log. The game does not give the cause of a death, so the console works it out. Everything stays on your PC, without other players' names.
 - **Shopping**: where to buy about 3,000 items (ships, weapons, armour, components, mining gear, clothing) and where to rent ships, cheapest place first. Filter by department, by system or by what you can afford. Prices are recorded by players on UEX and show their age. The whole list is downloaded when you click: your searches and your balance never leave your PC.

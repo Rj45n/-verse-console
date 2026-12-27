@@ -9,7 +9,7 @@
   setInterval(() => { if (Date.now() - nouvelle > 8000) { $('obs').hidden = true; joindre(); } }, 1000);
   function lire(m) {
     nouvelle = Date.now();
-    const v = JSON.parse(m.data).trame?.vehicle?.state; $('obs').hidden = !v; if (!v) return; const i = v.flight?.instruments || {}, a = v.annunciators || {}, vif = k => /MAJOR|FLASHING/.test(a[k] || '');
+    const f = JSON.parse(m.data).trame, v = f?.vehicle?.state; if (f?.turret && v?.flight?.instruments && !v.flight.instruments.hydrogen_fuel) delete v.flight.instruments.hydrogen_fuel; $('obs').hidden = !v; if (!v) return; const i = v.flight?.instruments || {}, a = v.annunciators || {}, vif = k => /MAJOR|FLASHING/.test(a[k] || '');
     pose($('o-nom'), v.name || ''); for (const [nom, f] of CASES) { const [d, b] = cases.get(nom), t = f(v, i); d.hidden = !t; pose(b, t); }
     const al = vif('misl') ? 'Missile en approche' : v.health < .3 ? 'Coque critique' : ''; $('o-alerte').hidden = !al; if ($('o-alerte').dataset.t !== al) { $('o-alerte').dataset.t = al; $('o-alerte').textContent = al; }
   }

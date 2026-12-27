@@ -43,6 +43,7 @@
 Gratuito y no oficial, para uso personal y no comercial. Lee `GameTelemetryService` (127.0.0.1:2942) y puede consultar starcitizen-api.com.
 
 ## Novedades
+- **1.9.1**: Torretas: los Mandos reconocen tu torreta y muestran escudos, casco, armas listas y ajustes de la mira. Ha desaparecido la falsa alerta de hidrógeno bajo en la torreta.
 - **1.9.0**: Paneles que se pueden mover y ocultar, aviso opcional de nuevas versiones y ayuda para activar Game Telemetry.
 - **1.8.0**: Compras: dónde comprar naves, armas, armaduras, componentes y otros artículos, dónde alquilar naves y qué puedes pagar.
 - **1.7.0**: Historial de tus muertes, con el minuto anterior a cada una, y de tus naves: tiempo a bordo, tiempo en vuelo, saltos y pérdidas.
@@ -70,7 +71,7 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
 
 ## Funciones
 - **Cabina**: estado de la nave, combustible, alertas y un holograma de la nave que pilotas. Las opciones con borde continuo se pueden pulsar y envían una orden por clic. Las de borde punteado son solo indicadores. Cortar la energía, los motores o el IFCS pide un segundo clic.
-- **Mandos**: cifras y botones grandes según la situación (aterrizado, vuelo, quantum, combate, minería, salvamento, escaneo, a pie), revisión antes del despegue, ganancias de la sesión y temporizadores.
+- **Mandos**: cifras y botones grandes según la situación (aterrizado, vuelo, quantum, combate, minería, salvamento, escaneo, torreta, a pie), revisión antes del despegue, ganancias de la sesión y temporizadores.
 - **Alertas**: misil, casco, escudos, combustible, oxígeno, armisticio, llegada. Con voz si la activas. Nunca envían órdenes. Elige para cada una: voz, sonido, solo pantalla o nada, y ajusta el nivel de diez de ellas. Las alertas graves pueden repetirse.
 - **Historial**: cada muerte con su lugar, su causa probable y el último minuto en curvas (casco, escudos, salud, oxígeno, velocidad), y para cada nave el tiempo a bordo, el tiempo en vuelo, los saltos y las pérdidas. Las muertes y pérdidas más antiguas se leen del registro del juego. El juego no da la causa de una muerte: la consola la deduce. Todo se queda en tu PC, sin los nombres de otros jugadores.
 - **Compras**: dónde comprar unos 3.000 artículos (naves, armas, armaduras, componentes, equipo de minería, ropa) y dónde alquilar naves, primero el lugar más barato. Filtra por sección, por sistema o por lo que puedes pagar. Los precios los registran jugadores en UEX, con su antigüedad. La lista completa se descarga al hacer clic: tus búsquedas y tu saldo nunca salen de tu PC.
