@@ -1,0 +1,58 @@
+# Verse Console (Console de bord)
+
+[English](README.md) | **Français** | [Deutsch](README.de.md) | [Español](README.es.md)
+
+Lit et pilote l'API locale officielle de Star Citizen (`GameTelemetryService`, 127.0.0.1:2942) et consulte starcitizen-api.com. Outil non officiel, à usage personnel et non commercial.
+
+- **Lancer** : téléchargez `ConsoleDeBord.exe` depuis la [dernière version](https://github.com/Rj45n/-verse-console/releases/latest) et double-cliquez dessus. L'interface s'ouvre toute seule ; le bouton **Quitter** l'arrête.
+- **Première fois** : dans le jeu, Options puis Comms, FOIP, VR & Head Tracking, mettez Game Telemetry (et Game Telemetry Actions pour les boutons) sur Oui, puis collez la phrase secrète dans la console.
+- **Données du jeu** : au premier lancement, cliquez sur *Télécharger les données* (environ 200 Mo, une seule fois) pour avoir la carte, les missions et les fiches.
+- **Avertissement de Windows** : l'exécutable n'est pas signé. SmartScreen peut afficher « Windows a protégé votre ordinateur ». Vous pouvez aussi lancer le code source, ou fabriquer l'exécutable vous-même.
+- **Démo sans le jeu** : `ConsoleDeBord.exe --demo --port 8643`
+- **Pupitre** : chiffres et gros boutons selon la situation (posé, vol, saut, combat, minage, récupération, scan, à pied), contrôle avant décollage, gains de la session et minuteries. Un clic envoie une seule commande.
+- **Alertes** : missile, coque, boucliers, carburant, oxygène, armistice, arrivée. Affichées sur tous les écrans, dites à voix haute si vous activez la voix. Elles n'envoient jamais de commande.
+- **Téléphone ou tablette** : dans le Pupitre, *Téléphone ou tablette* ouvre un accès par Wi-Fi, protégé par un code à usage unique. Fermé par défaut, et refermé à chaque arrêt de la console. L'appareil ne voit ni la phrase secrète ni la clé, et ne peut ni s'éjecter ni lancer l'autodestruction. Les échanges ne sont pas chiffrés : réservez-le à votre réseau.
+- **Tablette Android en USB** : ouvrez l'accès, puis cliquez sur *Relier en USB*. Il faut l'outil adb de Google (dossier `platform-tools` à côté du programme).
+- **Mini-fenêtre** : le Pupitre au-dessus du jeu, dans Chrome ou Edge. Mettez le jeu en fenêtré sans bordure.
+- **Carte** : lieux publics du wiki Star Citizen (à télécharger, voir plus haut). La position affichée est celle du lieu nommé par le jeu, pas des coordonnées exactes.
+- **Pilote** : signes vitaux en direct. Page seule, pour un second écran ou une capture : http://127.0.0.1:8642/?bio
+- **Équipement** : lu dans `Game.log`, en lecture seule et pour votre personnage uniquement. Ce journal ne fait pas partie de l'API officielle ; l'option `--sans-log` désactive cette lecture. Un retrait n'y figure pas.
+- **Modèle 3D personnel** : dans le cockpit, *Charger un modèle 3D* accepte un fichier GLB, OBJ ou STL pour le vaisseau piloté. Il reste dans le navigateur, à l'adresse où vous l'avez chargé. *Retourner* corrige l'orientation. RSI propose des modèles dans son Fankit (compte requis, conditions à accepter) : https://robertsspaceindustries.com/en/fankit
+- **Options cliquables** : dans le cockpit, un cadre plein se clique et envoie la commande du jeu, une seule fois par clic. Un cadre pointillé est un simple témoin. Couper réacteurs, moteurs ou IFCS demande un second clic.
+- **Dégâts** : le jeu ne transmet que l'état global de la coque et les alertes, jamais la pièce touchée. Pour voir les vraies pièces abîmées, cliquez sur « Voir l'hologramme du jeu » sous le vaisseau, choisissez la fenêtre du jeu, puis tracez un rectangle autour de l'hologramme. Le navigateur redemande votre accord à chaque ouverture de la page. L'image n'est ni enregistrée ni envoyée. Jouez en plein écran fenêtré si l'image reste noire.
+- **Missions** : vos contrats acceptés depuis le lancement du jeu (lus dans `Game.log`), un catalogue public, limité par défaut aux missions proposées là où vous êtes et une liste « À faire ». Accepter ou suivre un contrat se fait dans le mobiGlas.
+- **Réputations** : le jeu ne les transmet pas. Notez votre rang pour savoir quelles missions vous sont ouvertes.
+- **Vraies images** : photos prises en jeu par des joueurs et publiées sous licence libre (CC BY-SA, CC BY, CC0) sur le Star Citizen Wiki. L'auteur est crédité sous chaque image. Le bouton en bas de page les télécharge (240 Mo). Tout est pris d'un bloc : le wiki ne sait jamais ce que vous pilotez ou portez.
+- **Sans photo libre**, le vaisseau est dessiné en hologramme original, à ses dimensions réelles.
+- **Bascule** : le Cockpit s'affiche quand vous prenez les commandes, l'écran Pilote quand vous les quittez. Les autres écrans ne sont jamais quittés.
+
+
+## Données
+Vos données de jeu restent sur ce PC, et sur les appareils que vous reliez vous-même. La page n'est accessible que depuis cet ordinateur, sauf si vous ouvrez l'accès téléphone. La phrase secrète et la clé sont chiffrées par Windows dans `secrets.dat` (dossier `%LOCALAPPDATA%\ConsoleDeBord`, ou à côté du programme), que « Oublier » efface. Vos recherches de l'onglet Base de données partent vers starcitizen-api.com. Les téléchargements de données et de photos contactent GitHub et le wiki Star Citizen, toujours d'un bloc : ils ne révèlent jamais ce que vous pilotez ou portez.
+
+## Limites
+Une commande part uniquement sur un clic : la licence du SDK interdit l'automatisation. Les schémas de `proto/` viennent du SDK officiel 5.0 (licence dans `proto/LICENSE`) et peuvent changer à chaque mise à jour du jeu.
+
+## Depuis le code source
+Windows, Python 3.12.
+
+```
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python serveur.py
+.venv\Scripts\python test_serveur.py
+```
+
+Pour fabriquer l'exécutable : `pip install pyinstaller`, puis `python construire.py`. Il apparaît dans `dist/`.
+
+## Mentions
+Le code propre au projet est sous licence MIT (`LICENSE`). Elle ne couvre pas les fichiers de RSI ci-dessous, qui gardent leur propre licence.
+
+Projet de fan non officiel et indépendant, gratuit, ni approuvé ni pris en charge par Roberts Space Industries ou Cloud Imperium Games. Star Citizen est une marque de Cloud Imperium.
+
+- `proto/` et `gen/` : schémas du SDK Star Citizen de RSI, sous la licence `proto/LICENSE`. `gen/` est du code produit à partir de `proto/`, sans autre changement.
+- Carte, missions, fiches de vaisseaux et d'équipement : tirées de StarCitizenWiki/scunpacked-data et de api.star-citizen.wiki. La source n'indique pas de licence, ces fichiers ne sont donc ni dans ce dépôt ni dans l'exécutable : la console les télécharge à votre demande (`donnees.py`).
+- Photos : Star Citizen Wiki, licences CC BY-SA, CC BY ou CC0, auteur affiché sous chaque image. Elles ne sont pas dans ce dépôt.
+
+## Questions, bugs et vie privée
+Ouvrez un ticket dans l'onglet *Issues* de ce dépôt. N'y collez jamais votre phrase secrète ni votre clé. Ne contactez pas RSI pour cet outil.

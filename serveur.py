@@ -1,0 +1,602 @@
+"""Passerelle locale entre le navigateur, la télémétrie de Star Citizen (gRPC) et starcitizen-api.com.
+
+Outil non officiel. N'écoute que sur 127.0.0.1, sauf si le joueur ouvre l'accès téléphone (mobile.py). Une action n'est envoyée au jeu que sur un clic du joueur.
+"""
+import argparse, base64, ctypes, json, os, re, sys, threading, time, urllib.error, urllib.request
+from ctypes import wintypes
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from urllib.parse import parse_qs, urlsplit
+
+from chemins import DONNEES, ICI, VERSION
+sys.path.insert(0, str(ICI / "gen"))
+import grpc
+from google.protobuf.json_format import MessageToDict
+import donnees
+import visuels
+from bureau import ouvrir, prevenir, relier_usb
+from mobile import Mobile, page_mobile
+from visuels import genre as genre_image
+from sc.game.telemetry.v1 import api_pb2 as api, api_pb2_grpc as api_grpc
+
+FICHIERS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
+            "/trois.js": ("trois.js", "text/javascript"), "/visuels.js": ("visuels.js", "text/javascript"), "/modeles3d.js": ("modeles3d.js", "text/javascript"), "/vaisseau.js": ("vaisseau.js", "text/javascript"),
+            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
+            "/vaisseaux.json": ("vaisseaux.json", "application/json"), "/bio.js": ("bio.js", "text/javascript"), "/carte.js": ("carte.js", "text/javascript"), "/carte.json": ("carte.json", "application/json")}
+BASE_DISTANTE = "https://api.starcitizen-api.com"
+# Lecture seule : les seules routes d'écriture du service (DELETE /v2/me) suppriment le compte.
+CHEMIN_DISTANT = re.compile(r"^/(v2/(me|versions|funding-goals|(users|organizations|ships|starmap|roadmap|progress-tracker|telemetry)(/[\w%.~-]+)*)|management/status)$")
+
+
+# ---------- Secrets : chiffrés par Windows (DPAPI), lisibles seulement par ce compte utilisateur ----------
+class Blob(ctypes.Structure):
+    _fields_ = [("n", wintypes.DWORD), ("p", ctypes.POINTER(ctypes.c_char))]
+
+
+def _dpapi(nom, donnees):
+    tampon = ctypes.create_string_buffer(donnees, len(donnees))
+    entree, sortie = Blob(len(donnees), ctypes.cast(tampon, ctypes.POINTER(ctypes.c_char))), Blob()
+    if not getattr(ctypes.windll.crypt32, nom)(ctypes.byref(entree), None, None, None, None, 1, ctypes.byref(sortie)):
+        raise OSError("DPAPI a refusé l'opération")
+    try:
+        return ctypes.string_at(sortie.p, sortie.n)
+    finally:
+        ctypes.windll.kernel32.LocalFree(sortie.p)
+
+
+class Secrets:
+    def __init__(self, fichier):
+        self.fichier, self.valeurs, self.verrou = fichier, {}, threading.Lock()
+        self.enregistres = set()
+        if fichier and fichier.exists():
+            try:
+                self.valeurs = json.loads(_dpapi("CryptUnprotectData", base64.b64decode(fichier.read_bytes())))
+                self.enregistres = set(self.valeurs)
+            except (OSError, ValueError):
+                print("Secrets enregistrés illisibles : il faudra les saisir à nouveau.")
+
+    def lire(self, nom):
+        return self.valeurs.get(nom, "")
+
+    def definir(self, nom, valeur, garder):
+        with self.verrou:
+            self.valeurs[nom] = valeur
+            (self.enregistres.add if garder and valeur else self.enregistres.discard)(nom)
+            if not self.fichier:
+                return
+            a_garder = {n: self.valeurs[n] for n in self.enregistres}
+            if a_garder:
+                self.fichier.write_bytes(base64.b64encode(_dpapi("CryptProtectData", json.dumps(a_garder).encode())))
+            else:
+                self.fichier.unlink(missing_ok=True)
+
+
+# ---------- Liaison avec le jeu ----------
+class Liaison:
+    def __init__(self, adresse):
+        self.adresse, self.cond = adresse, threading.Condition()
+        self.phase, self.code, self.trame, self.contrat = "arret", None, None, None
+        self.version, self.generation, self.evenements, self.n_evt = 0, 0, [], 0
+        self.phrase, self.canal, self.stub = "", None, None
+        self.equipement, self.contrats = [], []
+
+    @property
+    def meta(self):
+        return (("authorization", "Bearer " + self.phrase),)
+
+    def _etat(self, phase, code=None):
+        with self.cond:
+            self.phase, self.code = phase, code
+            if phase != "direct":
+                self.trame = None
+            self.version += 1
+            self.cond.notify_all()
+
+    def equiper(self, liste):
+        with self.cond:
+            self.equipement = liste
+            self.version += 1
+            self.cond.notify_all()
+
+    def noter_contrats(self, liste):
+        with self.cond:
+            self.contrats = liste
+            self.version += 1
+            self.cond.notify_all()
+
+    def connecter(self, phrase):
+        self.couper()
+        with self.cond:
+            self.phrase = phrase
+            self.canal = grpc.insecure_channel(self.adresse, options=[("grpc.enable_http_proxy", 0), ("grpc.max_reconnect_backoff_ms", 3000)])
+            self.stub = api_grpc.GameTelemetryServiceStub(self.canal)
+            gen, stub, meta = self.generation, self.stub, self.meta
+        self._etat("connexion")
+        threading.Thread(target=self._boucle, args=(gen, stub, meta), daemon=True).start()
+
+    def couper(self):
+        with self.cond:
+            self.generation += 1
+            canal, self.canal, self.stub, self.contrat = self.canal, None, None, None
+        if canal:
+            canal.close()
+        self._etat("arret")
+
+    def _boucle(self, gen, stub, meta):
+        attente = 1
+        while gen == self.generation:
+            code = "UNAVAILABLE"
+            try:
+                for msg in stub.TelemetryStream(api.TelemetryStreamRequest(), metadata=meta):
+                    if gen != self.generation:
+                        return
+                    attente = 1
+                    self._recevoir(msg)
+            except grpc.RpcError as e:
+                code = e.code().name
+            except ValueError:  # canal fermé par une nouvelle connexion
+                return
+            if gen != self.generation:
+                return
+            if code in ("UNAUTHENTICATED", "UNIMPLEMENTED", "PERMISSION_DENIED"):
+                self._etat("refus", code)  # réessayer avec la même phrase échouerait encore
+                return
+            self._etat("attente", code)
+            time.sleep(attente)
+            attente = min(attente * 2, 5)
+
+    def _recevoir(self, msg):
+        t = MessageToDict(msg, preserving_proto_field_name=True, always_print_fields_with_no_presence=True)
+        # Le jeu n'envoie les détails du contrat qu'une fois par révision : on garde les derniers.
+        c = t.get("actor", {}).get("state", {}).get("tracked_contract")
+        with self.cond:
+            if c:
+                if "details" in c:
+                    self.contrat = c
+                elif self.contrat and self.contrat["revision"] == c["revision"]:
+                    c["details"] = self.contrat["details"]
+            for e in t.get("events", {}).get("events", []):
+                self.n_evt += 1
+                self.evenements = (self.evenements + [{"id": self.n_evt, "type": e["type"], "t": int(time.time() * 1000)}])[-50:]
+            self.phase, self.code, self.trame = "direct", None, t
+            self.version += 1
+            self.cond.notify_all()
+
+    def attendre(self, vue):
+        with self.cond:
+            self.cond.wait_for(lambda: self.version != vue, timeout=10)
+            return self.version, {"phase": self.phase, "code": self.code, "adresse": self.adresse, "trame": self.trame, "evenements": self.evenements, "equipement": self.equipement, "contrats": self.contrats}
+
+    def _appel(self, methode, requete):
+        stub = self.stub
+        if not stub:
+            return {"erreur": "DECONNECTE"}
+        try:
+            return MessageToDict(getattr(stub, methode)(requete, metadata=self.meta, timeout=5), preserving_proto_field_name=True, always_print_fields_with_no_presence=True)
+        except grpc.RpcError as e:
+            return {"erreur": e.code().name, "detail": e.details()}
+        except ValueError:
+            return {"erreur": "DECONNECTE"}
+
+    def actions(self):
+        return self._appel("ListTriggerableActions", api.ListTriggerableActionsRequest())
+
+    def declencher(self, nom, maintien):
+        r = api.TriggerGameActionRequest(action_name=nom)
+        if maintien:
+            r.hold_ms = maintien
+        return self._appel("TriggerGameAction", r)
+
+
+# ---------- Équipement porté, lu dans Game.log ----------
+LIGNE = re.compile(rb"<AttachmentReceived> Player\[([^\]]+)\] Attachment\[[^,\]]+, ([^,\]]+), (\d+)\] Status\[(\w+)\] Port\[([^\]]+)\]")
+PORT = re.compile(r"^(armor_(helmet|torso|arms|legs|undersuit)|backpack|wep_(sidearm|stocked_\d+)|weapon_attach_hand_(right|left)|(utility|gadget|medpen|oxypen|grenade|throwable|consumable)_attach_\d+)$")
+
+
+CONTRAT = re.compile(rb'Added notification "(?P<texte>(?:(?!Added notification ").){1,600}?)" \[\d+\] to queue\.[^\n]{0,80}?MissionId: \[(?P<m1>[0-9a-f-]{36})\], ObjectiveId: \[(?P<o1>[0-9a-f-]*)\]'
+                     rb'|<CLocalMissionPhaseMarker::CreateMarker>[^\n]*?missionId \[(?P<m2>[0-9a-f-]{36})\], generator name \[(?P<donneur>[^\]]*)\]'
+                     rb'|<ObjectiveUpserted>[^\n]*?mission_id (?P<m3>[0-9a-f-]{36}) - objective_id (?P<o3>[0-9a-f-]{36}) - state MISSION_OBJECTIVE_STATE_(?P<etat3>\w+)'
+                     rb'|<MissionEnded>[^\n]*?mission_id (?P<m4>[0-9a-f-]{36}) - mission_state MISSION_STATE_(?P<etat4>\w+)', re.S)
+FAIT = re.compile(r"^[^:]*(termin|complet|erfüllt|abgeschlossen)", re.I)
+
+
+class Contrats:
+    """Contrats acceptés depuis le lancement du jeu, d'après les notifications de Game.log."""
+
+    def __init__(self, signaler):
+        self.signaler = signaler
+        self.raz()
+
+    def raz(self):
+        self.tous = {}
+
+    def lire(self, bloc):
+        avant = json.dumps(self.tous)
+        for x in CONTRAT.finditer(bloc):
+            g = {k: v.decode("utf-8", "replace") for k, v in x.groupdict().items() if v is not None}
+            ident = g.get("m1") or g.get("m2") or g.get("m3") or g.get("m4")
+            if not ident.strip("0-"):
+                continue
+            c = self.tous.setdefault(ident, {"titre": "", "donneur": "", "etat": "", "objectifs": {}})
+            if "texte" in g:
+                texte = g["texte"].splitlines()[0]
+                suite = re.match(r"[^:]{3,40}:\s+(\S.*)", texte)
+                propre = (suite.group(1) if suite else texte).strip(" :")
+                if g["o1"]:
+                    o = c["objectifs"].setdefault(g["o1"], {"texte": "", "fait": False})
+                    o["texte"], o["fait"] = propre, o["fait"] or bool(FAIT.match(texte))
+                elif not c["titre"]:
+                    c["titre"] = propre
+            elif "donneur" in g:
+                c["donneur"] = re.sub(r"(?<=[a-z])(?=[A-Z])", " ", g["donneur"].split("_")[0])
+            elif "etat3" in g:
+                o = c["objectifs"].setdefault(g["o3"], {"texte": "", "fait": False})
+                o["fait"] = o["fait"] or g["etat3"] == "COMPLETED"
+            else:
+                c["etat"] = g["etat4"]
+        if json.dumps(self.tous) != avant:
+            self.signaler(self.liste())
+
+    def liste(self):
+        return [{**c, "objectifs": [o for o in c["objectifs"].values() if o["texte"]]} for c in self.tous.values() if c["titre"]]
+
+
+class Equipement:
+    """Le jeu écrit chaque pièce qui se fixe au personnage, mais pas les retraits : une pièce ôtée reste affichée
+    jusqu'à son remplacement ou la prochaine apparition du personnage."""
+
+    def __init__(self, fichier, signaler, contrats=None):
+        self.contrats = contrats
+        self.fichier, self.signaler, self.noms = fichier, signaler, donnees.lire("equipement.json", {})
+        self.generation = donnees.generation
+        self.raz()
+
+    def raz(self):
+        self.lu, self.joueur, self.pieces = 0, None, {}
+
+    def lire(self):
+        """Lit la suite du journal. Le fichier est refermé aussitôt : le tenir ouvert empêcherait le jeu de l'archiver."""
+        try:
+            taille = self.fichier.stat().st_size
+            change = taille < self.lu
+            if self.generation != donnees.generation:  # les noms viennent d'arriver
+                self.noms, self.generation, change = donnees.lire("equipement.json", {}), donnees.generation, True
+            if change:
+                self.raz()
+                if self.contrats:
+                    self.contrats.raz()
+                    self.contrats.signaler([])
+            if taille > self.lu:
+                with open(self.fichier, "rb") as f:
+                    f.seek(self.lu)
+                    bloc = f.read(taille - self.lu)
+                bloc = bloc[:bloc.rfind(b"\n") + 1]  # une ligne en cours d'écriture attend la prochaine lecture
+                debut = bloc.rfind(b'Added notification "')  # une notification peut tenir sur deux lignes
+                if debut >= 0 and len(bloc) - debut < 2000 and b"ObjectiveId: [" not in bloc[debut:]:
+                    bloc = bloc[:bloc.rfind(b"\n", 0, debut) + 1]
+                self.lu += len(bloc)
+                if self.contrats:
+                    self.contrats.lire(bloc)
+                for m in LIGNE.finditer(bloc):
+                    change |= self.piece(*(x.decode("utf-8", "replace") for x in m.groups()))
+        except OSError:
+            return
+        if change:
+            self.signaler(self.liste())
+
+    def piece(self, joueur, classe, ident, statut, port):
+        self.joueur = self.joueur or joueur  # le premier est le personnage du menu, donc le vôtre
+        port = port.lower()
+        if joueur != self.joueur or statut != "persistent":
+            return False
+        if port == "body_itemport":
+            self.pieces = {}
+            return True
+        self.pieces = {p: v for p, v in self.pieces.items() if v[1] != ident}
+        if PORT.match(port):
+            self.pieces[port] = (classe, ident)
+        return True
+
+    def liste(self):
+        return [decrire(self.noms, p, c) for p, (c, _) in sorted(self.pieces.items())]
+
+    def boucle(self):
+        while True:
+            self.lire()
+            time.sleep(1)
+
+
+def decrire(noms, port, classe):
+    nom, poids, degats, temp, genre = noms.get(classe.lower(), [classe.replace("_", " "), "", "", "", ""])
+    return {"port": port, "nom": nom, "poids": poids, "degats": degats, "temp": temp, "genre": genre}
+
+
+def trouver_log():
+    bases = [Path(f"{l}:/") / s / "Roberts Space Industries/StarCitizen" for l in "CDEFGH" for s in ("Program Files", "", "Games", "Jeux")]
+    logs = [c / "Game.log" for b in bases if b.is_dir() for c in b.iterdir() if (c / "Game.log").is_file()]
+    return max(logs, key=lambda f: f.stat().st_mtime, default=None)
+
+
+# ---------- starcitizen-api.com ----------
+class SansRedirection(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, *a):  # la clé ne doit pas suivre une redirection
+        return None
+
+
+OUVREUR = urllib.request.build_opener(SansRedirection)
+
+
+def interroger_base(cible, cle):
+    u = urlsplit(cible)
+    if u.scheme or u.netloc or ".." in u.path or not CHEMIN_DISTANT.match(u.path):
+        return 400, {"success": False, "message": "Chemin non autorisé", "code": 400}
+    req = urllib.request.Request(BASE_DISTANTE + u.path + ("?" + u.query if u.query else ""),
+                                 headers={"x-api-key": cle, "Accept": "application/json", "User-Agent": "console-cockpit/1.0"})
+    try:
+        with OUVREUR.open(req, timeout=30) as r:
+            corps = json.loads(r.read())
+            if isinstance(corps, dict):
+                corps["_source"] = r.headers.get("X-Data-Source")
+            return 200, corps
+    except urllib.error.HTTPError as e:
+        try:
+            corps = json.loads(e.read())
+        except ValueError:
+            corps = {"success": False, "message": "Réponse illisible", "code": e.code}
+        return e.code, corps
+    except (OSError, ValueError) as e:
+        return 502, {"success": False, "message": f"Service injoignable ({type(e).__name__})", "code": 502}
+
+
+# ---------- Images libres téléchargées par visuels.py ----------
+def bibliotheque():
+    """Index limité aux images présentes sur ce PC, sans les adresses distantes."""
+    try:
+        index = json.loads((ICI / "web" / "visuels.json").read_text("utf-8"))
+        la = {f.name for f in (DONNEES / "visuels").iterdir()}
+    except (OSError, ValueError):
+        return {"vaisseaux": {}, "equipement": {}, "images": {}}
+    navires = {c: {v: i for v, i in vues.items() if i in la} for c, vues in index["vaisseaux"].items()}
+    return {"vaisseaux": {c: v for c, v in navires.items() if v},
+            "equipement": {n: i for n, i in index["equipement"].items() if i in la},
+            "images": {i: x[1:] for i, x in index["images"].items() if i in la}}
+
+
+# ---------- Serveur web ----------
+def fabriquer(liaison, secrets, port, demo=False, mobile=None):
+    hotes = {f"127.0.0.1:{port}", f"localhost:{port}"}
+
+    class Page(BaseHTTPRequestHandler):
+        protocol_version = "HTTP/1.1"
+        interdites, pause = frozenset(), 0
+
+        def vivant(self):
+            return True
+
+        def log_message(self, *a):
+            pass
+
+        def envoyer(self, code, corps, genre="application/json", cookie=None):
+            if not isinstance(corps, bytes):
+                corps = json.dumps(corps, ensure_ascii=False).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", genre + "; charset=utf-8")
+            self.send_header("Content-Length", str(len(corps)))
+            self.send_header("Cache-Control", "no-store")
+            if cookie:
+                self.send_header("Set-Cookie", cookie)
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'none'")
+            self.end_headers()
+            self.wfile.write(corps)
+
+        def permis(self, stricte):
+            """Empêche un autre site ouvert dans le navigateur de lire la télémétrie ou d'envoyer une action."""
+            origine = self.headers.get("Origin")
+            ok = self.headers.get("Host") in hotes and (not origine or origine in {"http://" + h for h in hotes})
+            if ok and stricte:
+                ok = self.headers.get("X-Console") == "1"
+            if not ok:
+                self.close_connection = True
+                self.envoyer(403, {"erreur": "INTERDIT"})
+            return ok
+
+        def do_GET(self):
+            u = urlsplit(self.path)
+            if not self.permis(u.path.startswith("/api/") and u.path != "/api/flux"):
+                return
+            if u.path in FICHIERS:
+                nom, genre = FICHIERS[u.path]
+                try:
+                    self.envoyer(200, ((donnees.DOSSIER if nom in donnees.NOMS else ICI / "web") / nom).read_bytes(), genre)
+                except FileNotFoundError:
+                    self.envoyer(404, {"erreur": "A_TELECHARGER"})
+            elif u.path == "/visuels.json":
+                self.envoyer(200, bibliotheque())
+            elif re.fullmatch(r"/visuel/[0-9a-f]{16}", u.path):
+                try:
+                    corps = (DONNEES / "visuels" / u.path[8:]).read_bytes()
+                except OSError:
+                    corps = b""
+                type_image = genre_image(corps)
+                self.envoyer(200, corps, type_image) if type_image else self.envoyer(404, {"erreur": "INCONNU"})
+            elif u.path == "/api/flux":
+                self.flux()
+            elif u.path == "/api/config":
+                self.envoyer(200, {"demo": demo, "phrase": bool(secrets.lire("phrase")), "cle": bool(secrets.lire("cle")), "version": VERSION})
+            elif u.path == "/api/donnees":
+                self.envoyer(200, donnees.etat())
+            elif u.path == "/api/photos":
+                self.envoyer(200, visuels.etat())
+            elif u.path == "/api/mobile" and mobile:
+                self.envoyer(200, mobile.etat())
+            elif u.path == "/api/actions":
+                self.envoyer(200, liaison.actions())
+            elif u.path == "/api/base":
+                if not secrets.lire("cle"):
+                    self.envoyer(401, {"success": False, "message": "Aucune clé enregistrée", "code": 401})
+                else:
+                    self.envoyer(*interroger_base(parse_qs(u.query).get("cible", [""])[0], secrets.lire("cle")))
+            else:
+                self.envoyer(404, {"erreur": "INCONNU"})
+
+        def flux(self):
+            self.send_response(200)
+            self.send_header("Content-Type", "text/event-stream; charset=utf-8")
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection, vue = True, -1
+            try:
+                while True:
+                    vue, etat = liaison.attendre(vue)
+                    if not self.vivant():
+                        break  # accès fermé depuis le PC
+                    self.wfile.write(b"data: " + json.dumps(etat, ensure_ascii=False).encode() + b"\n\n")
+                    self.wfile.flush()
+                    time.sleep(self.pause)
+            except OSError:
+                pass  # onglet fermé
+
+        def corps(self):
+            """Corps JSON de la requête, ou None s'il est invalide."""
+            try:
+                n = int(self.headers.get("Content-Length") or 0)
+                if 0 <= n <= 10000:
+                    return json.loads(self.rfile.read(n) or b"{}")
+            except ValueError:
+                pass
+            self.close_connection = True
+
+        def do_POST(self):
+            if not self.permis(True):
+                return
+            try:
+                d = self.corps()
+                if not isinstance(d, dict):
+                    raise ValueError
+                if self.path == "/api/connecter":
+                    phrase = str(d.get("phrase") or secrets.lire("phrase")).strip()
+                    if not phrase or len(phrase) > 128 or not (phrase.isascii() and phrase.isprintable()):
+                        return self.envoyer(400, {"erreur": "PHRASE_INVALIDE"})
+                    if d.get("phrase"):
+                        secrets.definir("phrase", phrase, bool(d.get("garder")))
+                    liaison.connecter(phrase)
+                elif self.path == "/api/deconnecter":
+                    liaison.couper()
+                elif self.path == "/api/oublier":
+                    if d.get("nom") not in ("phrase", "cle"):
+                        raise ValueError
+                    secrets.definir(d["nom"], "", False)
+                elif self.path == "/api/cle":
+                    cle = str(d.get("cle") or "").strip()
+                    if not cle or not (cle.isascii() and cle.isprintable()):
+                        return self.envoyer(400, {"erreur": "CLE_INVALIDE"})
+                    secrets.definir("cle", cle, bool(d.get("garder")))
+                elif self.path == "/api/usb" and mobile:
+                    return self.envoyer(200, relier_usb(mobile.port))
+                elif self.path == "/api/donnees":
+                    return self.envoyer(200, donnees.lancer())
+                elif self.path == "/api/photos":
+                    return self.envoyer(200, visuels.lancer())
+                elif self.path == "/api/quitter":
+                    self.close_connection = True
+                    self.envoyer(200, {"ok": True})
+                    threading.Thread(target=self.server.shutdown, daemon=True).start()
+                    return
+                elif self.path == "/api/mobile" and mobile:
+                    return self.envoyer(200, mobile.ouvrir() if d.get("ouvrir") else mobile.fermer())
+                elif self.path == "/api/action":
+                    m = int(d.get("maintien") or 0)
+                    if not isinstance(d.get("nom"), str) or not 0 <= m <= 10000:
+                        raise ValueError
+                    if d["nom"] in self.interdites:
+                        return self.envoyer(403, {"erreur": "INTERDIT"})
+                    return self.envoyer(200, liaison.declencher(d["nom"], m))
+                else:
+                    return self.envoyer(404, {"erreur": "INCONNU"})
+                self.envoyer(200, {"ok": True})
+            except (ValueError, AttributeError, TypeError):
+                self.close_connection = True
+                self.envoyer(400, {"erreur": "REQUETE_INVALIDE"})
+
+    class Serveur(ThreadingHTTPServer):
+        daemon_threads = True
+        allow_reuse_address = False  # sous Windows, True laisserait deux serveurs prendre le même port
+
+    if mobile:
+        reduite = page_mobile(Page, mobile, liaison, demo, ICI / "web")
+        mobile.fabrique = lambda ip, p: Serveur((ip, p), reduite)
+    return Serveur(("127.0.0.1", port), Page)
+
+
+def deja_lancee(port, demo):
+    """Version de la console qui occupe déjà ce port, ou None si c'est un autre programme."""
+    req = urllib.request.Request(f"http://127.0.0.1:{port}/api/config", headers={"X-Console": "1"})
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=3) as r:
+            c = json.loads(r.read())
+            return c.get("version", "ancienne") if c.get("demo") is demo else None
+    except (OSError, ValueError, AttributeError):
+        return None
+
+
+def main():
+    a = argparse.ArgumentParser(description=__doc__)
+    a.add_argument("--port", type=int, default=8642, help="port de la page web")
+    a.add_argument("--jeu", type=int, default=2942, help="port du service de télémétrie du jeu")
+    a.add_argument("--demo", action="store_true", help="simule le jeu, sans Star Citizen")
+    a.add_argument("--log", type=Path, help="chemin de Game.log, s'il n'est pas trouvé tout seul")
+    a.add_argument("--sans-log", action="store_true", help="ne lit pas Game.log : ni équipement ni contrats affichés")
+    a.add_argument("--wifi-adresse", help="adresse du PC pour l'accès téléphone, si celle trouvée ne convient pas")
+    a.add_argument("--sans-navigateur", action="store_true")
+    o = a.parse_args()
+    if sys.stdout:  # absente dans l'exécutable, qui n'a pas de console
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
+    else:
+        sys.stdout = sys.stderr = open(os.devnull, "w", encoding="utf-8")
+    secrets, port_jeu = Secrets(None if o.demo else DONNEES / "secrets.dat"), o.jeu
+    if o.demo:
+        from faux_jeu import demarrer
+        faux, port_jeu = demarrer("demo")
+        secrets.definir("phrase", "demo", False)
+    liaison = Liaison(f"127.0.0.1:{port_jeu}")
+    if o.demo:
+        from faux_jeu import CONTRATS, EQUIPEMENT
+        liaison.noter_contrats(CONTRATS)
+        noms = donnees.lire("equipement.json", {})
+        liaison.equiper([decrire(noms, p, c) for p, c in EQUIPEMENT])
+    elif not o.sans_log:
+        log = o.log or trouver_log()
+        if log:
+            threading.Thread(target=Equipement(log, liaison.equiper, Contrats(liaison.noter_contrats)).boucle, daemon=True).start()
+        else:
+            print("Game.log introuvable : l'équipement ne sera pas affiché. Indiquez-le avec --log.")
+    try:
+        web = fabriquer(liaison, secrets, o.port, o.demo, Mobile(o.port + 8, o.wifi_adresse))
+    except OSError:
+        autre = deja_lancee(o.port, o.demo)
+        if autre == VERSION:
+            print(f"La console tourne déjà : http://127.0.0.1:{o.port}")
+            if not o.sans_navigateur:
+                ouvrir(f"http://127.0.0.1:{o.port}")
+            return
+        prevenir("Une autre version de la console est déjà ouverte. Fermez-la, puis relancez celle-ci." if autre else
+                 f"Le port {o.port} est pris par un autre programme. Fermez-le, ou ajoutez --port {o.port + 1} au lancement.")
+        sys.exit(1)
+    if secrets.lire("phrase"):
+        liaison.connecter(secrets.lire("phrase"))
+    adresse = f"http://127.0.0.1:{o.port}"
+    print(f"Console prête : {adresse}\nPour l'arrêter : bouton Quitter de l'interface.", flush=True)
+    if not o.sans_navigateur:
+        ouvrir(adresse)
+    try:
+        web.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    liaison.couper()
+    os._exit(0)  # les flux ouverts ne doivent pas retenir le programme
+
+
+if __name__ == "__main__":
+    main()

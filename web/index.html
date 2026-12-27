@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Console de bord</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><path d='M16 3 26 28 16 22 6 28Z' fill='%235cc8ff'/></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <div class="ident"><strong id="titre">Console de bord</strong><span id="soustitre">En attente du jeu</span></div>
+  <nav role="tablist" aria-label="Écrans">
+    <button role="tab" data-ecran="cockpit" aria-selected="true">Cockpit</button>
+    <button role="tab" data-ecran="pilote" aria-selected="false">Pilote</button>
+    <button role="tab" data-ecran="pupitre" aria-selected="false" hidden>Pupitre</button>
+    <button role="tab" data-ecran="carte" aria-selected="false">Carte</button>
+    <button role="tab" data-ecran="missions" aria-selected="false">Missions</button>
+    <button role="tab" data-ecran="commandes" aria-selected="false">Commandes</button>
+    <button role="tab" data-ecran="donnees" aria-selected="false">Données brutes</button>
+    <button role="tab" data-ecran="base" aria-selected="false">Base de données</button>
+  </nav>
+  <button id="quitter">Quitter</button>
+  <button id="liaison" data-phase="arret"><i></i><span>Connecter le jeu</span></button>
+</header>
+<div id="alerte" class="bandeau" role="status" hidden></div>
+
+<div id="donnees-absentes" role="status" hidden><p id="da-texte"></p><button id="da-lancer">Télécharger les données</button></div>
+<main>
+  <section id="cockpit" role="tabpanel">
+    <div id="alarmes" class="alarmes" aria-label="Voyants du vaisseau"></div>
+    <div class="pont">
+      <div class="aile" id="gauche"></div>
+      <div class="coeur">
+        <div class="boite-anneau"><div id="photo"><img alt=""><img alt=""></div><svg id="anneau" viewBox="0 0 600 600" role="img" aria-label="Cap, boucliers et état du vaisseau"></svg><canvas id="vaisseau3d" aria-label="Hologramme du vaisseau piloté. Glissez pour le tourner, double-cliquez pour le recentrer."></canvas><div id="direct" hidden><video id="direct-video" muted playsinline aria-label="Hologramme affiché par le jeu, en direct"></video></div></div>
+        <div class="ruban"><div><b id="v-g">–</b><span id="l-g"></span></div><div><b id="v-d">–</b><span id="l-d"></span></div></div>
+        <div id="modele3d" hidden><div id="m-vues" role="group" aria-label="Angle de vue"></div><button id="m-direct">Voir l’hologramme du jeu</button><button id="m-zone" hidden>Changer la zone</button><button id="m-charger">Charger un modèle 3D</button><button id="m-sens" hidden>Retourner</button><button id="m-retirer" hidden>Retirer</button><input id="m-fichier" type="file" accept=".glb,.obj,.stl" hidden><span id="m-info" class="info" role="status"></span><a id="m-credit" class="credit" target="_blank" rel="noopener noreferrer" hidden></a></div>
+      </div>
+      <div class="aile" id="droite"></div>
+    </div>
+    <div class="favoris"><h2>Commandes épinglées</h2><div id="favoris"></div></div>
+    <div class="soute" id="soute"></div>
+  </section>
+
+  <section id="pilote" role="tabpanel" hidden>
+    <div class="bio">
+      <div class="signes">
+        <div class="tete"><h2>Biomoniteur</h2><span id="b-etat"></span></div>
+        <p id="b-lieu"></p>
+        <div class="pouls"><svg id="b-coeur" viewBox="0 0 32 29" aria-hidden="true"><path d="M16 28C5 20 1 15 1 9a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 6-4 11-15 19Z"/></svg><div><b id="b-bpm">–</b><span>bpm</span></div><canvas id="b-ecg" title="Tracé illustratif, au rythme réel de votre cœur"></canvas></div>
+        <div class="barre" id="b-sante"><span>Santé</span><i></i><b></b></div>
+        <div class="barre" id="b-o2"><span>O₂</span><i></i><b></b></div>
+        <dl class="mesures"><div><dt>Corps</dt><dd id="b-corps"></dd></div><div><dt>Dehors</dt><dd id="b-dehors"></dd></div><div><dt>Gravité</dt><dd id="b-gravite"></dd></div><div><dt>Air</dt><dd id="b-air"></dd></div><div><dt>Radiation</dt><dd id="b-rad"></dd></div></dl>
+        <div class="besoins"><div id="b-eau"><i></i><span>Hydratation</span><b></b></div><div id="b-faim"><i></i><span>Satiété</span><b></b></div></div>
+      </div>
+      <div class="tenue">
+        <h2 id="b-armure">Équipement</h2><p id="b-stats"></p>
+        <div id="b-pieces"></div><div id="b-armes"></div><div id="b-conso"></div>
+      </div>
+      <div class="holo"><img id="b-photo" alt="" hidden><canvas id="b-corps3d" aria-label="Silhouette de votre personnage avec les pièces portées. Glissez pour la tourner."></canvas><strong id="b-nom"></strong><a id="b-credit" class="credit" target="_blank" rel="noopener noreferrer" hidden></a><div class="capture hors-widget"><button id="b-capture">Mettre ma capture d'écran</button><button id="b-capture-non" hidden>Retirer</button><input id="b-fichier" type="file" accept="image/png,image/jpeg,image/webp" hidden></div></div>
+    </div>
+    <p class="info hors-widget">L'équipement vient du journal du jeu, qui ne signale pas les retraits : une pièce ôtée reste affichée jusqu'à son remplacement. <a href="/?bio" target="_blank">Ouvrir ce panneau seul</a></p>
+  </section>
+
+  <section id="pupitre" role="tabpanel" hidden>
+    <div class="outils"><h2 id="pu-situation"></h2><span id="pu-lieu" class="info"></span><button id="pu-mini">Ouvrir la mini-fenêtre</button><button id="pu-plein" hidden>Plein écran</button><button id="pu-mobile">Téléphone ou tablette</button><button id="pu-voix" aria-pressed="false">Activer la voix</button></div>
+    <div class="deux">
+      <div id="pu-panneau"></div>
+      <aside>
+        <div id="pu-controle" hidden><h2>Avant le décollage</h2><p id="pu-pret"></p><ul id="pu-liste"></ul></div>
+        <div><h2>Session</h2><div id="pu-session"></div><div id="pu-mvts"></div><button id="pu-raz">Nouvelle session</button></div>
+        <div><h2>Minuteries</h2><div id="pu-minuteries"></div><form id="pu-ajout"><input name="nom" placeholder="Raffinage" aria-label="Nom de la minuterie" maxlength="40"><input name="min" type="number" min="1" max="10000" placeholder="min" aria-label="Durée en minutes" required><button>Lancer</button></form></div>
+        <details><summary>Choisir les alertes</summary><label class="volume">Volume de la voix <input id="pu-volume" type="range" min="0" max="100" step="10"></label><div id="pu-choix"></div></details>
+      </aside>
+    </div>
+  </section>
+
+  <section id="carte" role="tabpanel" hidden>
+    <div class="outils">
+      <select id="systeme" aria-label="Système stellaire"></select>
+      <input id="chercher-lieu" type="search" placeholder="Chercher un lieu, par exemple Lorville" aria-label="Chercher un lieu">
+      <button id="suivre" aria-pressed="true">Me suivre</button><button id="tout">Système entier</button>
+      <button id="plus" aria-label="Zoomer">+</button><button id="moins" aria-label="Dézoomer">−</button>
+    </div>
+    <p id="ou" class="info" aria-live="polite"></p>
+    <div class="deux plan"><canvas id="toile" tabindex="0" role="application" aria-label="Carte du système. Flèches pour se déplacer, plus et moins pour zoomer."></canvas><aside id="fiche"></aside></div>
+    <p id="source-carte" class="info"></p>
+  </section>
+
+  <section id="missions" role="tabpanel" hidden>
+    <div class="outils"><h2>Mes contrats</h2><button id="mi-mobiglas">Ouvrir le mobiGlas</button><span class="info">Le jeu ne permet d'accepter ou de suivre un contrat que dans le mobiGlas.</span></div>
+    <div id="mes-contrats" class="grille"></div>
+    <div class="deux">
+      <div><h2>Catalogue</h2>
+        <div class="outils"><input id="mi-texte" type="search" placeholder="Chercher une mission" aria-label="Chercher une mission"><select id="mi-faction" aria-label="Donneur"></select><select id="mi-type" aria-label="Type"></select><select id="mi-systeme" aria-label="Où"></select>
+          <label class="case"><input type="checkbox" id="mi-choisies"> À faire seulement</label><label class="case"><input type="checkbox" id="mi-portee"> À mon rang</label></div>
+        <p id="mi-ici" class="info"></p><p id="mi-nombre" class="info" aria-live="polite"></p><div id="mi-liste"></div><p id="mi-version" class="info"></p></div>
+      <aside><h2>Réputations</h2><p class="info">Le jeu ne transmet pas vos réputations. Notez votre rang ici pour filtrer le catalogue.</p><div id="reputations"></div></aside>
+    </div>
+  </section>
+
+  <section id="commandes" role="tabpanel" hidden>
+    <div class="outils">
+      <input id="filtre-actions" type="search" placeholder="Chercher une commande" aria-label="Chercher une commande">
+      <label>Durée du maintien
+        <select id="duree"><option value="500">0,5 s</option><option value="1000" selected>1 s</option><option value="2000">2 s</option><option value="5000">5 s</option><option value="10000">10 s</option></select>
+      </label>
+      <button id="recharger-actions">Recharger la liste</button>
+    </div>
+    <p id="info-actions" class="info"></p>
+    <div class="deux"><div id="liste-actions"></div><aside><h2>Journal</h2><ol id="journal"></ol></aside></div>
+  </section>
+
+  <section id="donnees" role="tabpanel" hidden>
+    <div class="outils"><input id="filtre-donnees" type="search" placeholder="Filtrer les champs, par exemple fuel" aria-label="Filtrer les champs">
+      <button id="figer" aria-pressed="false">Figer</button><button id="copier">Copier en JSON</button></div>
+    <p id="info-donnees" class="info"></p>
+    <div id="champs"></div>
+  </section>
+
+  <section id="base" role="tabpanel" hidden>
+    <p class="info">Données publiques de starcitizen-api.com, un service de fans non affilié à Cloud Imperium. Votre télémétrie ne lui est jamais envoyée.</p>
+    <form id="form-base" class="outils">
+      <label>Rechercher <select id="genre-base"></select></label>
+      <span id="params-base"></span>
+      <label class="case"><input type="checkbox" id="frais"> Données fraîches</label>
+      <button class="fort">Interroger</button>
+      <button type="button" id="cle-base">Clé d'accès</button>
+    </form>
+    <p id="info-base" class="info"></p>
+    <div id="resultat"></div>
+  </section>
+</main>
+<p id="retour" role="status"></p>
+
+<footer><span id="photos" hidden><span id="photos-etat"></span> <button id="photos-lancer">Télécharger les photos</button></span> Outil non officiel et indépendant, à usage personnel. Star Citizen est une marque de Cloud Imperium.</footer>
+
+<dialog id="dlg-jeu"><form method="dialog">
+  <h2>Connecter Star Citizen</h2>
+  <ol>
+    <li>Dans le jeu, ouvrez Options, puis Comms, FOIP, VR &amp; Head Tracking, tout en bas de la liste.</li>
+    <li>Mettez Game Telemetry sur Oui. Pour piloter depuis cette page, activez aussi Game Telemetry Actions.</li>
+    <li>Cliquez sur Game Telemetry Passphrase pour la copier, puis collez-la ici.</li>
+  </ol>
+  <label class="champ">Phrase secrète <input id="phrase" type="password" autocomplete="off" maxlength="128"></label>
+  <label class="case"><input type="checkbox" id="garder-phrase" checked> S'en souvenir sur ce PC (chiffrée par Windows)</label>
+  <p id="err-jeu" class="info" role="alert"></p>
+  <div class="boutons"><button type="button" id="oublier-phrase">Oublier</button><button type="button" id="couper">Déconnecter</button><button value="fermer">Fermer</button><button type="button" id="ok-jeu" class="fort">Connecter</button></div>
+</form></dialog>
+
+<dialog id="dlg-cle"><form method="dialog">
+  <h2>Clé starcitizen-api.com</h2>
+  <p>Connectez-vous sur <a href="https://starcitizen-api.com/auth/login" target="_blank" rel="noreferrer">starcitizen-api.com</a>, créez une clé dans votre profil, puis collez-la ici.</p>
+  <label class="champ">Clé d'accès <input id="cle" type="password" autocomplete="off"></label>
+  <label class="case"><input type="checkbox" id="garder-cle" checked> S'en souvenir sur ce PC (chiffrée par Windows)</label>
+  <p id="err-cle" class="info" role="alert"></p>
+  <div class="boutons"><button type="button" id="oublier-cle">Oublier</button><button value="fermer">Fermer</button><button type="button" id="ok-cle" class="fort">Enregistrer</button></div>
+</form></dialog>
+<dialog id="dlg-mobile"><form method="dialog">
+  <h2>Téléphone ou tablette</h2>
+  <div id="mo-ferme"><p>Affichez le Pupitre sur un appareil relié à votre Wi-Fi, avec ses boutons. L'accès reste ouvert jusqu'à ce que vous le fermiez ou arrêtiez la console.</p><p class="info">Si Windows demande une autorisation pour Python, acceptez-la pour les réseaux privés seulement. N'ouvrez pas cet accès sur un Wi-Fi public ou partagé : les échanges n'y sont pas chiffrés.</p></div>
+  <div id="mo-ouvert" hidden><p>1. Sur l'appareil, ouvrez cette adresse :</p><p id="mo-adresse"></p><p>2. Entrez ce code :</p><p id="mo-code"></p><p id="mo-etat" class="info" role="status"></p><details><summary>Tablette Android branchée en USB</summary><ol><li>Sur la tablette, activez le débogage USB dans les options pour les développeurs, puis branchez-la.</li><li>Cliquez ici, puis acceptez la demande qui s'affiche sur la tablette. <button type="button" id="mo-usb">Relier en USB</button></li><li>Sur la tablette, ouvrez <b id="mo-usb-adresse"></b> et entrez le code.</li></ol><p id="mo-usb-etat" class="info" role="status"></p></details></div>
+  <p id="mo-erreur" class="info err" role="alert"></p>
+  <div class="boutons"><button value="fermer">Fermer</button><button type="button" id="mo-couper" hidden>Couper l'accès</button><button type="button" id="mo-ouvrir" class="fort">Ouvrir l'accès</button></div>
+</form></dialog>
+<dialog id="dlg-zone"><form method="dialog">
+  <h2>Où est l'hologramme ?</h2><p>Tracez un rectangle autour de l'hologramme du vaisseau. L'image reste sur ce PC.</p>
+  <div id="zone-surface"><video id="zone-video" muted playsinline></video><i id="zone-rect" hidden></i></div>
+  <div class="boutons"><button value="fermer">Annuler</button><button type="button" id="zone-ok" class="fort" disabled>Utiliser cette zone</button></div>
+</form></dialog>
+<script src="ancien.js"></script>
+<script src="app.js"></script>
+<script src="trois.js"></script>
+<script src="modeles3d.js"></script>
+<script src="visuels.js"></script>
+<script src="vaisseau.js"></script>
+<script src="carte.js"></script>
+<script src="bio.js"></script>
+<script src="ecran.js"></script>
+<script src="missions.js"></script>
+<script src="jeu.js"></script>
+</body>
+</html>

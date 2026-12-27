@@ -1,0 +1,214 @@
+/* Pupitre : ce qui sert pendant la partie. Alertes, commandes selon la situation, contrôle avant décollage, session, minuteries, mini-fenêtre.
+   Les alertes ne font qu'informer : aucune commande ne part sans un clic. */
+const Jeu = (() => {
+  const lire = (k, d) => { try { return JSON.parse(localStorage[k]) || d; } catch { return d; } }, ecrire = (k, v) => { try { localStorage[k] = JSON.stringify(v); } catch {} };
+  const ratio = g => g?.max ? g.current / g.max : undefined, bas = (v, s) => v !== undefined && v < s;
+  const voyant = (x, k) => fin(x.v?.annunciators?.[k], 'ANNUNCIATOR_STATE_'), alarme = (x, k) => /^M(IN|AJ)OR/.test(voyant(x, k)), majeure = (x, k) => voyant(x, k).startsWith('MAJOR');
+  /* Lecture d'une trame sous des noms courts */
+  function vue(t) {
+    const v = t?.vehicle?.state, a = t?.actor, q = v?.quantum_travel;
+    return { t, v, i: v?.flight?.instruments, f: v?.flight?.state, r: v?.flight?.settings, w: t?.weapons, p: v?.power, e: a?.state, vit: a?.vitals, env: a?.environment, q, qt: fin(q?.state, 'QUANTUM_TRAVEL_STATE_'),
+      loco: fin(a?.state?.locomotion, 'ACTOR_LOCOMOTION_STATE_'), poste: fin(a?.state?.operator_mode, 'ACTOR_OPERATOR_MODE_'), train: fin(v?.flight?.state?.gear, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_'), sol: !!v?.flight?.state?.is_landed };
+  }
+
+  /* ---------- Alertes : [clé, texte, phrase dite, grave, condition] ---------- */
+  let bouclierVu = false;
+  const ALERTES = [
+    ['missile', 'Missile en approche', 'Missile', 1, x => alarme(x, 'misl')],
+    ['collision', 'Risque de collision', 'Collision', 1, x => !x.sol && x.train !== 'DEPLOYED' && majeure(x, 'prox')],
+    ['coque', 'Coque critique', 'Coque critique', 1, x => bas(x.v?.health, .3)],
+    ['bouclier', 'Boucliers à terre', 'Boucliers à terre', 1, x => bouclierVu && x.p?.shield_generators !== false && bas(x.v?.shields?.level, .1)],
+    ['o2', 'Oxygène bas', 'Oxygène bas', 1, x => !x.v && bas(ratio(x.vit?.oxygen), .25)],
+    ['sante', 'Santé basse', 'Santé basse', 1, x => bas(ratio(x.vit?.health), .35)],
+    ['panne', 'Panne d\u2019un système', 'Panne système', 1, x => !x.sol && ['pwr', 'thr'].some(k => majeure(x, k))],
+    ['h2', 'Hydrogène bas', 'Hydrogène bas', 0, x => bas(x.i?.hydrogen_fuel, .2)],
+    ['qt', 'Carburant quantum bas', 'Carburant quantum bas', 0, x => bas(x.i?.quantum_fuel, .15)],
+    ['corps', 'Température du corps anormale', 'Température corporelle', 0, x => { const c = x.vit?.body_temperature?.current; return c > 0 && (c < 35 || c > 39.5); }],
+    ['soif', 'Il faut boire', 'Pensez à boire', 0, x => bas(ratio(x.vit?.thirst), .2)],
+    ['faim', 'Il faut manger', 'Pensez à manger', 0, x => bas(ratio(x.vit?.hunger), .2)],
+    ['contrat', 'Contrat bientôt expiré', 'Contrat bientôt expiré', 0, x => { const f = Number(x.e?.tracked_contract?.details?.ends_at_unix_ms); return f > Date.now() && f - Date.now() < 3e5; }]];
+  const AVIS = [['voyage', 'Arrivée d\u2019un saut quantum'], ['zone', 'Zone d\u2019armistice'], ['crime', 'CrimeStat'], ['approche', 'Hauteur à l\u2019atterrissage'], ['minuterie', 'Minuteries']];
+  let vive = false;
+  const muets = () => memoire.muets || [], entendu = k => !muets().includes(k), actives = new Map();
+  const voixPrete = () => 'speechSynthesis' in window, eveillee = () => vive ||= navigator.userActivation?.hasBeenActive !== false;
+  function parler(txt, urgent) {
+    if (!memoire.voix || !voixPrete()) return; const s = speechSynthesis; if (urgent) s.cancel(); else if (s.pending) return;
+    const m = new SpeechSynthesisUtterance(txt); m.lang = 'fr-FR'; const v = s.getVoices().find(v => v.lang.startsWith('fr')); if (v) m.voice = v; m.rate = 1.1; m.volume = (memoire.volume ?? 80) / 100; s.speak(m);
+  }
+  let avis = null; const annoncer = (k, txt, dit) => { if (!entendu(k)) return; avis = { txt, fin: Date.now() + 6000 }; parler(dit || txt); };
+  function alerter(x) {
+    const m = Date.now(); if (!x.v) bouclierVu = false; else if (x.v.shields?.level > .5) bouclierVu = true;
+    for (const [k, txt, dit, grave, test] of ALERTES) {
+      const a = actives.get(k);
+      if (entendu(k) && x.t && test(x)) { if (!a) actives.set(k, { txt, grave, debut: m, vu: m, dit: false }); else { a.vu = m; if (!a.dit && m - a.debut >= (k === 'missile' ? 0 : 250)) { a.dit = true; parler(dit, grave); } } }
+      else if (a && (m - a.vu > 1500 || !x.t || !entendu(k))) actives.delete(k);
+    }
+    const l = [...actives.values()].filter(a => a.dit).sort((a, b) => b.grave - a.grave || b.debut - a.debut);
+    return l.length ? { txt: l[0].txt, reste: l.length - 1, ton: l[0].grave ? 'grave' : 'garde' } : avis && avis.fin > m ? { txt: avis.txt, reste: 0, ton: 'avis' } : null;
+  }
+
+  /* Changements ponctuels : arrivée, armistice, CrimeStat, hauteur, consommation du saut */
+  let avant = null, saut = null; const PALIERS = [100, 50, 30, 20, 10, 5];
+  function changements(x) {
+    const n = { qt: x.qt, dest: x.q?.destination?.display_name || (x.qt === 'TRAVELING' ? avant?.dest : ''), arm: x.e?.location?.armistice_zone, crime: x.e?.crime_stat, h: x.i?.radar_altitude };
+    if (x.qt === 'TRAVELING' && mesure(x.q.remaining_distance_m) && x.i?.quantum_fuel !== undefined) {
+      saut ??= { d: x.q.remaining_distance_m, c: x.i.quantum_fuel }; const fait = saut.d - x.q.remaining_distance_m, use = saut.c - x.i.quantum_fuel;
+      saut.reste = fait > saut.d * .15 && use > .002 ? x.i.quantum_fuel - use / fait * x.q.remaining_distance_m : undefined;
+    } else saut = null;
+    if (avant && x.t) {
+      if (avant.qt === 'TRAVELING' && n.qt !== 'TRAVELING' && x.v) { session.sauts++; annoncer('voyage', avant.dest ? `Arrivée : ${avant.dest}` : 'Fin du saut quantum'); }
+      if (avant.arm !== undefined && n.arm !== undefined && avant.arm !== n.arm) annoncer('zone', n.arm ? 'Zone d\u2019armistice : armes interdites' : 'Vous quittez la zone d\u2019armistice', n.arm ? 'Zone d\u2019armistice' : 'Fin d\u2019armistice');
+      if (n.crime > avant.crime) annoncer('crime', `CrimeStat ${n.crime}`, `Attention, crime stat ${n.crime}`);
+      if (x.train === 'DEPLOYED' && !x.sol && mesure(n.h) && mesure(avant.h) && n.h < avant.h) { const p = PALIERS.findLast(p => avant.h > p && n.h <= p); if (p) annoncer('approche', `${p} m du sol`, String(p)); }
+    }
+    avant = x.t ? n : null;
+  }
+
+  /* ---------- Session : gardée sur ce PC, une nouvelle après 30 minutes sans jeu ---------- */
+  const neuve = () => ({ debut: Date.now(), vu: Date.now(), evt: Date.now(), jeu: 0, vol: 0, solde: null, gains: 0, frais: 0, sauts: 0, morts: 0, mvts: [] });
+  let session = lire('session', null) || neuve(), sauve = 0;
+  function suivreSession(x, evenements) {
+    if (!x.vit) return; const m = Date.now(); if (m - session.vu > 18e5) session = neuve();
+    const dt = Math.min(5, (m - session.vu) / 1000); session.vu = m; session.jeu += dt; if (x.v && !x.sol) session.vol += dt;
+    const s = Number(x.e?.uec_balance);
+    if (s > 0) { if (session.solde !== null && s !== session.solde) { const d = s - session.solde; if (d > 0) session.gains += d; else session.frais -= d; session.mvts.unshift({ t: m, d, ou: x.e.location?.hierarchy?.at(-1)?.display_name || '' }); session.mvts.length = Math.min(40, session.mvts.length); } session.solde = s; }
+    for (const v of evenements) if (v.t > session.evt) { session.evt = v.t; if (fin(v.type, 'GAME_EVENT_TYPE_') === 'ACTOR_DEAD') session.morts++; }
+    if (m - sauve > 5000) { sauve = m; ecrire('session', session); }
+  }
+  let minuteries = lire('minuteries', []);
+  const sonner = () => { let c = false; for (const k of minuteries) if (!k.sonne && Date.now() >= k.fin) { k.sonne = c = true; annoncer('minuterie', `Terminé : ${k.nom}`); } if (c) { ecrire('minuteries', minuteries); aPeindre = ''; } };
+
+  /* ---------- Commandes : [action, nom, état affiché, confirmation demandée] ---------- */
+  const C = {
+    pret: ['v_flightready', 'Prêt au vol', x => x.p && x.p.powerplants && x.p.engines], tour: ['v_atc_request', 'Contacter la tour'], train: ['v_toggle_landing_system', 'Train', x => x.train && x.train === 'DEPLOYED'],
+    portes: ['v_toggle_all_doors', 'Portes', x => x.v?.doors && x.v.doors.open_state.endsWith('OPENED')], verrous: ['v_toggle_all_doorlocks', 'Verrous', x => x.v?.doors && x.v.doors.lock_state.endsWith('_LOCKED')], feux: ['v_lights', 'Feux', x => x.v?.lights_enabled],
+    nuit: ['v_light_amplification_toggle', 'Vision nocturne', x => x.r?.flight_light_amplification], mode: ['v_master_mode_cycle', 'Changer de mode', x => MODES[fin(x.v?.master_mode?.mode, 'VEHICLE_MASTER_MODE_')]], vtol: ['v_vtol_toggle', 'VTOL', x => fin(x.f?.vtol, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_') === 'DEPLOYED'],
+    quantum: ['v_set_quantum_mode', 'Mode quantum', x => x.poste === 'QUANTUM_NAVIGATION'], sauter: ['v_toggle_qdrive_engagement', 'Lancer ou arrêter le saut', x => x.qt === 'TRAVELING'], vol: ['v_set_flight_mode', 'Mode vol', x => x.poste === 'FLIGHT'], tir: ['v_set_guns_mode', 'Mode tir', x => x.poste === 'COMBAT'],
+    scan: ['v_set_scan_mode', 'Mode scan', x => x.poste === 'SCANNING'], ping: ['v_invoke_ping', 'Ping radar'], scanner: ['v_scanning_trigger_scan', 'Scanner'], large: ['v_dec_scan_focus_level', 'Élargir le scan'], etroit: ['v_inc_scan_focus_level', 'Resserrer le scan'],
+    decouple: ['v_ifcs_vector_decoupling_toggle', 'Couplé', x => x.r?.ifcs_coupled?.active], limite: ['v_ifcs_speed_limiter_toggle', 'Limiteur de vitesse', x => x.r?.ifcs_speed_limiter?.active], prox: ['v_ifcs_proximity_assist_toggle', 'Aide de proximité', x => x.r?.ifcs_proximity_assist?.active],
+    cardans: ['v_weapon_gimbals_state_toggle', 'Cardans bloqués', x => x.w?.settings?.gimbals_locked], alterne: ['v_weapon_staggered_fire_toggle', 'Tir alterné', x => x.w?.settings?.staggered_fire], armes: ['v_power_toggle_weapons', 'Énergie armes', x => x.p?.weapons], bouclier: ['v_power_toggle_shields', 'Énergie boucliers', x => x.p?.shield_generators], hele: ['v_target_hail', 'Appeler la cible'], amarrer: ['v_toggle_docking_request', 'Demander l\u2019amarrage'],
+    minage: ['v_set_mining_mode', 'Mode minage', x => x.poste === 'MINING'], laser: ['v_toggle_mining_laser_type', 'Changer de laser'], m1: ['v_mining_use_consumable1', 'Module 1'], m2: ['v_mining_use_consumable2', 'Module 2'], m3: ['v_mining_use_consumable3', 'Module 3'], larguer: ['v_jettison_volatile_cargo', 'Larguer le minerai instable', null, () => true],
+    recup: ['v_set_salvage_mode', 'Mode récupération', x => x.poste === 'SALVAGE'], tetes: ['v_salvage_focus_all_heads', 'Toutes les têtes'], gauche: ['v_salvage_focus_left', 'Tête gauche'], droite: ['v_salvage_focus_right', 'Tête droite'], fracture: ['v_salvage_focus_fracture', 'Fracturer'], desint: ['v_salvage_focus_disintegrate', 'Désintégrer'], plus: ['v_salvage_increase_beam_spacing', 'Écarter les faisceaux'], moins: ['v_salvage_decrease_beam_spacing', 'Rapprocher les faisceaux'],
+    mobi: ['mobiglas', 'mobiGlas'], carte: ['v_starmap', 'Carte stellaire'], lampe: ['toggle_flashlight', 'Lampe torche'], casque: ['toggleEquipHelmet', 'Casque', null, x => x.env?.breathable_atmosphere === false], visiere: ['visor_wipe', 'Essuyer la visière'], saluer: ['emote_wave', 'Faire signe'],
+  };
+  const VOL = ['mode', 'quantum', 'sauter', 'train', 'tour', 'feux'];
+  const SITUATIONS = {
+    sol: ['Posé', ['pret', 'tour', 'portes', 'verrous', 'feux', 'train', 'vtol', 'quantum', 'nuit', 'mobi', 'carte']],
+    voyage: ['Voyage quantum', ['sauter', 'carte', 'mobi', 'mode', 'bouclier', 'feux', 'vol', 'nuit']],
+    combat: ['Combat', ['cardans', 'alterne', 'decouple', 'bouclier', 'armes', 'mode', 'ping', 'hele', 'vol', 'limite', 'nuit', 'feux']],
+    minage: ['Minage', ['laser', 'm1', 'm2', 'm3', 'scan', 'ping', 'larguer', 'decouple', 'prox', 'vol', 'feux', 'mobi']],
+    recup: ['Récupération', ['tetes', 'gauche', 'droite', 'fracture', 'desint', 'plus', 'moins', 'scan', 'vol', 'feux', 'mobi']],
+    scan: ['Scan', ['scanner', 'ping', 'large', 'etroit', 'vol', 'tir', 'minage', 'recup', 'hele', 'mobi']],
+    vol: ['En vol', [...VOL, 'decouple', 'limite', 'prox', 'vtol', 'tir', 'scan', 'minage', 'recup', 'ping', 'amarrer', 'nuit', 'carte', 'mobi']],
+    eva: ['En EVA', ['lampe', 'mobi', 'carte', 'visiere', 'casque']],
+    pied: ['À pied', ['mobi', 'carte', 'lampe', 'visiere', 'casque', 'saluer']],
+    siege: ['À un poste d\u2019équipage', ['tir', 'scan', 'minage', 'recup', 'cardans', 'alterne', 'ping', 'nuit', 'mobi', 'carte']],
+    rien: ['En attente du jeu', []],
+  };
+  const situation = x => !x.vit ? 'rien' : x.v ? (x.sol ? 'sol' : x.qt === 'TRAVELING' ? 'voyage' : { COMBAT: 'combat', TURRET: 'combat', MISSILE: 'combat', MINING: 'minage', SALVAGE: 'recup', SCANNING: 'scan' }[x.poste] || 'vol') : x.loco === 'EVA' ? 'eva' : x.loco === 'SEATED' ? 'siege' : 'pied';
+  let derniere = vue(null);
+  async function presser(k, b) {
+    const [nom, titre, , sur] = C[k], a = action(nom) && viser(nom, b.getAttribute('aria-pressed') === 'true'); if (!a) return;
+    if (sur?.(derniere) && !(+b.dataset.sur > performance.now())) { b.dataset.sur = performance.now() + 3000; b.classList.add('confirme'); b.lastChild.textContent = 'Confirmer ?'; setTimeout(() => { b.classList.remove('confirme'); b.lastChild.textContent = ''; }, 3000); return; }
+    b.dataset.sur = 0; const r = await tirer(a, b); if (r !== 'Envoyée') dire(`${titre} : ${r}`, true);
+  }
+
+  /* ---------- Chiffres utiles : [nom, valeur, niveau 0 à 1 ou rien] ---------- */
+  const part = (n, v) => v === undefined ? null : [n, pct(v), v], jauge = (n, g) => part(n, ratio(g));
+  function chiffres(x, s) {
+    const b = part('Boucliers', x.v?.shields?.level), h2 = part('Hydrogène', x.i?.hydrogen_fuel), qf = part('Carburant quantum', x.i?.quantum_fuel), co = part('Coque', x.v?.health), vit = x.i && ['Vitesse', num(x.i.speed, 0, 'm/s')], ha = x.i && ['Hauteur sol', dist(x.i.radar_altitude)];
+    const l = { sol: [co, b, h2, qf], voyage: [['Arrivée dans', duree(x.q?.eta_seconds)], ['Distance', dist(x.q?.remaining_distance_m)], qf, mesure(saut?.reste) ? ['À l\u2019arrivée, environ', pct(Math.max(0, saut.reste)), Math.max(0, saut.reste)] : ['À l\u2019arrivée', 'Calcul…']],
+      combat: [b, co, ['Leurres et paillettes', x.w?.countermeasures?.length ? x.w.countermeasures.map(c => c.amount).join(' / ') : '–'], part('Boost', x.i?.boost?.reserves), vit], rien: [] }[s] || (x.v ? [vit, ha, b, co, h2, qf] : [jauge('Santé', x.vit?.health), jauge('Oxygène', x.vit?.oxygen), jauge('Hydratation', x.vit?.thirst), jauge('Satiété', x.vit?.hunger)]);
+    return l.filter(Boolean);
+  }
+  function controle(x) {
+    const p = x.p, d = x.v?.doors, i = x.i, pannes = Object.entries(SYSTEMES).filter(([k]) => alarme(x, k)).map(k => k[1]);
+    return [p && ['Réacteur et moteurs allumés', p.powerplants && p.engines], p && ['Refroidissement et survie allumés', p.coolers && p.life_support], x.v?.shields && p && ['Boucliers allumés', p.shield_generators], d && ['Portes fermées', !d.open_state.endsWith('OPENED')],
+      i && [`Hydrogène à ${pct(i.hydrogen_fuel)}`, i.hydrogen_fuel >= .25], i?.quantum_fuel !== undefined && [`Carburant quantum à ${pct(i.quantum_fuel)}`, i.quantum_fuel >= .25], x.v?.health !== undefined && [`Coque à ${pct(x.v.health)}`, x.v.health >= .7], x.v?.annunciators && [pannes.length ? `À vérifier : ${pannes.join(', ')}` : 'Aucune alerte des systèmes', !pannes.length]].filter(Boolean);
+  }
+
+  /* ---------- Dessin : partagé par l'onglet et la mini-fenêtre ---------- */
+  const texte = (n, t) => { if (n.textContent !== t) n.textContent = t; };
+  const panneau = mini => ({ mini, forme: '', chiffres: el('div', { className: 'pu-chiffres' }), touches: el('div', { className: 'pu-touches' }) });
+  const grand = panneau(false); let petit = null, fenetre = null;
+  function peindre(p, x, s) {
+    const c = chiffres(x, s), t = SITUATIONS[s][1].filter(k => actions.some(a => a.action_name === C[k][0])).slice(0, p.mini ? 6 : 99), forme = s + c.map(a => a[0]) + t;
+    if (forme !== p.forme) {
+      p.forme = forme; p.change = performance.now(); /* un clic parti pendant le changement viserait un autre bouton */
+      p.chiffres.replaceChildren(...c.map(([n]) => el('div', {}, el('span', {}, n), el('b'), el('i'))));
+      p.touches.replaceChildren(...t.map(k => el('button', { className: 'touche', onclick: e => { if (performance.now() - p.change > 400) presser(k, e.currentTarget); } }, el('b', {}, C[k][1]), el('span'))));
+      if (!p.mini && s !== 'rien' && !t.length) p.touches.append(el('p', { className: 'info' }, 'Aucune commande reçue du jeu. Mettez Game Telemetry Actions sur Oui dans ses options.'));
+    }
+    c.forEach(([, v, r], k) => { const n = p.chiffres.children[k]; texte(n.children[1], v); n.children[2].hidden = r === undefined; if (r !== undefined) { n.children[2].style.setProperty('--v', Math.max(0, Math.min(1, r))); n.children[2].style.setProperty('--n', couleur(r)); } });
+    t.forEach((k, j) => { const b = p.touches.children[j], f = C[k][2]; if (!f || b.classList.contains('confirme')) return; const v = f(x); const m = typeof v === 'string'; b.classList.toggle('on', !!v && !m); if (v === undefined || m) b.removeAttribute('aria-pressed'); else b.setAttribute('aria-pressed', !!v); texte(b.lastChild, v === undefined ? '' : m ? v : v ? 'Actif' : 'Inactif'); });
+  }
+  let aPeindre = '', seconde = 0;
+  function pupitre(x, s) {
+    texte($('pu-situation'), SITUATIONS[s][0]); texte($('pu-lieu'), s === 'voyage' && x.q.destination ? `Vers ${x.q.destination.display_name}` : x.e?.location?.hierarchy?.at(-1)?.display_name || ''); peindre(grand, x, s);
+    const l = s === 'sol' ? controle(x) : []; $('pu-controle').hidden = !l.length;
+    if (l.length) { const n = l.filter(a => !a[1]).length, f = l.join('|'); texte($('pu-pret'), n ? `${n} point${n > 1 ? 's' : ''} à voir avant de décoller` : 'Prêt au décollage'); $('pu-pret').className = n ? 'garde' : 'bon'; if ($('pu-liste')._f !== f) { $('pu-liste')._f = f; $('pu-liste').replaceChildren(...l.map(([t, ok]) => el('li', { className: ok ? 'ok' : 'non' }, t, el('span', {}, ok ? 'Bon' : 'À voir')))); } }
+    if (Date.now() - seconde > 900 || !aPeindre) { seconde = Date.now(); aPeindre = 'fait'; lent(); }
+  }
+  const signe = n => (n > 0 ? '+' : '') + num(n, 0, 'aUEC');
+  function lent() {
+    const net = session.gains - session.frais, c = x => el('div', { className: 'ligne' }, el('span', {}, x[0]), el('b', {}, x[1]));
+    $('pu-session').replaceChildren(...[['Résultat', signe(net)], ['Par heure', session.jeu > 300 ? signe(Math.round(net / session.jeu * 3600)) : 'Après 5 min de jeu'], ['Gagné', num(session.gains, 0, 'aUEC')], ['Dépensé', num(session.frais, 0, 'aUEC')], ['Temps de jeu', duree(session.jeu)], ['Dont en vol', duree(session.vol)], ['Sauts quantum', num(session.sauts)], ['Morts', num(session.morts)]].map(c));
+    $('pu-mvts').replaceChildren(...session.mvts.slice(0, 6).map(m => c([`${new Date(m.t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} ${m.ou}`, signe(m.d)])));
+    $('pu-minuteries').replaceChildren(...minuteries.map(k => el('div', { className: 'ligne' + (k.sonne ? ' sonne' : '') }, el('span', {}, k.nom), el('b', {}, k.sonne ? 'Terminé' : duree((k.fin - Date.now()) / 1000)), el('button', { className: 'cliq', title: `Retirer ${k.nom}`, onclick: () => { minuteries = minuteries.filter(o => o !== k); ecrire('minuteries', minuteries); lent(); } }, 'Retirer'))));
+    texte($('pu-voix'), !memoire.voix ? 'Activer la voix' : eveillee() ? 'Couper la voix' : 'Cliquez pour réveiller la voix'); $('pu-voix').setAttribute('aria-pressed', !!memoire.voix);
+  }
+  function bandeau(n, a) { n.className = 'bandeau' + (a ? ' ' + a.ton : ''); n.hidden = !a; if (a) texte(n, a.txt + (a.reste ? `, et ${a.reste} autre${a.reste > 1 ? 's' : ''}` : '')); }
+
+  /* ---------- Mini-fenêtre toujours au premier plan (Chrome et Edge) ---------- */
+  async function detacher() {
+    if (fenetre) return fenetre.close();
+    if (!('documentPictureInPicture' in window)) return dire('La mini-fenêtre demande Chrome ou Edge. Ouvrez-y cette page.', true);
+    try { fenetre = await documentPictureInPicture.requestWindow({ width: 380, height: 400 }); } catch { return dire('Le navigateur a refusé d\u2019ouvrir la mini-fenêtre.', true); }
+    const d = fenetre.document; d.documentElement.lang = 'fr'; d.title = 'Pupitre'; d.head.append(el('link', { rel: 'stylesheet', href: new URL('style.css', location.href).href })); d.body.className = 'mini';
+    petit = panneau(true); petit.alerte = el('div', { className: 'bandeau', hidden: true }); petit.titre = el('div', { className: 'mini-titre' }, el('b'), el('span'));
+    d.body.append(petit.alerte, petit.titre, petit.chiffres, petit.touches); texte($('pu-mini'), 'Fermer la mini-fenêtre');
+    fenetre.addEventListener('pagehide', () => { fenetre = petit = null; texte($('pu-mini'), 'Ouvrir la mini-fenêtre'); }); suivre(etat);
+  }
+
+  /* Appelé à chaque trame, même quand un autre onglet est ouvert */
+  function suivre(n) {
+    const x = derniere = vue(n.phase === 'direct' ? n.trame : null), s = situation(x);
+    changements(x); suivreSession(x, n.evenements || []); sonner(); const a = alerter(x); bandeau($('alerte'), a);
+    if (petit) { fenetre.document.documentElement.style.setProperty('--t', document.documentElement.style.getPropertyValue('--t') || TEINTES.RSI); bandeau(petit.alerte, a); texte(petit.titre.children[0], SITUATIONS[s][0]); texte(petit.titre.children[1], $('pu-lieu').textContent && x.q?.destination && s === 'voyage' ? `Vers ${x.q.destination.display_name}` : x.e?.location?.hierarchy?.at(-1)?.display_name || ''); peindre(petit, x, s); }
+  }
+
+  $('pu-panneau').append(grand.chiffres, grand.touches);
+  $('pu-mini').onclick = detacher;
+  $('pu-voix').onclick = () => { if (!voixPrete()) return dire('Ce navigateur n\u2019a pas de voix.', true); const dort = memoire.voix && !vive; vive = true; memoire.voix = dort || !memoire.voix; garder(); if (memoire.voix) parler('Voix activée', true); else speechSynthesis.cancel(); lent(); };
+  $('pu-volume').value = memoire.volume ?? 80; $('pu-volume').onchange = e => { memoire.volume = +e.target.value; garder(); parler('Volume réglé', true); };
+  $('pu-choix').append(...[...ALERTES.map(a => [a[0], a[1]]), ...AVIS].map(([k, n]) => { const c = el('input', { type: 'checkbox', checked: entendu(k), onchange: () => { memoire.muets = c.checked ? muets().filter(m => m !== k) : [...muets(), k]; garder(); } }); return el('label', { className: 'case' }, c, ' ' + n); }));
+  $('pu-raz').onclick = () => { session = neuve(); ecrire('session', session); lent(); };
+  $('pu-ajout').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), min = +f.get('min'); if (!(min > 0)) return; minuteries.push({ nom: f.get('nom').trim() || 'Minuterie', fin: Date.now() + min * 6e4 }); minuteries.sort((a, b) => a.fin - b.fin); ecrire('minuteries', minuteries); e.target.reset(); lent(); };
+  setInterval(() => { sonner(); if (ecran === 'pupitre') lent(); }, 1000); addEventListener('pagehide', () => ecrire('session', session));
+  const onglet = document.querySelector('[data-ecran=pupitre]'); onglet.hidden = false;
+  if (mobile) { $('pu-mini').hidden = $('pu-mobile').hidden = true; queueMicrotask(() => onglet.click()); /* une fois Jeu défini */
+    const plein = $('pu-plein'); plein.hidden = !document.documentElement.requestFullscreen; plein.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
+    /* Garde l'écran allumé là où le navigateur le permet (en USB, pas en Wi-Fi) */
+    const veille = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); }; veille(); document.addEventListener('visibilitychange', veille);
+  }
+
+  /* Accès téléphone : géré depuis le PC seulement */
+  let releve = 0;
+  function acces(r) {
+    $('mo-ferme').hidden = $('mo-couper').hidden = false; $('mo-ferme').hidden = r.actif; $('mo-ouvert').hidden = $('mo-couper').hidden = !r.actif;
+    texte($('mo-adresse'), r.adresse || 'Aucun réseau trouvé, utilisez l\u2019USB'); texte($('mo-usb-adresse'), `http://localhost:${r.port}`); texte($('mo-code'), r.code ? r.code.slice(0, 3) + '\u2009' + r.code.slice(3) : 'Code utilisé ou expiré');
+    texte($('mo-etat'), [r.code && `Valable encore ${duree(r.reste)}.`, r.appareils ? `${r.appareils} appareil${r.appareils > 1 ? 's' : ''} relié${r.appareils > 1 ? 's' : ''}.` : 'Aucun appareil relié.'].filter(Boolean).join(' '));
+    texte($('mo-ouvrir'), r.actif ? 'Nouveau code' : 'Ouvrir l\u2019accès'); texte($('mo-erreur'), { PORT: 'Le port est déjà pris par un autre programme.' }[r.erreur] || '');
+    texte($('pu-mobile'), r.appareils ? `Téléphone ou tablette (${r.appareils})` : 'Téléphone ou tablette');
+  }
+  const demander = async corps => { try { acces(await appel('/api/mobile', corps)); } catch { texte($('mo-erreur'), 'La console est arrêtée. Relancez ConsoleDeBord.'); } };
+  $('pu-mobile').onclick = () => { $('dlg-mobile').showModal(); demander(); releve = setInterval(demander, 2000); };
+  $('dlg-mobile').onclose = () => clearInterval(releve);
+  $('mo-usb').onclick = async e => {
+    const b = e.currentTarget, m = $('mo-usb-etat'); b.disabled = true; texte(m, 'Liaison en cours\u2026'); let r; try { r = await appel('/api/usb', {}); } catch { r = {}; } b.disabled = false;
+    texte(m, r.ok ? 'Tablette reliée. Ouvrez l\u2019adresse ci-dessous sur la tablette.' : { ADB_ABSENT: `Il manque l\u2019outil adb de Google. Téléchargez « SDK Platform-Tools » sur developer.android.com et placez le dossier platform-tools ici : ${r.dossier}`, NON_AUTORISEE: 'Acceptez le débogage USB sur la tablette, puis cliquez à nouveau.', TABLETTE_ABSENTE: 'Tablette introuvable. Vérifiez le câble et le débogage USB.' }[r.erreur] || 'La liaison a échoué. Débranchez la tablette, rebranchez-la et réessayez.');
+  };
+  $('mo-ouvrir').onclick = () => demander({ ouvrir: true }); $('mo-couper').onclick = () => demander({ ouvrir: false });
+  return { suivre, maj: () => pupitre(derniere, situation(derniere)), _session: () => session, _actives: () => [...actives.keys()], _vue: vue };
+})();
+window.suivreJeu = Jeu.suivre;

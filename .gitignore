@@ -1,0 +1,15 @@
+.venv/
+visuels/
+platform-tools/
+build/
+dist/
+__pycache__/
+*.exe
+*.bat
+secrets.dat
+.claude/
+donnees/
+web/carte.json
+web/missions.json
+web/vaisseaux.json
+/equipement.json

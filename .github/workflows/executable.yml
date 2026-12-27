@@ -1,0 +1,26 @@
+name: Exécutable
+# Fabrique l'exécutable et le publie quand VERSION change dans chemins.py
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: write
+jobs:
+  fabriquer:
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: bash
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -r requirements.txt pyinstaller==6.22.3
+      - run: python test_serveur.py
+      - run: python construire.py
+      - run: |
+          v="v$(python -c 'import chemins; print(chemins.VERSION)')"
+          gh release view "$v" || gh release create "$v" dist/ConsoleDeBord.exe --target "$GITHUB_SHA" --title "$v" --notes "Download ConsoleDeBord.exe and double-click it. The interface is in French. Unofficial fan project, neither endorsed nor supported by RSI or Cloud Imperium Games. The executable is not signed, so Windows may show a warning."

@@ -1,2 +1,65 @@
-# -verse-console
-Console de bord web pour Star Citizen : lit et pilote l'API de télémétrie locale officielle du jeu. Projet de fan gratuit et non officiel, indépendant de RSI et Cloud Imperium Games.
+# Verse Console (Console de bord)
+
+**English** | [Français](README.fr.md) | [Deutsch](README.de.md) | [Español](README.es.md)
+
+A local web dashboard for Star Citizen. It reads and controls the game's official local API (`GameTelemetryService`, 127.0.0.1:2942) and can query starcitizen-api.com. Free, unofficial, for personal and non-commercial use.
+
+**The interface is currently in French only.** Button names are quoted in French below, with a translation.
+
+## Install
+Windows only.
+
+1. Download `ConsoleDeBord.exe` from the [latest release](https://github.com/Rj45n/-verse-console/releases/latest) and double-click it. The interface opens by itself; **Quitter** (Quit) stops it.
+2. In the game, go to Options, then Comms, FOIP, VR & Head Tracking. Turn on Game Telemetry, and Game Telemetry Actions if you want the buttons to work. Paste the passphrase into the console.
+3. Click *Télécharger les données* (Download the data, about 200 MB, once) to get the map, missions and ship sheets.
+
+The executable is not signed, so Windows SmartScreen may show "Windows protected your PC". You can also run the source code or build the executable yourself.
+
+Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
+
+## Features
+- **Cockpit**: ship status, fuel, alerts and a hologram of the ship you are flying. Options with a solid border can be clicked and send one game command per click. Dotted ones are indicators only. Cutting power, engines or IFCS asks for a second click.
+- **Pupitre** (control desk): figures and large buttons that follow the situation (landed, flight, quantum, combat, mining, salvage, scanning, on foot), a pre-flight check, session earnings and timers.
+- **Alerts**: missile, hull, shields, fuel, oxygen, armistice, arrival. Spoken aloud in French if you turn the voice on. They never send a command.
+- **Phone or tablet**: *Téléphone ou tablette* in the Pupitre opens Wi-Fi access protected by a single-use code. It is off by default and closes when the console stops. The device never sees the passphrase or the key, and cannot eject or self-destruct. Traffic is not encrypted, so use it on your own network only.
+- **Android tablet over USB**: open the access, then click *Relier en USB* (Connect over USB). This needs Google's adb tool (`platform-tools` folder next to the program).
+- **Mini window**: the Pupitre on top of the game, in Chrome or Edge. Run the game in borderless windowed mode.
+- **Map**: public locations from the Star Citizen Wiki. Your position is the place named by the game, not exact coordinates.
+- **Missions**: contracts accepted since the game started, plus a public catalogue limited by default to missions offered where you are. Accepting a contract is still done in the mobiGlas.
+- **Pilot**: live vital signs and worn equipment. Standalone page for a second screen: http://127.0.0.1:8642/?bio
+- **Pictures**: taken in game by players and published under free licences on the Star Citizen Wiki, with the author credited. A button downloads them (240 MB).
+- **Your own 3D model**: load a GLB, OBJ or STL file for the ship you are flying. RSI offers models in its [Fankit](https://robertsspaceindustries.com/en/fankit) (account required, terms to accept).
+
+## Limitations
+- The game only sends the overall hull state and alerts, never which part is damaged. To see the real damage, click *Voir l'hologramme du jeu* (Show the game hologram) and select the hologram in the game window. The picture is neither saved nor sent.
+- The game does not send reputations. You can note your rank yourself.
+- Equipment and contracts are read from `Game.log`, read-only and for your character only. This log is not part of the official API. `--sans-log` turns this off.
+- A command is only sent when you click. The SDK licence forbids automation.
+- The API can change with any game update.
+
+## Data and privacy
+Your game data stays on this PC, and on the devices you connect yourself. The page is only reachable from this computer unless you open the phone access. The passphrase and the key are encrypted by Windows in `secrets.dat` (`%LOCALAPPDATA%\ConsoleDeBord`, or next to the program). *Oublier* (Forget) erases them. Searches in the *Base de données* tab go to starcitizen-api.com. The data and picture downloads contact GitHub and the Star Citizen Wiki, always as a whole, so they never reveal what you fly or wear.
+
+## From source
+Windows, Python 3.12.
+
+```
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python serveur.py
+.venv\Scripts\python test_serveur.py
+```
+
+To build the executable: `pip install pyinstaller`, then `python construire.py`. The result is in `dist/`.
+
+## Credits and legal
+The project's own code is under the MIT licence (`LICENSE`). This does not cover the RSI files below, which keep their own licence.
+
+Free, unofficial and independent fan project. It is neither endorsed nor supported by Roberts Space Industries or Cloud Imperium Games. Star Citizen is a trademark of Cloud Imperium.
+
+- `proto/` and `gen/`: schemas from RSI's Star Citizen SDK, under the licence in `proto/LICENSE`. `gen/` is code generated from `proto/`, with no other change.
+- Map, missions, ship and equipment sheets: from StarCitizenWiki/scunpacked-data and api.star-citizen.wiki. The source states no licence, so these files are not in this repository or in the executable. The console downloads them when you ask (`donnees.py`).
+- Pictures: Star Citizen Wiki, CC BY-SA, CC BY or CC0, author shown under each picture. They are not in this repository.
+
+## Questions, bugs and privacy
+Open a ticket in the *Issues* tab. Never paste your passphrase or key there. Please do not contact RSI about this tool.
