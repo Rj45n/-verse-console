@@ -70,7 +70,7 @@
     <div class="outils"><h2 id="pu-situation"></h2><span id="pu-lieu" class="info"></span><button id="pu-aide" title="Copie un message avec votre lieu et votre état. Rien n'est envoyé : vous le collez où vous voulez.">Appel à l'aide</button><button id="pu-mini">Ouvrir la mini-fenêtre</button><button id="pu-mobile">Téléphone ou tablette</button><button id="pu-editer">Modifier les boutons</button><button id="pu-alertes">Régler les alertes</button><button id="pu-voix" aria-pressed="false">Activer la voix</button></div>
     <div class="deux">
       <div><p id="pu-note" class="info" hidden>Le jeu n'envoie ni vitesse, ni carburant, ni état pour ce véhicule.</p><div id="pu-panneau"></div><button id="pu-minage" hidden>Minerais, vente et raffinage</button>
-        <div id="vols"><div class="outils"><h2>Journal de vol</h2><button id="vo-export" hidden>Exporter en CSV</button><button id="vo-vider" hidden>Effacer</button></div><p id="vo-bilan" class="info"></p><div id="vo-liste"></div></div></div>
+        <div id="vols"><div class="outils"><div id="hi-vues" role="group" aria-label="Vue"><button data-vue="vols" aria-pressed="true">Journal de vol</button><button data-vue="morts" aria-pressed="false">Morts</button><button data-vue="vaisseaux" aria-pressed="false">Vaisseaux</button></div><button id="vo-export" hidden>Exporter en CSV</button><button id="vo-vider" hidden>Effacer</button></div><p id="vo-bilan" class="info"></p><div id="vo-liste"></div><div id="hi-corps" hidden></div></div></div>
       <aside>
         <div id="pu-controle" hidden><h2>Avant le décollage</h2><p id="pu-pret"></p><ul id="pu-liste"></ul></div>
         <div><h2>Session</h2><div id="pu-session"></div><div id="pu-mvts"></div><button id="pu-raz">Nouvelle session</button></div>
@@ -278,6 +278,7 @@
 <script src="jeu.js"></script>
 <script src="equipe.js"></script>
 <script src="plans.js"></script>
+<script src="histoire.js"></script>
 <script src="minage.js"></script>
 <script src="commerce.js"></script>
 </body>

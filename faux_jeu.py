@@ -168,6 +168,18 @@ class FauxJeu(api_grpc.GameTelemetryServiceServicer):
         return f
 
 
+def histoire():
+    """Quelques morts et vaisseaux inventés, pour la démonstration."""
+    t = int(time.time())
+    combat = [[-i, 92 if i > 3 else 40, 98, max(0, min(86, 20 + i * 2)), max(0, min(100, i * 3 - 60)), 180 + 3 * i] for i in range(60, -1, -1)]
+    air = [[-i, 92 if i > 14 else round(92 * i / 14), max(0, round((i - 12) * 1.1)), None, None, None] for i in range(60, -1, -1)]
+    mort = lambda age, **k: {"t": t - age, "direct": 1, "lieu": [], "vaisseau": "", "corps": "ON_FOOT", "indice": "", "terre": 0, "points": [], **k}
+    navire = lambda nom, s, vol, sauts, age: {"nom": nom, "s": s, "vol": vol, "sauts": sauts, "vu": t - age}
+    return {"morts": [mort(5400, lieu=["Crusader", "Daymar"], vaisseau="Anvil Arrow", corps="SEATED", points=combat), mort(93000, lieu=["Hurston", "Aberdeen"], indice="oxygene", terre=14, points=air), mort(180000, direct=0)],
+            "pertes": [{"id": "1", "t": t - 5400, "classe": "ANVL_Arrow", "raison": "Collision", "par": "moi"}],
+            "vaisseaux": {"DRAK_Cutlass_Black": navire("Drake Cutlass Black", 41200, 30100, 38, 60), "ANVL_Arrow": navire("Anvil Arrow", 9800, 9100, 4, 5400), "GRIN_ROC": navire("Greycat ROC", 5300, 0, 0, 260000)}}
+
+
 def demarrer(phrase, port=0):
     jeu = FauxJeu(phrase)
     s = grpc.server(futures.ThreadPoolExecutor(8))

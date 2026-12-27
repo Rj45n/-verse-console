@@ -963,4 +963,28 @@ sous|below|unter|por debajo de
 Cette alerte est coupée.|This alert is off.|Diese Warnung ist aus.|Esta alerta está desactivada.
 La voix est coupée. Activez-la dans cette fenêtre.|Voice is off. Turn it on in this window.|Die Stimme ist aus. Schalten Sie sie in diesem Fenster ein.|La voz está desactivada. Actívela en esta ventana.
 L'oxygène et l'hydrogène alertent aussi quand la console estime qu'il en reste pour peu de temps. Le navigateur n'autorise le son qu'après un premier appui dans la page. Ce réglage est gardé sur cet appareil.|Oxygen and hydrogen also alert when the console estimates that little time is left. The browser only allows sound after a first tap in the page. This setting is kept on this device.|Sauerstoff und Wasserstoff warnen auch, wenn die Konsole nur noch wenig Restzeit schätzt. Der Browser erlaubt Ton erst nach einem ersten Tippen auf der Seite. Diese Einstellung bleibt auf diesem Gerät.|El oxígeno y el hidrógeno también avisan cuando la consola calcula que queda poco tiempo. El navegador solo permite el sonido tras un primer toque en la página. Este ajuste se guarda en este dispositivo.
+Vaisseaux|Ships|Schiffe|Naves
+À bord|On board|An Bord|A bordo
+Sauts|Jumps|Sprünge|Saltos
+Perdus|Lost|Verloren|Perdidas
+Dernière fois|Last time|Zuletzt|Última vez
+Vaisseau détruit dans une collision|Ship destroyed in a collision|Schiff bei einer Kollision zerstört|Nave destruida en una colisión
+Vaisseau détruit par son autodestruction|Ship destroyed by its self-destruct|Schiff durch Selbstzerstörung zerstört|Nave destruida por su autodestrucción
+Vaisseau détruit|Ship destroyed|Schiff zerstört|Nave destruida
+Le responsable n'est pas un joueur|Not caused by a player|Nicht von einem Spieler verursacht|No lo causó un jugador
+Un autre joueur est en cause|Another player was involved|Ein anderer Spieler war beteiligt|Otro jugador estuvo implicado
+Plus d'oxygène|Out of oxygen|Kein Sauerstoff mehr|Sin oxígeno
+Corps trop froid|Body too cold|Körper zu kalt|Cuerpo demasiado frío
+Corps trop chaud|Body too hot|Körper zu heiß|Cuerpo demasiado caliente
+Mort soudaine, la santé était encore bonne|Sudden death, health was still good|Plötzlicher Tod, die Gesundheit war noch gut|Muerte repentina, la salud aún era buena
+Blessures, la santé était déjà basse|Injuries, health was already low|Verletzungen, die Gesundheit war schon niedrig|Heridas, la salud ya era baja
+À terre {0} avant la fin|Down {0} before the end|{0} vor dem Ende am Boden|En el suelo {0} antes del final
+Dans le vide|In open space|Im freien All|En el vacío
+La console ne suivait pas le jeu à ce moment : ceci vient du journal du jeu.|The console was not following the game at that time: this comes from the game log.|Die Konsole war da nicht mit dem Spiel verbunden: Dies stammt aus dem Spielprotokoll.|La consola no seguía el juego en ese momento: esto viene del registro del juego.
+Aucune mort notée. La prochaine s'inscrira ici, avec la minute qui l'a précédée.|No deaths recorded. The next one will appear here, with the minute before it.|Keine Tode notiert. Der nächste erscheint hier, mit der Minute davor.|Ninguna muerte anotada. La próxima aparecerá aquí, con el minuto anterior.
+Le jeu ne donne pas la cause d'une mort : la console la déduit de la dernière minute.|The game does not give the cause of a death: the console works it out from the last minute.|Das Spiel nennt die Todesursache nicht: Die Konsole leitet sie aus der letzten Minute ab.|El juego no da la causa de una muerte: la consola la deduce del último minuto.
+Montez à bord d'un vaisseau : le temps que vous y passez se comptera ici.|Board a ship: the time you spend on it will be counted here.|Steigen Sie in ein Schiff: Die Zeit an Bord wird hier gezählt.|Suba a una nave: el tiempo que pase en ella se contará aquí.
+Le temps se compte quand la console est reliée au jeu. Les pertes viennent du journal du jeu.|Time is counted while the console is linked to the game. Losses come from the game log.|Die Zeit zählt, solange die Konsole mit dem Spiel verbunden ist. Verluste stammen aus dem Spielprotokoll.|El tiempo se cuenta mientras la consola está conectada al juego. Las pérdidas vienen del registro del juego.
+Effacer cet historique|Clear this history|Diesen Verlauf löschen|Borrar este historial
+Confirmer : morts et vaisseaux ?|Confirm: deaths and ships?|Bestätigen: Tode und Schiffe?|¿Confirmar: muertes y naves?
 `;

@@ -298,6 +298,31 @@ class Tests(unittest.TestCase):
         p = prix.preparer([{"id_terminal": 1, "commodity_name": "Gold", "price_sell": 9}], [{"id": 1, "name": "R", "type": "refinery", "star_system_name": "Stanton", "is_available_live": 1}], [{"id_terminal": 1, "commodity_name": "Gold (Ore)", "price_sell": 4}], [{"id_terminal": 1, "commodity_name": "Gold (Ore)", "value": -3}], [{"name": "Cormack", "rating_yield": 1, "rating_cost": 2, "rating_speed": 3}])
         self.assertEqual((p["bruts"], p["rendements"], p["methodes"]), ([["Gold", 0, 4, 0]], [["Gold", 0, -3, 0]], [["Cormack", 1, 2, 3]]))
 
+    def test_historique(self):
+        import historique
+        h0, d = [1000.0], Path(self.tmp.name) / "histo"; f = d / "historique.json"; h = historique.Historique(f, None, lambda: h0[0])
+        def tr(sante=100, o2=100, vaisseau=None, evt=None, pose=False, qt="IDLE", siege=""):
+            v = {"state": {"name": "Arrow", "class_name": "ANVL_Arrow", "health": .9, "shields": {"level": "NaN"}, "flight": {"state": {"is_landed": pose}, "instruments": {"speed": 3.4e38}}, "quantum_travel": {"state": "QUANTUM_TRAVEL_STATE_" + qt}}} if vaisseau else {}
+            h.trame({"game": {"state": "GAME_STATE_IN_GAME"}, "vehicle": v, "events": {"events": [{"type": "GAME_EVENT_TYPE_" + evt}] if evt else []},
+                     "actor": {"state": {"seat_name": siege, "locomotion": "ACTOR_LOCOMOTION_STATE_ON_FOOT", "location": {"hierarchy": [{"display_name": "Hurston"}]}}, "vitals": {"health": {"current": sante, "max": 100}, "oxygen": {"current": o2, "max": 100}, "body_temperature": {"current": "NaN"}}}}); h0[0] += 1
+        for i in range(100): tr(vaisseau=1, pose=i < 50, qt="TRAVELING" if 60 < i < 70 else "IDLE")
+        x = h.etat()["vaisseaux"][0]; self.assertEqual((x["nom"], x["s"], x["vol"], x["sauts"]), ("Arrow", 99, 50, 1))
+        h0[0] += 3600; tr(vaisseau=1); self.assertEqual(h.etat()["vaisseaux"][0]["s"], 104)  # une coupure ne compte pas
+        tr(siege="GRIN_ROC_DS_Seat_Driver_123"); tr(siege="GRIN_ROC_DS_Seat_Driver_123"); self.assertIn("GRIN_ROC_DS", [v["classe"] for v in h.etat()["vaisseaux"]])
+        for i in range(70): tr(sante=max(0, 69 - i), o2=max(0, 40 - i))
+        tr(sante=0, o2=0, evt="ACTOR_DOWNED"); tr(sante=0, o2=0, evt="ACTOR_DEAD"); tr(sante=0, o2=0, evt="ACTOR_DEAD")
+        m, = h.etat()["morts"]; self.assertEqual((m["indice"], m["terre"], m["lieu"], m["direct"]), ("oxygene", 1, ["Hurston"], 1)); self.assertTrue(59 <= len(m["points"]) <= 61); self.assertEqual(m["points"][-1][0], -1)
+        L = lambda t, x: f"<2026-01-02T03:{t}.000Z> [Notice] {x}\n".encode()
+        corps = "<Adding non kept item [CSCActorCorpseUtils::PopulateItemPortForItemRecoveryEntitlement]> Item 'body_01_x'"; sac = "<Remove Inventory Container UI> Player[Moi] inventory [1]"
+        perte = lambda i, p, k, kid: f"<Vehicle Destroyed> Vehicle 'A_{i}' [{i}] class 'ANVL_Arrow' (owner player [{p}], driver [0]) destroyed: reason [Collision] level [0] -> [2] flags [1] killer '{k}' [{kid}] authority [0]"
+        jeu = d / "LIVE"; (jeu / "logbackups").mkdir(parents=True); entree = L("00:00", "<AccountLoginCharacterStatus_Character> Character: createdAt 1 - geid 77 - accountId 5 - name Moi - state X")
+        (jeu / "logbackups" / "a.log").write_bytes(entree + L("10:00", perte(1, 77, "Moi", 77)) + L("10:30", corps) + L("10:30", sac) + L("10:31", sac) + L("20:00", corps) + L("20:09", sac) + L("21:00", perte(2, 88, "Nomsecret", 88)) + L("22:00", perte(3, 77, "Nomsecret", 88)))
+        h = historique.Historique(f, jeu / "Game.log", lambda: h0[0]); h.archives(); e = h.etat(); self.assertEqual([(x["direct"], x["perte"] and x["perte"]["par"]) for x in e["morts"]], [(0, "moi"), (1, None)])  # le corps de 20:00 est celui d'un autre
+        self.assertEqual([x["pertes"] for x in e["vaisseaux"] if x["classe"] == "ANVL_Arrow"], [2]); self.assertNotIn("Nomsecret", f.read_text("utf-8")); self.assertEqual({p["par"] for p in h.d["pertes"]}, {"moi", "autre"})
+        h.d["journaux"] = []; h.archives(); self.assertEqual(len(h.etat()["morts"]), 2)
+        h0[0] = 2e9; h.effacer(); h.d["journaux"] = []; h.archives(); self.assertEqual(historique.Historique(f).etat()["morts"], [])
+        self.assertEqual(self.req("POST", "/api/historique", {})[0], 400); self.assertEqual(json.loads(self.req("GET", "/api/historique")[1])["morts"], [])
+
     def test_plans(self):
         import plans
         from unittest import mock
