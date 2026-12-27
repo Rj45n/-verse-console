@@ -26,6 +26,8 @@
 
 ![Historique](captures/historique.png)
 
+![Achats](captures/achats.png)
+
 <sub>Captures du mode démo, avec des données d'exemple et l'interface en anglais. Photos du Star Citizen Wiki, recadrées par l'interface : vaisseau par [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), équipement par [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) et Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Les captures du cockpit et du pilote sont partagées sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Pourquoi vous allez l'aimer
@@ -39,6 +41,7 @@
 Gratuit et non officiel, à usage personnel et non commercial. Il lit `GameTelemetryService` (127.0.0.1:2942) et peut consulter starcitizen-api.com.
 
 ## Nouveautés
+- **1.8.0** : Achats : où acheter vaisseaux, armes, armures, composants et autres articles, où louer un vaisseau, et ce que vous pouvez vous offrir.
 - **1.7.0** : Historique de vos morts, avec la minute qui précède chacune, et de vos vaisseaux : temps à bord, temps en vol, sauts et pertes.
 - **1.6.0** : Alertes réglables : voix, son, les deux, écran seul ou rien pour chacune, avec vos propres niveaux, un bouton d'essai et la répétition des alertes graves. Les minuteries terminées sonnent maintenant même sans la voix.
 - **1.5.0** : Plans de fabrication : matières, temps et missions qui peuvent donner chaque plan, avec la liste des matières à réunir. Les nouveaux plans se cochent dès que le jeu les annonce. La console signale maintenant un jeu relié qui n'envoie plus de données.
@@ -62,6 +65,7 @@ Tous les téléchargements sont sur la [page des versions](https://github.com/Rj
 - **Pupitre** : chiffres et gros boutons selon la situation (posé, vol, saut, combat, minage, récupération, scan, à pied), contrôle avant décollage, gains de la session et minuteries. Un clic envoie une seule commande.
 - **Alertes** : missile, coque, boucliers, carburant, oxygène, armistice, arrivée. Affichées sur tous les écrans, dites à voix haute si vous activez la voix. Elles n'envoient jamais de commande. Pour chacune, choisissez la voix, un son, l'écran seul ou rien, et réglez le niveau de dix d'entre elles. Les alertes graves peuvent se répéter.
 - **Historique** : chaque mort avec son lieu, sa cause probable et la dernière minute en courbes (coque, boucliers, santé, oxygène, vitesse), et pour chaque vaisseau le temps à bord, le temps en vol, les sauts et les pertes. Les morts et pertes plus anciennes sont lues dans le journal du jeu. Le jeu ne donne pas la cause d'une mort : la console la déduit. Tout reste sur votre PC, sans le nom des autres joueurs.
+- **Achats** : où acheter environ 3 000 articles (vaisseaux, armes, armures, composants, matériel de minage, vêtements) et où louer un vaisseau, le lieu le moins cher en premier. Filtrez par rayon, par système ou selon vos moyens. Les prix sont relevés par des joueurs sur UEX, avec leur âge. La liste entière est téléchargée quand vous cliquez : vos recherches et votre solde ne quittent jamais votre PC.
 - **Appel à l'aide** : dans le Pupitre, copie un message avec votre lieu, votre santé et l'état du vaisseau. Vous le collez vous-même, par exemple dans Discord : la console n'envoie rien.
 - **Boutons au choix** : *Modifier les boutons* range, retire ou ajoute n'importe quelle commande du jeu, situation par situation. Le réglage reste sur l'appareil.
 - **Fil de la partie** : alertes, arrivées et atterrissages, dans l'ordre.

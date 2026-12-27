@@ -323,6 +323,20 @@ class Tests(unittest.TestCase):
         h0[0] = 2e9; h.effacer(); h.d["journaux"] = []; h.archives(); self.assertEqual(historique.Historique(f).etat()["morts"], [])
         self.assertEqual(self.req("POST", "/api/historique", {})[0], 400); self.assertEqual(json.loads(self.req("GET", "/api/historique")[1])["morts"], [])
 
+    def test_achats(self):
+        import achats, prix; from unittest import mock
+        T = [{"id": 1, "name": "Magasin A", "star_system_name": "Stanton", "planet_name": "Hurston", "city_name": "Lorville", "is_available_live": 1}, {"id": 2, "name": "B", "star_system_name": "Pyro", "is_available_live": 1}, {"id": 3, "name": "Fermé", "star_system_name": "Pyro", "is_available_live": 0}]
+        o = lambda t, n, c, a: {"id_terminal": t, "item_name": n, "id_category": c, "price_buy": a, "date_modified": 864000}
+        R = {"terminals": T, "vehicles": [{"id": 7, "name": "Arrow", "name_full": "Anvil Arrow", "scu": 0, "crew": "1"}], "items_prices_all": [o(1, "Casque", 3, 50), o(2, "Casque", 3, 40), o(3, "Casque", 3, 1), o(1, "Vendu", 3, 0), o(9, "Perdu", 3, 5)],
+             "vehicles_purchases_prices_all": [{"id_vehicle": 7, "id_terminal": 1, "price_buy": 900, "date_modified": 0}, {"id_vehicle": 8, "id_terminal": 1, "price_buy": 900}], "vehicles_rentals_prices_all": [{"id_vehicle": 7, "id_terminal": 2, "price_rent": 9, "date_modified": 864000}]}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(donnees, "DOSSIER", Path(d)), mock.patch.object(prix, "ouvrir", side_effect=R.get) as f:
+            r = json.loads(self.req("POST", "/api/achats", {})[1]); L = r["lieux"]
+            self.assertEqual([[n, c, [[L[a][3], p, j] for a, p, j in v]] for n, c, v in r["objets"]], [["Casque", 3, [["B", 40, 10], ["Lorville", 50, 10]]]])  # le moins cher d'abord, sans lieu fermé ni inconnu
+            v, = r["vaisseaux"]; self.assertEqual((v[0], v[4][0][1], v[5][0][1]), ("Anvil Arrow", 900, 9)); self.assertEqual(json.loads(self.req("GET", "/api/achats")[1]), r)
+            achats.actualiser(); self.assertEqual(sorted(c.args[0] for c in f.call_args_list), sorted(achats.LISTES))  # une seule demande, sans lieu ni article
+            with mock.patch.object(achats, "DELAI", -1): f.side_effect = OSError; r = achats.actualiser()
+            self.assertEqual((r["erreur"], len(r["objets"])), ("UEX_INJOIGNABLE", 1))
+
     def test_plans(self):
         import plans
         from unittest import mock

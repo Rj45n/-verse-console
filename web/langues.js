@@ -987,4 +987,60 @@ Montez à bord d'un vaisseau : le temps que vous y passez se comptera ici.|Board
 Le temps se compte quand la console est reliée au jeu. Les pertes viennent du journal du jeu.|Time is counted while the console is linked to the game. Losses come from the game log.|Die Zeit zählt, solange die Konsole mit dem Spiel verbunden ist. Verluste stammen aus dem Spielprotokoll.|El tiempo se cuenta mientras la consola está conectada al juego. Las pérdidas vienen del registro del juego.
 Effacer cet historique|Clear this history|Diesen Verlauf löschen|Borrar este historial
 Confirmer : morts et vaisseaux ?|Confirm: deaths and ships?|Bestätigen: Tode und Schiffe?|¿Confirmar: muertes y naves?
+Achats|Shopping|Einkauf|Compras
+Télécharger les articles|Download items|Artikel herunterladen|Descargar artículos
+Actualiser les articles|Update items|Artikel aktualisieren|Actualizar artículos
+Téléchargez les articles relevés par la communauté UEX pour savoir où acheter vaisseaux, armes, armures et composants.|Download the items recorded by the UEX community to find where to buy ships, weapons, armour and components.|Laden Sie die von der UEX-Community erfassten Artikel herunter, um zu sehen, wo es Schiffe, Waffen, Rüstungen und Komponenten gibt.|Descargue los artículos registrados por la comunidad UEX para saber dónde comprar naves, armas, armaduras y componentes.
+Chercher un article|Search for an item|Artikel suchen|Buscar un artículo
+Rayon|Department|Abteilung|Sección
+Tous les rayons|All departments|Alle Abteilungen|Todas las secciones
+Celui où je suis|The one I am in|Das, in dem ich bin|En el que estoy
+Trier par|Sort by|Sortieren nach|Ordenar por
+Prix croissant|Lowest price first|Preis aufsteigend|Precio ascendente
+Prix décroissant|Highest price first|Preis absteigend|Precio descendente
+Dans mes moyens|Within my budget|Kann ich mir leisten|A mi alcance
+Le lieu le moins cher est affiché en premier. Un prix ancien a pu changer, et un magasin peut être en rupture. Pour une location, vérifiez la durée sur place.|The cheapest place is shown first. An old price may have changed, and a shop may be out of stock. For a rental, check the duration on site.|Der günstigste Ort steht zuerst. Ein alter Preis kann sich geändert haben, und ein Laden kann ausverkauft sein. Prüfen Sie bei einer Miete die Dauer vor Ort.|El lugar más barato aparece primero. Un precio antiguo puede haber cambiado y una tienda puede estar sin existencias. Para un alquiler, compruebe la duración en el lugar.
+Vaisseaux et véhicules|Ships and vehicles|Schiffe und Fahrzeuge|Naves y vehículos
+Armures|Armour|Rüstungen|Armaduras
+Soins, repas et boissons|Medicine, food and drinks|Medizin, Essen und Getränke|Medicina, comida y bebida
+Vêtements|Clothing|Kleidung|Ropa
+Arme|Weapon|Waffe|Arma
+Accessoire ou chargeur|Attachment or magazine|Zubehör oder Magazin|Accesorio o cargador
+Torse|Torso|Torso|Torso
+Canon|Gun|Geschütz|Cañón
+Râtelier à missiles|Missile rack|Raketenhalterung|Soporte de misiles
+Bombe|Bomb|Bombe|Bomba
+Râtelier à bombes|Bomb rack|Bombenhalterung|Soporte de bombas
+Bouclier|Shield|Schild|Escudo
+Générateur|Power plant|Energiegenerator|Generador
+Refroidisseur|Cooler|Kühler|Refrigerador
+Module de saut|Jump module|Sprungmodul|Módulo de salto
+Lame de vol|Flight blade|Flugmodul|Módulo de vuelo
+Module|Module|Modul|Módulo
+Collier d'amarrage|Docking collar|Andockkragen|Collar de acople
+Réservoir externe|External tank|Außentank|Depósito externo
+Laser de minage|Mining laser|Bergbaulaser|Láser de minería
+Module de minage|Mining module|Bergbaumodul|Módulo de minería
+Gadget de minage|Mining gadget|Bergbau-Gadget|Dispositivo de minería
+Rayon racleur|Scraper beam|Schabestrahl|Rayo raspador
+Rayon tracteur|Tractor beam|Traktorstrahl|Rayo tractor
+Conteneur|Container|Behälter|Contenedor
+Soin|Medicine|Medizin|Medicina
+Repas|Food|Essen|Comida
+Boisson|Drink|Getränk|Bebida
+Chaussures|Footwear|Schuhe|Calzado
+Gants|Gloves|Handschuhe|Guantes
+Couvre-chef|Headwear|Kopfbedeckung|Gorro
+Veste|Jacket|Jacke|Chaqueta
+Pantalon|Trousers|Hose|Pantalón
+Haut|Top|Oberteil|Camiseta
+Véhicule|Vehicle|Fahrzeug|Vehículo
+Équipage : {0}|Crew: {0}|Besatzung: {0}|Tripulación: {0}
+Il vous manque {0}|You are short by {0}|Ihnen fehlen {0}|Le faltan {0}
+Louer|Rent|Mieten|Alquilar
+{0} autres lieux|{0} other places|{0} weitere Orte|{0} lugares más
+1 autre lieu|1 other place|1 weiterer Ort|1 lugar más
+Aucun article ne correspond.|No matching item.|Kein passender Artikel.|Ningún artículo coincide.
+{0} articles|{0} items|{0} Artikel|{0} artículos
+1 article|1 item|1 Artikel|1 artículo
 `;

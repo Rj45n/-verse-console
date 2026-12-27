@@ -325,7 +325,7 @@ function dessiner() {
   const b = $('liaison'); b.dataset.phase = etat.phase;
   b.dataset.muet = !!etat.muet; b.lastElementChild.textContent = etat.muet ? 'Le jeu se tait' : { arret: 'Connecter le jeu', connexion: 'Connexion…', direct: demo ? 'Démonstration' : 'En direct', attente: 'Jeu injoignable', refus: 'Phrase refusée', console: mobile ? 'Liaison perdue' : 'Console arrêtée' }[etat.phase];
   entete(etat.trame);
-  if (ecran === 'donnees') { if (performance.now() - dernierBrut > 200) { dernierBrut = performance.now(); donnees(etat.trame); } } else if (ecran === 'cockpit') cockpit(etat.trame, etat.evenements); else if (ecran === 'carte') Carte.ouvrir(); else if (ecran === 'pilote') Bio.maj(etat.trame, etat.equipement || []); else if (ecran === 'missions') Missions.maj(etat); else if (ecran === 'pupitre') Jeu.maj(); else if (ecran === 'commerce') { Commerce.ouvrir(); Minage.maj(etat.trame); if (memoire.vueCommerce === 'plans') Plans.ouvrir(); }
+  if (ecran === 'donnees') { if (performance.now() - dernierBrut > 200) { dernierBrut = performance.now(); donnees(etat.trame); } } else if (ecran === 'cockpit') cockpit(etat.trame, etat.evenements); else if (ecran === 'carte') Carte.ouvrir(); else if (ecran === 'pilote') Bio.maj(etat.trame, etat.equipement || []); else if (ecran === 'missions') Missions.maj(etat); else if (ecran === 'pupitre') Jeu.maj(); else if (ecran === 'commerce') { Commerce.ouvrir(); Minage.maj(etat.trame); if (memoire.vueCommerce === 'plans') Plans.ouvrir(); if (memoire.vueCommerce === 'achats') Achats.ouvrir(); }
 }
 /* Bascule entre vaisseau et personnage, une fois le changement stable. Un autre écran ouvert n'est jamais quitté. */
 let dernier = null, aBord = null, essai = null, depuis = 0;

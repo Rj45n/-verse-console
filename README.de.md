@@ -26,6 +26,8 @@
 
 ![Verlauf](captures/historique.png)
 
+![Einkauf](captures/achats.png)
+
 <sub>Aufnahmen aus dem Demomodus mit Beispieldaten, englische Oberfläche. Bilder aus dem Star Citizen Wiki, von der Oberfläche zugeschnitten: Schiff von [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), Ausrüstung von [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) und Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Die Aufnahmen von Cockpit und Pilot stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Darum lohnt es sich
@@ -39,6 +41,7 @@
 Kostenlos und inoffiziell, nur für den persönlichen und nicht kommerziellen Gebrauch. Liest `GameTelemetryService` (127.0.0.1:2942) und kann starcitizen-api.com abfragen.
 
 ## Neuigkeiten
+- **1.8.0**: Einkauf: wo es Schiffe, Waffen, Rüstungen, Komponenten und andere Artikel gibt, wo man Schiffe mietet und was du dir leisten kannst.
 - **1.7.0**: Verlauf deiner Tode mit der Minute davor und deiner Schiffe: Zeit an Bord, Flugzeit, Sprünge und Verluste.
 - **1.6.0**: Einstellbare Warnungen: Stimme, Ton, beides, nur Anzeige oder nichts, mit eigenen Schwellen, Testknopf und Wiederholung ernster Warnungen. Abgelaufene Timer sind jetzt auch ohne Stimme zu hören.
 - **1.5.0**: Baupläne: Materialien, Herstellungszeit und Missionen, die sie vergeben können, mit Materialliste. Neue Baupläne werden markiert, sobald das Spiel sie meldet. Die Konsole zeigt jetzt an, wenn das Spiel verbunden ist, aber keine Daten mehr sendet.
@@ -67,6 +70,7 @@ Demo ohne das Spiel: `ConsoleDeBord.exe --demo --port 8643`
 - **Bedienpult**: Werte und große Tasten passend zur Lage (gelandet, Flug, Quantum, Kampf, Bergbau, Bergung, Scan, zu Fuß), Check vor dem Start, Einnahmen der Sitzung und Timer.
 - **Warnungen**: Rakete, Hülle, Schilde, Treibstoff, Sauerstoff, Waffenstillstandszone, Ankunft. Auf Wunsch mit Sprachausgabe. Sie senden nie einen Befehl. Wähle für jede: Stimme, Ton, nur Anzeige oder nichts, und stelle bei zehn die Schwelle ein. Ernste Warnungen können sich wiederholen.
 - **Verlauf**: jeder Tod mit Ort, wahrscheinlicher Ursache und der letzten Minute als Kurven (Hülle, Schilde, Gesundheit, Sauerstoff, Geschwindigkeit), dazu für jedes Schiff Zeit an Bord, Flugzeit, Sprünge und Verluste. Ältere Tode und Verluste stammen aus dem Spielprotokoll. Das Spiel nennt die Todesursache nicht, die Konsole leitet sie ab. Alles bleibt auf deinem PC, ohne die Namen anderer Spieler.
+- **Einkauf**: wo es rund 3.000 Artikel gibt (Schiffe, Waffen, Rüstungen, Komponenten, Bergbauausrüstung, Kleidung) und wo man Schiffe mietet, der günstigste Ort zuerst. Filtere nach Abteilung, System oder Budget. Die Preise erfassen Spieler auf UEX, ihr Alter wird angezeigt. Die ganze Liste wird auf Klick geladen: Deine Suchen und dein Kontostand verlassen nie deinen PC.
 - **Hilferuf**: im Bedienpult, kopiert eine Nachricht mit Ort, Gesundheit und Schiffszustand. Du fügst sie selbst ein, zum Beispiel in Discord: Die Konsole sendet nichts.
 - **Eigene Tasten**: *Tasten anpassen* sortiert, entfernt oder ergänzt jeden Spielbefehl, je nach Situation. Die Einstellung bleibt auf dem Gerät.
 - **Spielverlauf**: Warnungen, Ankünfte und Landungen der Reihe nach.

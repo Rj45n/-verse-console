@@ -123,7 +123,7 @@
   </section>
 
   <section id="commerce" role="tabpanel" hidden>
-    <div class="outils"><h2>Commerce</h2><div id="co-vues" role="group" aria-label="Vue"><button data-vue="trajets" aria-pressed="true">Trajets</button><button data-vue="minage" aria-pressed="false">Minage</button><button data-vue="plans" aria-pressed="false">Plans</button></div><span id="pl-age" class="info"></span><button id="pl-maj">Télécharger les plans</button><span id="co-age" class="info"></span><button id="co-maj">Télécharger les prix</button></div>
+    <div class="outils"><h2>Commerce</h2><div id="co-vues" role="group" aria-label="Vue"><button data-vue="trajets" aria-pressed="true">Trajets</button><button data-vue="minage" aria-pressed="false">Minage</button><button data-vue="plans" aria-pressed="false">Plans</button><button data-vue="achats" aria-pressed="false">Achats</button></div><span id="pl-age" class="info"></span><button id="pl-maj">Télécharger les plans</button><span id="ac-age" class="info"></span><button id="ac-maj">Télécharger les articles</button><span id="co-age" class="info"></span><button id="co-maj">Télécharger les prix</button></div>
     <p id="co-vide">Téléchargez les prix relevés par la communauté UEX pour trouver où acheter, où vendre, où miner et où raffiner.</p>
     <div id="co-la" hidden><div id="co-vue">
       <form id="co-route" class="co-form"><label class="champ">Soute (SCU) <input name="soute" type="number" min="1" max="100000" value="46" inputmode="numeric"></label><label class="champ">Budget (aUEC) <input name="budget" type="number" min="0" inputmode="numeric" placeholder="Sans limite"></label><label class="champ">Départ dans <select name="sys"></select></label><label class="volume"><input name="meme" type="checkbox" checked> Rester dans le même système</label></form>
@@ -148,6 +148,12 @@
         <aside><div><h2>À fabriquer</h2><div id="pl-atelier"></div></div><div id="pl-inconnus"></div></aside></div>
       <p class="info">Les nouveaux plans se cochent seuls quand le jeu les annonce. Le jeu ne transmet pas ceux que vous aviez déjà : cochez-les une fois. Votre liste reste sur ce PC.</p>
       <p class="info">Plans et missions : fichiers du jeu, extraits par le <a href="https://github.com/StarCitizenWiki/scunpacked-data" target="_blank" rel="noreferrer">wiki Star Citizen</a>. Une mission peut donner un plan de sa liste, sans garantie.</p></div>
+    </div>
+    <div id="ac-vue" hidden>
+      <p id="ac-vide">Téléchargez les articles relevés par la communauté UEX pour savoir où acheter vaisseaux, armes, armures et composants.</p>
+      <div id="ac-la" hidden><form id="ac-filtres" class="co-form"><label class="champ">Chercher un article <input name="texte" type="search" autocomplete="off" placeholder="Cutlass"></label><label class="champ">Rayon <select name="rayon"></select></label><label class="champ">Système <select name="sys"></select></label><label class="champ">Trier par <select name="tri"><option value="nom">Nom</option><option value="bas">Prix croissant</option><option value="haut">Prix décroissant</option></select></label><label class="volume"><input name="moyens" type="checkbox"> Dans mes moyens</label></form>
+        <p id="ac-nombre" class="info" aria-live="polite"></p><div id="ac-liste"></div>
+        <p class="info">Le lieu le moins cher est affiché en premier. Un prix ancien a pu changer, et un magasin peut être en rupture. Pour une location, vérifiez la durée sur place.</p></div>
     </div>
     <p id="co-credit" class="info">Prix : <a href="https://uexcorp.space" target="_blank" rel="noreferrer">UEX</a>, relevés par des joueurs, donc indicatifs. La liste entière est téléchargée quand vous cliquez : UEX ne sait ni où vous êtes, ni ce que vous cherchez.</p>
   </section>
@@ -281,5 +287,6 @@
 <script src="histoire.js"></script>
 <script src="minage.js"></script>
 <script src="commerce.js"></script>
+<script src="achats.js"></script>
 </body>
 </html>

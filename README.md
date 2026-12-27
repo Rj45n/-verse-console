@@ -26,6 +26,8 @@
 
 ![History](captures/historique.png)
 
+![Shopping](captures/achats.png)
+
 <sub>Screenshots taken in demo mode, with sample data. Pictures from the Star Citizen Wiki, cropped by the interface: ship by [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), equipment by [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) and Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The cockpit and pilot screenshots are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Why you will like it
@@ -50,6 +52,7 @@ The executable is not signed, so Windows SmartScreen may show "Windows protected
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## What's new
+- **1.8.0**: Shopping: where to buy ships, weapons, armour, components and other items, where to rent ships, and what you can afford.
 - **1.7.0**: History of your deaths, with the minute before each one, and of your ships: time on board, time in flight, jumps and losses.
 - **1.6.0**: Adjustable alerts: voice, sound, both, screen only or nothing for each one, with your own levels, a try button and repeating for serious alerts. Finished timers now make a sound even with the voice off.
 - **1.5.0**: Crafting blueprints: materials, crafting time and missions that can give each one, with a shopping list. New blueprints are ticked as soon as the game announces them. The console now says so when the game stays connected but stops sending data.
@@ -67,6 +70,7 @@ All downloads are on the [releases page](https://github.com/Rj45n/-verse-console
 - **Control desk**: figures and large buttons that follow the situation (landed, flight, quantum, combat, mining, salvage, scanning, on foot), a pre-flight check, session earnings and timers.
 - **Alerts**: missile, hull, shields, fuel, oxygen, armistice, arrival. Spoken aloud if you turn the voice on. They never send a command. Choose for each one: voice, sound, screen only or nothing, and set the level for ten of them. Serious alerts can repeat.
 - **History**: every death with its place, likely cause and the last minute as curves (hull, shields, health, oxygen, speed), and for each ship the time on board, time in flight, jumps and losses. Older deaths and losses are read from the game log. The game does not give the cause of a death, so the console works it out. Everything stays on your PC, without other players' names.
+- **Shopping**: where to buy about 3,000 items (ships, weapons, armour, components, mining gear, clothing) and where to rent ships, cheapest place first. Filter by department, by system or by what you can afford. Prices are recorded by players on UEX and show their age. The whole list is downloaded when you click: your searches and your balance never leave your PC.
 - **Call for help**: on the Control desk, copies a message with your location, health and ship condition. You paste it yourself, in Discord for example: the console sends nothing.
 - **Your own buttons**: *Edit the buttons* reorders, removes or adds any game command, for each situation. The setting stays on the device.
 - **Game timeline**: alerts, arrivals and landings, in order.
