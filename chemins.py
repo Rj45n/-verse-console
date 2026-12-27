@@ -2,7 +2,7 @@
 import os, sys
 from pathlib import Path
 
-VERSION = "1.3.0"
+VERSION = "1.3.1"
 FIGE = getattr(sys, "frozen", False)
 # Fichiers livrés avec l'application, en lecture seule
 ICI = Path(sys._MEIPASS) if FIGE else Path(__file__).resolve().parent

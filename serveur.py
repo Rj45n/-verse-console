@@ -179,7 +179,7 @@ class Liaison:
 
     def attendre(self, vue):
         with self.cond:
-            self.cond.wait_for(lambda: self.version != vue, timeout=10)
+            self.cond.wait_for(lambda: self.version != vue, timeout=3)  # au plus 3 s de silence : la page sait ainsi que la liaison vit
             version = self.version
         groupe = {"equipe": self.equipe.vue()} if self.equipe else {}  # hors du verrou : l'équipe prend le sien puis celui-ci
         with self.cond:

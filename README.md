@@ -42,6 +42,7 @@ The executable is not signed, so Windows SmartScreen may show "Windows protected
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## What's new
+- **1.3.1**: The page no longer freezes when the connection drops: it says so and reconnects by itself. Pilot's seat recognised as soon as you sit down.
 - **1.3.0**: Crew screen; trading routes and prices; OBS overlay; QR code, optional kept access and connection hints for the tablet.
 - **1.2.0**: Technical log, flight log, your own buttons, reserves, discreet mode; full screen and screen kept on for tablets; Coupled and Navigation mode buttons corrected.
 - **1.1.0 to 1.1.2**: Interface in English, French, German and Spanish, following the game language; cockpit labels no longer cut off.

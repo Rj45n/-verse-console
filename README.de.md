@@ -31,6 +31,7 @@
 Kostenlos und inoffiziell, nur für den persönlichen und nicht kommerziellen Gebrauch. Liest `GameTelemetryService` (127.0.0.1:2942) und kann starcitizen-api.com abfragen.
 
 ## Neuigkeiten
+- **1.3.1**: Die Seite friert bei Verbindungsabbruch nicht mehr ein: Sie zeigt ihn an und verbindet sich selbst neu. Pilotensitz wird sofort beim Hinsetzen erkannt.
 - **1.3.0**: Team-Bildschirm; Handelsrouten und Preise; OBS-Anzeige; QR-Code, optional gespeicherter Zugang und Verbindungshinweise fürs Tablet.
 - **1.2.0**: Technisches Protokoll, Flugbuch, eigene Tasten, Reserven, diskreter Modus; Vollbild und dauerhaft eingeschalteter Bildschirm auf Tablets; Tasten für gekoppelten Modus und Navigationsmodus korrigiert.
 - **1.1.0 bis 1.1.2**: Oberfläche auf Deutsch, Englisch, Französisch und Spanisch, passend zur Spielsprache; Beschriftungen im Cockpit nicht mehr abgeschnitten.

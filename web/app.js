@@ -323,7 +323,7 @@ let etat = { phase: 'arret', trame: null, evenements: [] }, prevu = false, derni
 function dessiner() {
   prevu = false;
   const b = $('liaison'); b.dataset.phase = etat.phase;
-  b.lastElementChild.textContent = { arret: 'Connecter le jeu', connexion: 'Connexion…', direct: demo ? 'Démonstration' : 'En direct', attente: 'Jeu injoignable', refus: 'Phrase refusée', console: 'Console arrêtée' }[etat.phase];
+  b.lastElementChild.textContent = { arret: 'Connecter le jeu', connexion: 'Connexion…', direct: demo ? 'Démonstration' : 'En direct', attente: 'Jeu injoignable', refus: 'Phrase refusée', console: mobile ? 'Liaison perdue' : 'Console arrêtée' }[etat.phase];
   entete(etat.trame);
   if (ecran === 'donnees') { if (performance.now() - dernierBrut > 200) { dernierBrut = performance.now(); donnees(etat.trame); } } else if (ecran === 'cockpit') cockpit(etat.trame, etat.evenements); else if (ecran === 'carte') Carte.ouvrir(); else if (ecran === 'pilote') Bio.maj(etat.trame, etat.equipement || []); else if (ecran === 'missions') Missions.maj(etat); else if (ecran === 'pupitre') Jeu.maj(); else if (ecran === 'commerce') Commerce.ouvrir();
 }
@@ -351,4 +351,11 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && fl
 $('info-actions').textContent = 'Connectez le jeu pour voir les commandes.'; afficherActions();
 appel('/api/config').then(c => { demo = c.demo; if (!c.phrase) $('dlg-jeu').showModal(); }).catch(() => {});
 let flux; /* après le chargement de carte.js */
-addEventListener('load', () => { dessiner(); flux = new EventSource('/api/flux'); flux.onmessage = m => recevoir(JSON.parse(m.data)); flux.onerror = () => { recevoir({ ...etat, phase: 'console', trame: null }); if (mobile && flux.readyState === 2) fetch('/api/config', { headers: { 'X-Console': '1' } }).then(r => r.status === 401 && location.reload(), () => {}); }; });
+/* Une coupure de Wi-Fi peut ne donner aucune erreur : après 8 s sans nouvelle, on le montre et on rouvre la liaison */
+let nouvelle = 0;
+function joindre() {
+  flux?.close(); nouvelle = Date.now(); flux = new EventSource('/api/flux'); flux.onmessage = m => { nouvelle = Date.now(); recevoir(JSON.parse(m.data)); };
+  flux.onerror = () => { recevoir({ ...etat, phase: 'console', trame: null }); if (mobile && flux.readyState === 2) fetch('/api/config', { headers: { 'X-Console': '1' } }).then(r => r.status === 401 && location.reload(), () => {}); };
+}
+const veiller = () => { if (flux && Date.now() - nouvelle > 8000) { recevoir({ ...etat, phase: 'console', trame: null }); joindre(); } };
+addEventListener('load', () => { dessiner(); joindre(); setInterval(veiller, 1000); addEventListener('online', joindre); document.addEventListener('visibilitychange', () => document.hidden || veiller()); });

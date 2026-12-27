@@ -840,4 +840,6 @@ Cinq appareils sont déjà reliés. Coupez l'accès sur le PC, puis rouvrez-le.|
 Ce code est faux. Vérifiez-le sur le PC.|This code is wrong. Check it on the PC.|Dieser Code ist falsch. Prüfe ihn am PC.|Este código es incorrecto. Compruébalo en el PC.
 Un appareil a atteint ce PC {0}, sans ouvrir la page.|A device reached this PC {0}, without opening the page.|Ein Gerät hat diesen PC {0} erreicht, ohne die Seite zu öffnen.|Un dispositivo llegó a este PC {0}, sin abrir la página.
 L'appareil a essayé en https. Tapez l'adresse en entier, avec http:// au début.|The device tried https. Type the full address, starting with http://.|Das Gerät hat https versucht. Gib die ganze Adresse ein, mit http:// am Anfang.|El dispositivo probó con https. Escribe la dirección completa, empezando por http://.
+Liaison perdue|Connection lost|Verbindung verloren|Conexión perdida
+Aux commandes|At the controls|Am Steuer|A los mandos
 `;
