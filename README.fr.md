@@ -14,7 +14,7 @@
 | **Carte** | **Missions** |
 | ![Carte](captures/carte.png) | ![Missions](captures/missions.png) |
 
-<sub>Captures du mode démo, avec des données d'exemple et l'interface en anglais.</sub>
+<sub>Captures du mode démo, avec des données d'exemple et l'interface en anglais. Photos du Star Citizen Wiki, recadrées par l'interface : vaisseau par [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), équipement par LordMcKay ([1](https://starcitizen.tools/File:DustDevilSetEpoque.png), [2](https://starcitizen.tools/File:WardenEpoque.png), CC0; [3](https://starcitizen.tools/File:ShogunKibaHelmet.png), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) et [T00dled00](https://starcitizen.tools/File:Undersuit-RSI-OdysseyII-Alpha.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Les captures du cockpit et du pilote sont partagées sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Pourquoi vous allez l'aimer
 - **Il suit ce que vous faites.** Posé, en quantum, en combat, au minage ou à pied : les chiffres et les boutons changent tout seuls.
@@ -76,7 +76,7 @@ Projet de fan non officiel et indépendant, gratuit, ni approuvé ni pris en cha
 
 - `proto/` et `gen/` : schémas du SDK Star Citizen de RSI, sous la licence `proto/LICENSE`. `gen/` est du code produit à partir de `proto/`, sans autre changement.
 - Carte, missions, fiches de vaisseaux et d'équipement : tirées de StarCitizenWiki/scunpacked-data et de api.star-citizen.wiki. La source n'indique pas de licence, ces fichiers ne sont donc ni dans ce dépôt ni dans l'exécutable : la console les télécharge à votre demande (`donnees.py`).
-- Photos : Star Citizen Wiki, licences CC BY-SA, CC BY ou CC0, auteur affiché sous chaque image. Elles ne sont pas dans ce dépôt.
+- Photos : Star Citizen Wiki, licences CC BY-SA, CC BY ou CC0, auteur affiché sous chaque image. Seules les captures du README en montrent ; les fichiers ne sont pas dans ce dépôt.
 
 ## Questions, bugs et vie privée
 Ouvrez un ticket dans l'onglet *Issues* de ce dépôt. N'y collez jamais votre phrase secrète ni votre clé. Ne contactez pas RSI pour cet outil.

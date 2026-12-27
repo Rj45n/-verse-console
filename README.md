@@ -14,7 +14,7 @@
 | **Map** | **Missions** |
 | ![Map](captures/carte.png) | ![Missions](captures/missions.png) |
 
-<sub>Screenshots taken in demo mode, with sample data.</sub>
+<sub>Screenshots taken in demo mode, with sample data. Pictures from the Star Citizen Wiki, cropped by the interface: ship by [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), equipment by LordMcKay ([1](https://starcitizen.tools/File:DustDevilSetEpoque.png), [2](https://starcitizen.tools/File:WardenEpoque.png), CC0; [3](https://starcitizen.tools/File:ShogunKibaHelmet.png), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) and [T00dled00](https://starcitizen.tools/File:Undersuit-RSI-OdysseyII-Alpha.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The cockpit and pilot screenshots are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Why you will like it
 - **It follows what you do.** Landed, in quantum, in combat, mining or on foot: the figures and buttons change by themselves.
@@ -80,7 +80,7 @@ Free, unofficial and independent fan project. It is neither endorsed nor support
 
 - `proto/` and `gen/`: schemas from RSI's Star Citizen SDK, under the licence in `proto/LICENSE`. `gen/` is code generated from `proto/`, with no other change.
 - Map, missions, ship and equipment sheets: from StarCitizenWiki/scunpacked-data and api.star-citizen.wiki. The source states no licence, so these files are not in this repository or in the executable. The console downloads them when you ask (`donnees.py`).
-- Pictures: Star Citizen Wiki, CC BY-SA, CC BY or CC0, author shown under each picture. They are not in this repository.
+- Pictures: Star Citizen Wiki, CC BY-SA, CC BY or CC0, author shown under each picture. Only the README screenshots show some of them; the files are not in this repository.
 
 ## Questions, bugs and privacy
 Open a ticket in the *Issues* tab. Never paste your passphrase or key there. Please do not contact RSI about this tool.

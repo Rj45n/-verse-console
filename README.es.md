@@ -14,7 +14,7 @@
 | **Mapa** | **Misiones** |
 | ![Mapa](captures/carte.png) | ![Misiones](captures/missions.png) |
 
-<sub>Capturas del modo demo, con datos de ejemplo e interfaz en inglés.</sub>
+<sub>Capturas del modo demo, con datos de ejemplo e interfaz en inglés. Imágenes de Star Citizen Wiki, recortadas por la interfaz: nave de [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), equipo de LordMcKay ([1](https://starcitizen.tools/File:DustDevilSetEpoque.png), [2](https://starcitizen.tools/File:WardenEpoque.png), CC0; [3](https://starcitizen.tools/File:ShogunKibaHelmet.png), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) y [T00dled00](https://starcitizen.tools/File:Undersuit-RSI-OdysseyII-Alpha.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Las capturas de la cabina y del piloto se comparten bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Por qué te gustará
 - **Sigue lo que haces.** Aterrizado, en quantum, en combate, minando o a pie: las cifras y los botones cambian solos.
@@ -80,7 +80,7 @@ Proyecto de fans gratuito, no oficial e independiente. No está aprobado ni resp
 
 - `proto/` y `gen/`: esquemas del SDK de Star Citizen de RSI, bajo la licencia `proto/LICENSE`. `gen/` es código generado a partir de `proto/`, sin otros cambios.
 - Mapa, misiones y fichas de naves y equipo: de StarCitizenWiki/scunpacked-data y api.star-citizen.wiki. La fuente no indica licencia, por lo que estos archivos no están en este repositorio ni en el ejecutable. La consola los descarga cuando lo pides (`donnees.py`).
-- Imágenes: Star Citizen Wiki, CC BY-SA, CC BY o CC0, con el autor bajo cada imagen. No están en este repositorio.
+- Imágenes: Star Citizen Wiki, CC BY-SA, CC BY o CC0, con el autor bajo cada imagen. Solo las capturas del README muestran algunas; los archivos no están en este repositorio.
 
 ## Preguntas, errores y privacidad
 Abre un ticket en la pestaña *Issues*. No pegues nunca allí tu frase secreta ni tu clave. No contactes con RSI por esta herramienta.

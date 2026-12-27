@@ -14,7 +14,7 @@
 | **Karte** | **Missionen** |
 | ![Karte](captures/carte.png) | ![Missionen](captures/missions.png) |
 
-<sub>Aufnahmen aus dem Demomodus mit Beispieldaten, englische Oberfläche.</sub>
+<sub>Aufnahmen aus dem Demomodus mit Beispieldaten, englische Oberfläche. Bilder aus dem Star Citizen Wiki, von der Oberfläche zugeschnitten: Schiff von [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), Ausrüstung von LordMcKay ([1](https://starcitizen.tools/File:DustDevilSetEpoque.png), [2](https://starcitizen.tools/File:WardenEpoque.png), CC0; [3](https://starcitizen.tools/File:ShogunKibaHelmet.png), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)) und [T00dled00](https://starcitizen.tools/File:Undersuit-RSI-OdysseyII-Alpha.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Die Aufnahmen von Cockpit und Pilot stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Darum lohnt es sich
 - **Es folgt deinem Spiel.** Gelandet, im Quantumflug, im Kampf, beim Bergbau oder zu Fuß: Werte und Tasten wechseln von selbst.
@@ -80,7 +80,7 @@ Kostenloses, inoffizielles und unabhängiges Fanprojekt. Es wird von Roberts Spa
 
 - `proto/` und `gen/`: Schemas aus dem Star Citizen SDK von RSI, unter der Lizenz in `proto/LICENSE`. `gen/` ist aus `proto/` erzeugter Code, ohne weitere Änderung.
 - Karte, Missionen, Schiffs- und Ausrüstungsdaten: aus StarCitizenWiki/scunpacked-data und api.star-citizen.wiki. Die Quelle nennt keine Lizenz, daher sind diese Dateien weder in diesem Repository noch in der ausführbaren Datei enthalten. Die Konsole lädt sie auf Wunsch herunter (`donnees.py`).
-- Bilder: Star Citizen Wiki, CC BY-SA, CC BY oder CC0, Urheber unter jedem Bild. Sie sind nicht in diesem Repository.
+- Bilder: Star Citizen Wiki, CC BY-SA, CC BY oder CC0, Urheber unter jedem Bild. Nur die README-Aufnahmen zeigen einige davon; die Dateien sind nicht in diesem Repository.
 
 ## Fragen, Fehler und Datenschutz
 Öffne ein Ticket im Tab *Issues*. Füge dort nie deine Passphrase oder deinen Schlüssel ein. Bitte wende dich wegen dieses Werkzeugs nicht an RSI.
