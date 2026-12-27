@@ -13,6 +13,10 @@
 | ![Mandos](captures/pupitre.png) | ![Piloto](captures/pilote.png) |
 | **Mapa** | **Misiones** |
 | ![Mapa](captures/carte.png) | ![Misiones](captures/missions.png) |
+| **Equipo** | **Comercio** |
+| ![Equipo](captures/equipe.png) | ![Comercio](captures/commerce.png) |
+| **Teléfono o tableta** | **Vista para OBS** |
+| ![Teléfono o tableta](captures/tablette.png) | ![Vista para OBS](captures/obs.png) |
 
 <sub>Capturas del modo demo, con datos de ejemplo e interfaz en inglés. Imágenes de Star Citizen Wiki, recortadas por la interfaz: nave de [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), equipo de [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) y Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Las capturas de la cabina y del piloto se comparten bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
@@ -20,10 +24,19 @@
 - **Sigue lo que haces.** Aterrizado, en quantum, en combate, minando o a pie: las cifras y los botones cambian solos.
 - **Te avisa a tiempo.** Misil, escudos caídos, poco oxígeno o combustible: en pantalla y en voz alta si quieres.
 - **Toma los colores de tu nave.** Ámbar para Drake, cian para Crusader, verde para Anvil, con un holograma de la nave que pilotas.
+- **También se juega en equipo.** Un código conecta las consolas de tus amigos: punto de encuentro, petición de ayuda, lista de tareas, cuenta atrás común y reparto del botín.
 - **Habla tu idioma.** Español, inglés, francés o alemán, según los ajustes del juego.
 - **Tú tienes el control.** Usa la API local oficial del juego, tu telemetría se queda en casa y nada se envía al juego sin tu clic.
 
 Gratuito y no oficial, para uso personal y no comercial. Lee `GameTelemetryService` (127.0.0.1:2942) y puede consultar starcitizen-api.com.
+
+## Novedades
+- **1.3.0**: Pantalla Equipo; rutas y precios de comercio; vista para OBS; código QR, acceso conservado opcional y ayuda de conexión para la tableta.
+- **1.2.0**: Registro técnico, diario de vuelo, botones a tu gusto, reservas, modo discreto; pantalla completa y siempre encendida en tabletas; botones de modo acoplado y navegación corregidos.
+- **1.1.0 a 1.1.2**: Interfaz en español, inglés, francés y alemán, según el idioma del juego; textos de la cabina ya no se cortan.
+- **1.0.0**: Primera versión.
+
+Todas las descargas están en la [página de versiones](https://github.com/Rj45n/-verse-console/releases).
 
 ## Instalación
 Solo Windows.

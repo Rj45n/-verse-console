@@ -13,6 +13,10 @@
 | ![Control desk](captures/pupitre.png) | ![Pilot](captures/pilote.png) |
 | **Map** | **Missions** |
 | ![Map](captures/carte.png) | ![Missions](captures/missions.png) |
+| **Crew** | **Trading** |
+| ![Crew](captures/equipe.png) | ![Trading](captures/commerce.png) |
+| **Phone or tablet** | **OBS overlay** |
+| ![Phone or tablet](captures/tablette.png) | ![OBS overlay](captures/obs.png) |
 
 <sub>Screenshots taken in demo mode, with sample data. Pictures from the Star Citizen Wiki, cropped by the interface: ship by [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), equipment by [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) and Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The cockpit and pilot screenshots are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
@@ -20,6 +24,7 @@
 - **It follows what you do.** Landed, in quantum, in combat, mining or on foot: the figures and buttons change by themselves.
 - **It warns you in time.** Missile, shields down, low oxygen, low fuel: on screen, and out loud if you want.
 - **It takes your ship's colours.** Drake amber, Crusader cyan, Anvil green, with a hologram of the ship you are flying.
+- **You can play it as a crew.** One code links your friends' consoles: meeting point, call for help, checklist, shared countdown and loot split.
 - **It speaks your language.** English, French, German or Spanish, picked from your game settings.
 - **It stays in your hands.** It uses the game's official local API, your telemetry stays at home, and nothing is sent to the game without your click.
 
@@ -35,6 +40,14 @@ Windows only.
 The executable is not signed, so Windows SmartScreen may show "Windows protected your PC". You can also run the source code or build the executable yourself.
 
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
+
+## What's new
+- **1.3.0**: Crew screen; trading routes and prices; OBS overlay; QR code, optional kept access and connection hints for the tablet.
+- **1.2.0**: Technical log, flight log, your own buttons, reserves, discreet mode; full screen and screen kept on for tablets; Coupled and Navigation mode buttons corrected.
+- **1.1.0 to 1.1.2**: Interface in English, French, German and Spanish, following the game language; cockpit labels no longer cut off.
+- **1.0.0**: First version.
+
+All downloads are on the [releases page](https://github.com/Rj45n/-verse-console/releases).
 
 ## Features
 - **Cockpit**: ship status, fuel, alerts and a hologram of the ship you are flying. Options with a solid border can be clicked and send one game command per click. Dotted ones are indicators only. Cutting power, engines or IFCS asks for a second click.

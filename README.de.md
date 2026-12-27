@@ -13,6 +13,10 @@
 | ![Bedienpult](captures/pupitre.png) | ![Pilot](captures/pilote.png) |
 | **Karte** | **Missionen** |
 | ![Karte](captures/carte.png) | ![Missionen](captures/missions.png) |
+| **Team** | **Handel** |
+| ![Team](captures/equipe.png) | ![Handel](captures/commerce.png) |
+| **Handy oder Tablet** | **OBS-Anzeige** |
+| ![Handy oder Tablet](captures/tablette.png) | ![OBS-Anzeige](captures/obs.png) |
 
 <sub>Aufnahmen aus dem Demomodus mit Beispieldaten, englische Oberfläche. Bilder aus dem Star Citizen Wiki, von der Oberfläche zugeschnitten: Schiff von [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), Ausrüstung von [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) und Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Die Aufnahmen von Cockpit und Pilot stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
@@ -20,10 +24,19 @@
 - **Es folgt deinem Spiel.** Gelandet, im Quantumflug, im Kampf, beim Bergbau oder zu Fuß: Werte und Tasten wechseln von selbst.
 - **Es warnt rechtzeitig.** Rakete, ausgefallene Schilde, wenig Sauerstoff oder Treibstoff: auf dem Bildschirm und auf Wunsch per Stimme.
 - **Es trägt die Farben deines Schiffs.** Bernstein für Drake, Cyan für Crusader, Grün für Anvil, mit Hologramm des geflogenen Schiffs.
+- **Es geht auch im Team.** Ein Code verbindet die Konsolen deiner Freunde: Treffpunkt, Hilferuf, Checkliste, gemeinsamer Countdown und Beuteteilung.
 - **Es spricht deine Sprache.** Deutsch, Englisch, Französisch oder Spanisch, übernommen aus den Spieleinstellungen.
 - **Du behältst die Kontrolle.** Es nutzt die offizielle lokale API, deine Telemetrie bleibt bei dir, und ohne deinen Klick wird nichts an das Spiel gesendet.
 
 Kostenlos und inoffiziell, nur für den persönlichen und nicht kommerziellen Gebrauch. Liest `GameTelemetryService` (127.0.0.1:2942) und kann starcitizen-api.com abfragen.
+
+## Neuigkeiten
+- **1.3.0**: Team-Bildschirm; Handelsrouten und Preise; OBS-Anzeige; QR-Code, optional gespeicherter Zugang und Verbindungshinweise fürs Tablet.
+- **1.2.0**: Technisches Protokoll, Flugbuch, eigene Tasten, Reserven, diskreter Modus; Vollbild und dauerhaft eingeschalteter Bildschirm auf Tablets; Tasten für gekoppelten Modus und Navigationsmodus korrigiert.
+- **1.1.0 bis 1.1.2**: Oberfläche auf Deutsch, Englisch, Französisch und Spanisch, passend zur Spielsprache; Beschriftungen im Cockpit nicht mehr abgeschnitten.
+- **1.0.0**: Erste Version.
+
+Alle Downloads findest du auf der [Release-Seite](https://github.com/Rj45n/-verse-console/releases).
 
 ## Installation
 Nur Windows.

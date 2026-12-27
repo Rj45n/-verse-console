@@ -13,6 +13,10 @@
 | ![Pupitre](captures/pupitre.png) | ![Pilote](captures/pilote.png) |
 | **Carte** | **Missions** |
 | ![Carte](captures/carte.png) | ![Missions](captures/missions.png) |
+| **Équipe** | **Commerce** |
+| ![Équipe](captures/equipe.png) | ![Commerce](captures/commerce.png) |
+| **Téléphone ou tablette** | **Affichage pour OBS** |
+| ![Téléphone ou tablette](captures/tablette.png) | ![Affichage pour OBS](captures/obs.png) |
 
 <sub>Captures du mode démo, avec des données d'exemple et l'interface en anglais. Photos du Star Citizen Wiki, recadrées par l'interface : vaisseau par [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), équipement par [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) et Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Les captures du cockpit et du pilote sont partagées sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
@@ -20,10 +24,19 @@
 - **Il suit ce que vous faites.** Posé, en quantum, en combat, au minage ou à pied : les chiffres et les boutons changent tout seuls.
 - **Il vous prévient à temps.** Missile, boucliers à terre, oxygène ou carburant bas : à l'écran, et à voix haute si vous voulez.
 - **Il prend les couleurs de votre vaisseau.** Ambre pour Drake, cyan pour Crusader, vert pour Anvil, avec l'hologramme du vaisseau piloté.
+- **Il se joue aussi en équipe.** Un code relie les consoles de vos amis : point de rendez-vous, demande d'aide, liste à cocher, compte à rebours commun et partage du butin.
 - **Il parle votre langue.** Français, anglais, allemand ou espagnol, d'après les réglages du jeu.
 - **Vous gardez la main.** Il utilise l'API locale officielle du jeu, votre télémétrie reste chez vous, et rien ne part vers le jeu sans votre clic.
 
 Gratuit et non officiel, à usage personnel et non commercial. Il lit `GameTelemetryService` (127.0.0.1:2942) et peut consulter starcitizen-api.com.
+
+## Nouveautés
+- **1.3.0** : Écran Équipe ; trajets et prix du commerce ; affichage pour OBS ; QR code, accès gardé au choix et aide à la connexion pour la tablette.
+- **1.2.0** : Journal technique, journal de vol, boutons au choix, réserves, mode discret ; plein écran et écran toujours allumé sur tablette ; boutons Couplé et Mode navigation corrigés.
+- **1.1.0 à 1.1.2** : Interface en français, anglais, allemand et espagnol, d'après la langue du jeu ; libellés du cockpit jamais coupés.
+- **1.0.0** : Première version.
+
+Tous les téléchargements sont sur la [page des versions](https://github.com/Rj45n/-verse-console/releases).
 
 ## Installation et fonctions
 
