@@ -1087,10 +1087,12 @@ Armes prêtes|Weapons ready|Waffen bereit|Armas listas
 Mode du vaisseau|Ship mode|Schiffsmodus|Modo de la nave
 Viseur en retard|Lag pip|Nachlaufendes Visier|Mira retrasada
 Lignes de précision|Precision lines|Präzisionslinien|Líneas de precisión
-Un viseur par arme|One pip per weapon|Ein Visier pro Waffe|Una mira por arma
+Viseur unique|Single pip|Einzelnes Visier|Mira única
 Viseurs estompés|Fading pips|Ausblendende Visiere|Miras atenuadas
 Viseurs agrandis|Magnified pips|Vergrößerte Visiere|Miras ampliadas
 Tourelle à distance 1|Remote turret 1|Fernturm 1|Torreta remota 1
 Tourelle à distance 2|Remote turret 2|Fernturm 2|Torreta remota 2
 Tourelle à distance 3|Remote turret 3|Fernturm 3|Torreta remota 3
+{0} : le jeu n'a rien changé, car le vaisseau est sans doute en navigation. Réessayez en mode SCM.|{0}: the game changed nothing, probably because the ship is in navigation mode. Try again in SCM mode.|{0}: Das Spiel hat nichts geändert, wahrscheinlich weil das Schiff im Navigationsmodus ist. Versuchen Sie es im SCM-Modus erneut.|{0}: el juego no cambió nada, probablemente porque la nave está en navegación. Inténtelo de nuevo en modo SCM.
+En mode SCM seulement|SCM mode only|Nur im SCM-Modus|Solo en modo SCM
 `;

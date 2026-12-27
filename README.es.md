@@ -43,6 +43,7 @@
 Gratuito y no oficial, para uso personal y no comercial. Lee `GameTelemetryService` (127.0.0.1:2942) y puede consultar starcitizen-api.com.
 
 ## Novedades
+- **1.9.2**: Torretas, tras probarlas en el juego: los ajustes de la mira aparecen en gris en modo navegación, donde el juego los ignora. Los Mandos se abren solos al entrar en una torreta. Botón «Mira única» renombrado. Una página abierta se recarga sola tras una actualización.
 - **1.9.1**: Torretas: los Mandos reconocen tu torreta y muestran escudos, casco, armas listas y ajustes de la mira. Ha desaparecido la falsa alerta de hidrógeno bajo en la torreta.
 - **1.9.0**: Paneles que se pueden mover y ocultar, aviso opcional de nuevas versiones y ayuda para activar Game Telemetry.
 - **1.8.0**: Compras: dónde comprar naves, armas, armaduras, componentes y otros artículos, dónde alquilar naves y qué puedes pagar.

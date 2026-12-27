@@ -54,6 +54,7 @@ The executable is not signed, so Windows SmartScreen may show "Windows protected
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## What's new
+- **1.9.2**: Turrets, after trying them in game: sight settings are greyed out in navigation mode, where the game ignores them. The Control desk opens by itself when you enter a turret. "Single pip" button renamed. An open page reloads itself after an update.
 - **1.9.1**: Turrets: the Control desk recognises your turret and shows shields, hull, weapons ready and sight settings. The false low hydrogen alert in a turret is gone.
 - **1.9.0**: Movable and hideable panels, optional notice of new versions, and help turning on Game Telemetry.
 - **1.8.0**: Shopping: where to buy ships, weapons, armour, components and other items, where to rent ships, and what you can afford.

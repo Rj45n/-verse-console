@@ -43,6 +43,7 @@
 Gratuit et non officiel, à usage personnel et non commercial. Il lit `GameTelemetryService` (127.0.0.1:2942) et peut consulter starcitizen-api.com.
 
 ## Nouveautés
+- **1.9.2** : Tourelles, après essai en jeu : les réglages du viseur sont grisés en navigation, où le jeu les ignore. Le Pupitre s'ouvre tout seul quand vous entrez en tourelle. Bouton « Viseur unique » renommé. Une page ouverte se recharge seule après une mise à jour.
 - **1.9.1** : Tourelles : le Pupitre reconnaît votre tourelle et affiche boucliers, coque, armes prêtes et réglages du viseur. La fausse alerte d'hydrogène bas en tourelle a disparu.
 - **1.9.0** : Panneaux déplaçables et masquables, annonce facultative des nouvelles versions, et aide pour activer Game Telemetry.
 - **1.8.0** : Achats : où acheter vaisseaux, armes, armures, composants et autres articles, où louer un vaisseau, et ce que vous pouvez vous offrir.

@@ -512,7 +512,7 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                     vue, etat = liaison.attendre(vue)
                     if not self.vivant():
                         break  # accès fermé depuis le PC
-                    self.wfile.write(b"data: " + json.dumps(etat, ensure_ascii=False).encode() + b"\n\n")
+                    self.wfile.write(b"data: " + json.dumps({**etat, "version": VERSION}, ensure_ascii=False).encode() + b"\n\n")
                     self.wfile.flush()
                     time.sleep(self.pause)
             except OSError:

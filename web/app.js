@@ -52,11 +52,12 @@ for (const n of ['ifcs_gravity_compensation', 'ifcs_wind_compensation', 'ifcs_sp
 for (const n of ['thrusters', 'weapons', 'shields']) EXPLICITES[`v_power_toggle_${n}`] = [`v_power_set_${n}_on`, `v_power_set_${n}_off`];
 const sansEffet = new Set(), action = n => actions.find(a => a.action_name === n);
 /* Si la commande explicite n'a rien changé, le clic suivant essaie la bascule */
-const viser = (bascule, actif) => (!sansEffet.has(bascule) && EXPLICITES[bascule] && action(EXPLICITES[bascule][actif ? 1 : 0])) || action(bascule);
+const SECOURS = { v_light_amplification_toggle: ['v_light_amplification_on', 'v_light_amplification_off'] }; /* dans l'autre sens : la bascule marche d'habitude */
+const viser = (bascule, actif) => (sansEffet.has(bascule) && SECOURS[bascule] && action(SECOURS[bascule][actif ? 1 : 0])) || (!sansEffet.has(bascule) && EXPLICITES[bascule] && action(EXPLICITES[bascule][actif ? 1 : 0])) || action(bascule);
 const etatOption = k => { const t = etat.trame, v = t?.vehicle?.state, o = [v?.flight?.settings, v?.power, t?.weapons?.settings].find(o => o && k in o)?.[k]; return typeof o === 'object' ? o.active : o; };
 const commande = k => BASCULES[k] && action(BASCULES[k]);
 let minuteur = 0;
-const dire = (m, non) => { const r = $('retour'); r.textContent = m; r.className = non ? 'non la' : 'la'; clearTimeout(minuteur); minuteur = setTimeout(() => r.className = '', 3500); };
+const dire = (m, non) => { const r = $('retour'); r.textContent = m; r.className = non ? 'non la' : 'la'; clearTimeout(minuteur); minuteur = setTimeout(() => r.className = '', non ? 7000 : 3500); };
 async function inverser(e, k, nom, actif) {
   const b = e.currentTarget, a = commande(k) && viser(BASCULES[k], actif); if (!a || b.disabled) return;
   if (actif && PRUDENCE.has(k) && !(+b.dataset.sur > performance.now())) { b.dataset.sur = performance.now() + 3000; dire(`Couper « ${nom} » ? Cliquez à nouveau pour confirmer.`, true); return; }
@@ -295,8 +296,8 @@ $('frais').parentElement.title = 'Consomme votre quota : 1 requête sur 500 par 
 
 /* Navigation et dialogues */
 $('langue').value = Langue.choix || ''; $('langue').onchange = e => { if (e.target.value) memoire.langue = e.target.value; else delete memoire.langue; garder(); location.reload(); };
-const onglets = [...document.querySelectorAll('nav button')]; let ecran = 'cockpit'; const mobile = document.body.classList.contains('mobile');
-onglets.forEach((b, i) => { b.onclick = () => { ecran = b.dataset.ecran; onglets.forEach(o => { o.setAttribute('aria-selected', o === b); $(o.dataset.ecran).hidden = o !== b; }); dessiner(); }; b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const o = onglets[(i + d + onglets.length) % onglets.length]; o.focus(); o.click(); } }; });
+const onglets = [...document.querySelectorAll('nav button')]; let ecran = 'cockpit', amene = false; /* amené au Pupitre par la tourelle, pas par le joueur : on le quittera avec elle */ const mobile = document.body.classList.contains('mobile');
+onglets.forEach((b, i) => { b.onclick = () => { amene = false; ecran = b.dataset.ecran; onglets.forEach(o => { o.setAttribute('aria-selected', o === b); $(o.dataset.ecran).hidden = o !== b; }); dessiner(); }; b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const o = onglets[(i + d + onglets.length) % onglets.length]; o.focus(); o.click(); } }; });
 $('quitter').onclick = async () => { try { if (!(await appel('/api/quitter', {})).ok) return dire('Fermez la fenêtre noire de la console pour l\u2019arrêter.', true); } catch {} $('quitter').hidden = true; dire('Console arrêtée. Vous pouvez fermer cette fenêtre.'); };
 /* Carte, missions et fiches : récupérées par chacun, car leur source n'indique pas de licence */
 if (!mobile) { let attendu = false; const suivi = async lance => { let r; try { r = await appel('/api/donnees', lance === true ? {} : undefined); } catch { return; } const t = $('da-texte'); if (r.en_cours) attendu = true; else if (r.la && attendu) return location.reload();
@@ -331,18 +332,25 @@ function dessiner() {
 }
 /* Bascule entre vaisseau et personnage, une fois le changement stable. Un autre écran ouvert n'est jamais quitté. */
 let dernier = null, aBord = null, essai = null, depuis = 0;
+const tireur = t => !!t?.turret || /GUNNER$/.test(t?.actor?.state?.crew_role || '');
+
 function basculer(t) {
-  const b = t?.vehicle?.state ? true : t?.actor?.vitals ? false : null;
+  const b = tireur(t) ? 'pupitre' : t?.vehicle?.state ? 'cockpit' : t?.actor?.vitals ? 'pilote' : null;
   if (b === null || b === aBord) { essai = null; return; } if (b !== essai) { essai = b; depuis = performance.now(); return; } if (performance.now() - depuis < 700) return;
-  aBord = b; essai = null; const vers = b ? 'cockpit' : 'pilote'; if (['cockpit', 'pilote'].includes(ecran) && ecran !== vers && !document.body.classList.contains('widget')) onglets.find(o => o.dataset.ecran === vers).click();
+  aBord = b; essai = null; if (document.body.classList.contains('widget')) return;
+  if (ecran !== b && (['cockpit', 'pilote'].includes(ecran) || ecran === 'pupitre' && amene)) { onglets.find(o => o.dataset.ecran === b).click(); amene = b === 'pupitre'; }
 }
+/* Ce que montre la tablette, pour comprendre un « je ne vois rien » : écran et situation seulement */
+let montre = ''; if (mobile) setInterval(() => { const m = `écran ${ecran}, ${etat.phase === 'direct' ? ecran === 'pupitre' ? $('pu-situation').dataset.s || '?' : tireur(etat.trame) ? 'tourelle' : 'jeu relié' : 'hors ligne'}`; if (m !== montre && !document.hidden) tracer(montre = m); }, 3000);
 /* Mode discret : pseudo et solde sont retirés dès la réception, donc absents de tous les écrans et de la copie JSON. Le solde reste lisible par le calcul de session. */
 function masquer(e) { if (!e || !memoire.discret) return; Object.defineProperty(e, '_solde', { value: e.uec_balance, enumerable: false }); delete e.uec_balance; delete e.player_name; }
 $('discret').checked = !!memoire.discret; $('discret').onchange = e => { memoire.discret = e.target.checked; garder(); masquer(etat.trame?.actor?.state); dessiner(); };
 addEventListener('storage', e => { if (e.key !== 'console') return; try { memoire.discret = !!JSON.parse(e.newValue || '{}').discret; } catch {} $('discret').checked = memoire.discret; });
 /* Dans une tourelle, le jeu laisse ces mesures à zéro : mieux vaut ne rien dire qu'annoncer une panne d'hydrogène */
-function ecarter(t) { const i = t?.vehicle?.state?.flight?.instruments; if (i && (t.turret || /GUNNER$/.test(t.actor?.state?.crew_role || ''))) for (const k of ['hydrogen_fuel', 'vertical_speed_indicator', 'heading']) if (!i[k]) delete i[k]; }
+function ecarter(t) { const i = t?.vehicle?.state?.flight?.instruments; if (i && tireur(t)) for (const k of ['hydrogen_fuel', 'vertical_speed_indicator', 'heading']) if (!i[k]) delete i[k]; }
+let version = ''; /* console mise à jour : la page se recharge seule, sinon une tablette garderait l'ancienne */
 function recevoir(n) {
+  if (n.version && version && n.version !== version && !document.querySelector('dialog[open]')) return location.reload(); if (n.version) version ||= n.version;
   ecarter(n.trame);
   masquer(n.trame?.actor?.state); const avant = etat.phase, tu = !!etat.muet; etat = n; const vu = n.trame?.vehicle?.state; if (vu) dernier = { nom: vu.name, sante: vu.health, t: Date.now() }; Carte.suivre(n.trame); basculer(n.trame); window.suivreJeu?.(n); window.suivreEquipe?.(n.equipe); Plans.maj(n.plan); if (typeof Histoire !== 'undefined') Histoire.maj(n.histoire);
   if (n.phase !== avant || !!n.muet !== tu) {
