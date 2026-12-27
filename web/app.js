@@ -12,6 +12,10 @@ async function appel(url, corps) {
   const r = await fetch(url, { method: corps ? 'POST' : 'GET', headers: { 'X-Console': '1', ...(corps && { 'Content-Type': 'application/json' }) }, body: corps && JSON.stringify(corps) });
   return r.json();
 }
+/* Journal technique, sur ce PC : erreurs de la page et commandes sans effet */
+const tracer = texte => { fetch('/api/trace', { method: 'POST', headers: { 'X-Console': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ texte: String(texte).slice(0, 400) }) }).catch(() => {}); };
+addEventListener('error', e => { if (e.message) tracer(`erreur page : ${e.message} (${(e.filename || '').split('/').pop()}:${e.lineno})`); });
+addEventListener('unhandledrejection', e => tracer(`erreur page : ${e.reason?.message || e.reason}`));
 let memoire = {}; try { memoire = JSON.parse(localStorage.console || '{}'); } catch {}
 const garder = () => { try { localStorage.console = JSON.stringify(memoire); } catch {} };
 
@@ -41,7 +45,8 @@ const BASCULES = { ifcs_coupled: 'v_ifcs_vector_decoupling_toggle', ifcs_esp: 'v
 /* Couper ceux-ci en vol fait perdre le contrôle : un second clic est demandé */
 const PRUDENCE = new Set(['powerplants', 'engines', 'ifcs_core']);
 /* Commandes explicites quand le jeu en a : [activer, couper]. Plus sûres qu'une bascule pour remettre une option. */
-const EXPLICITES = { v_ifcs_vector_decoupling_toggle: ['v_ifcs_vector_decoupling_off', 'v_ifcs_vector_decoupling_on'], v_ifcs_toggle_gforce_safety: ['v_ifcs_gsafe_on', 'v_ifcs_gsafe_off'], v_power_toggle: ['v_power_set_on', 'v_power_set_off'],
+/* Le découplage n'y est pas : le jeu répond OK à v_ifcs_vector_decoupling_on sans rien faire, seule la bascule agit (constaté le 27/12/2026) */
+const EXPLICITES = { v_ifcs_toggle_gforce_safety: ['v_ifcs_gsafe_on', 'v_ifcs_gsafe_off'], v_power_toggle: ['v_power_set_on', 'v_power_set_off'],
   v_weapon_gimbals_state_toggle: ['v_weapon_gimbals_state_set_locked', 'v_weapon_gimbals_state_set_unlocked'], v_weapon_pip_toggle_lead_lag: ['v_weapon_pip_set_lag', 'v_weapon_pip_set_lead'], v_weapon_pip_combination_type_toggle: ['v_weapon_pip_combination_type_set_single', 'v_weapon_pip_combination_type_set_combined_weapon_group'] };
 for (const n of ['ifcs_gravity_compensation', 'ifcs_wind_compensation', 'ifcs_speed_limiter', 'ifcs_proximity_assist', 'ifcs_stability', 'ifcs_core', 'ifcs_command', 'weapon_staggered_fire', 'weapon_pip_prec_line', 'weapon_ui_scale', 'weapon_pip_fade']) EXPLICITES[`v_${n}_toggle`] = [`v_${n}_on`, `v_${n}_off`];
 for (const n of ['thrusters', 'weapons', 'shields']) EXPLICITES[`v_power_toggle_${n}`] = [`v_power_set_${n}_on`, `v_power_set_${n}_off`];
@@ -57,7 +62,8 @@ async function inverser(e, k, nom, actif) {
   if (actif && PRUDENCE.has(k) && !(+b.dataset.sur > performance.now())) { b.dataset.sur = performance.now() + 3000; dire(`Couper « ${nom} » ? Cliquez à nouveau pour confirmer.`, true); return; }
   b.dataset.sur = 0; const t = await tirer(a, b); b.title = `${nom} : cliquer pour changer`; dire(t === 'Envoyée' ? `${nom} : commande envoyée` : `${nom} : ${t}`, t !== 'Envoyée');
   if (t === 'Envoyée' && etatOption(k) !== undefined) setTimeout(() => {
-    if (!!etatOption(k) !== !!actif) return void sansEffet.delete(BASCULES[k]);
+    if (!!etatOption(k) !== !!actif) return; /* on garde en mémoire la commande qui a marché */
+    tracer(`sans effet : ${a.action_name}`);
     sansEffet.has(BASCULES[k]) ? sansEffet.delete(BASCULES[k]) : sansEffet.add(BASCULES[k]); dire(`${nom} : le jeu n\u2019a rien changé. Réessayez, ou vérifiez le mode du vaisseau.`, true);
   }, 1500);
 }
@@ -116,7 +122,7 @@ function blocs(hote, liste) {
 }
 const L = (nom, txt, cle) => ({ t: 'l', nom, txt: String(txt), cle });
 const J = (nom, v, txt, haut) => ({ t: 'j', nom, v, txt: txt ?? pct(v), haut });
-const jg = (nom, g, d = 0) => g && J(nom, g.max ? g.current / g.max : 0, `${num(g.current, d)} / ${num(g.max, d)}`);
+const jg = (nom, g, d = 0) => g && J(nom, g.max ? g.current / g.max : 0, g.max > 1 ? `${num(g.current, d)} / ${num(g.max, d)}` : undefined);
 const duree = x => { if (!mesure(x)) return '–'; x = Math.max(0, Math.round(x)); const h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60); return h ? `${h} h ${m} min` : m ? `${m} min ${x % 60} s` : `${x} s`; };
 const dist = m => !mesure(m) ? '–' : Math.abs(m) >= 1e9 ? num(m / 1e9, 2, 'Gm') : Math.abs(m) >= 1e6 ? num(m / 1e6, 1, 'Mm') : Math.abs(m) >= 1e4 ? num(m / 1e3, 1, 'km') : num(m, 0, 'm');
 
@@ -158,7 +164,7 @@ function cockpit(t, evenements) {
   $('v-d').textContent = i ? dist(mesure(i.altitude) ? i.altitude : i.radar_altitude) : vit ? num(vit.gravity, 2, 'G') : ''; $('l-d').textContent = i ? (mesure(i.altitude) ? 'Altitude' : 'Hauteur sol') : vit ? 'Gravité' : '';
 
   blocs('gauche', [
-    i && { titre: 'Propulsion', rang: [J('Hydrogène', i.hydrogen_fuel), i.quantum_fuel !== undefined && J('Carburant quantum', i.quantum_fuel), J(i.boost?.critical ? 'Boost critique' : i.boost?.engaged ? 'Boost engagé' : 'Boost', i.boost?.reserves), i.g_meter && J('Force G', i.g_meter.max ? Math.abs(i.g_meter.current / i.g_meter.max) : 0, `${num(i.g_meter.current, 1)} G, max ${num(i.g_meter.max, 1)}`, true), L('Vitesse verticale', num(i.vertical_speed_indicator, 1, 'm/s')), L('Hauteur sol', dist(i.radar_altitude))].filter(Boolean) },
+    i && { titre: 'Propulsion', rang: [J('Hydrogène', i.hydrogen_fuel), L('Hydrogène vide dans', Vol.environ(Vol.h2()) || '–'), i.quantum_fuel !== undefined && J('Carburant quantum', i.quantum_fuel), J(i.boost?.critical ? 'Boost critique' : i.boost?.engaged ? 'Boost engagé' : 'Boost', i.boost?.reserves), i.g_meter && J('Force G', i.g_meter.max ? Math.abs(i.g_meter.current / i.g_meter.max) : 0, `${num(i.g_meter.current, 1)} G, max ${num(i.g_meter.max, 1)}`, true), L('Vitesse verticale', num(i.vertical_speed_indicator, 1, 'm/s')), L('Hauteur sol', dist(i.radar_altitude))].filter(Boolean) },
     vit && { titre: 'Pilote', rang: [jg('Santé', vit.health), jg('Oxygène', vit.oxygen), jg('Satiété', vit.hunger), jg('Hydratation', vit.thirst), L('Pouls', num(vit.heart_rate, 0, 'bpm')), L('Température', num(vit.body_temperature?.current, 1, '°C'))].filter(Boolean) }]);
   const lieu = e?.location, c = e?.tracked_contract?.details;
   const pannes = an ? Object.entries(SYSTEMES).map(([k, n]) => [n, fin(an[k], 'ANNUNCIATOR_STATE_')]).filter(([, s]) => /^M(IN|AJ)OR/.test(s)) : [];
@@ -178,7 +184,7 @@ function cockpit(t, evenements) {
     dbg && { titre: 'Performances', rang: [L('Images par seconde', num(dbg.fps)), dbg.vram && J('Mémoire vidéo', dbg.vram.budget_mb ? dbg.vram.used_mb / dbg.vram.budget_mb : 0, `${num(dbg.vram.used_mb / 1024, 1)} / ${num(dbg.vram.budget_mb / 1024, 1)} Go`, true), dbg.network && L('Latence', num(dbg.network.ping_ms, 0, 'ms')), dbg.network && L('Perte de paquets', num(dbg.network.packet_loss_percent, 1, '%')), dbg.server && L('Serveur', num(dbg.server.fps, 1, 'ips')), dbg.shard_name && L('Shard', dbg.shard_name)].filter(Boolean) },
     evenements.length && { titre: 'Derniers événements', rang: evenements.slice(-6).reverse().map(x => L(new Date(x.t).toLocaleTimeString(Langue.region), EVT[fin(x.type, 'GAME_EVENT_TYPE_')] || x.type)) }]);
 }
-const position = (l, e) => [L('Lieu', l.hierarchy?.map(h => h.display_name).filter((n, i, t) => n !== t[i - 1]).join(' › ') || 'Inconnu'), L('Juridiction', l.jurisdiction?.display_name || 'Aucune'), L('Zone d\u2019armistice', l.armistice_zone ? 'Oui' : 'Non'), L('CrimeStat', e.crime_stat), L('Solde', num(e.uec_balance, 0, 'aUEC')), e.crew_role && fin(e.crew_role, 'ACTOR_CREW_ROLE_') !== 'UNSPECIFIED' && L('Rôle', ROLE[fin(e.crew_role, 'ACTOR_CREW_ROLE_')]), e.operator_mode && OPER[fin(e.operator_mode, 'ACTOR_OPERATOR_MODE_')] && L('Poste', OPER[fin(e.operator_mode, 'ACTOR_OPERATOR_MODE_')])].filter(Boolean);
+const position = (l, e) => [L('Lieu', l.hierarchy?.map(h => h.display_name).filter((n, i, t) => n !== t[i - 1]).join(' › ') || 'Inconnu'), L('Juridiction', l.jurisdiction?.display_name || 'Aucune'), L('Zone d\u2019armistice', l.armistice_zone ? 'Oui' : 'Non'), L('CrimeStat', e.crime_stat), L('Solde', memoire.discret ? 'Masqué' : num(e.uec_balance, 0, 'aUEC')), e.crew_role && fin(e.crew_role, 'ACTOR_CREW_ROLE_') !== 'UNSPECIFIED' && L('Rôle', ROLE[fin(e.crew_role, 'ACTOR_CREW_ROLE_')]), e.operator_mode && OPER[fin(e.operator_mode, 'ACTOR_OPERATOR_MODE_')] && L('Poste', OPER[fin(e.operator_mode, 'ACTOR_OPERATOR_MODE_')])].filter(Boolean);
 
 /* Commandes */
 let actions = [];
@@ -296,6 +302,8 @@ if (!mobile) { let attendu = false; const suivi = async lance => { let r; try { 
   t.textContent = r.en_cours ? (r.mo < 195 ? `Téléchargement : ${r.mo} Mo sur environ 200` : 'Préparation des données\u2026') : r.erreur === 'RESEAU' ? 'Le téléchargement a échoué. Vérifiez votre connexion internet et réessayez.' : r.erreur ? 'Les données du wiki ont changé de forme et n\u2019ont pas pu être préparées. Le reste de la console fonctionne.' : 'La carte, les missions et les fiches de vaisseaux ne sont pas encore sur ce PC. Elles viennent du wiki Star Citizen (environ 200 Mo, une seule fois).'; }; $('da-lancer').onclick = () => suivi(true); suivi(); }
 /* Photos libres du wiki : téléchargées seulement à la demande */
 if (!mobile) { let vues = -1; const photos = async lance => { let r; try { r = await appel('/api/photos', lance === true ? {} : undefined); } catch { return; } if (!r.total) return; const reste = r.total - r.presentes; $('photos').hidden = !reste && !r.en_cours; $('photos-lancer').hidden = r.en_cours; $('photos-etat').textContent = r.en_cours ? `Photos : ${r.presentes} sur ${r.total}` : `${reste} photos de vaisseaux et d\u2019équipement à télécharger (240 Mo au total, depuis starcitizen.tools).`; if (r.en_cours) setTimeout(photos, 2000); else if (vues >= 0 && r.presentes > vues) location.reload(); if (vues < 0 && r.en_cours) vues = r.presentes; }; $('photos-lancer').onclick = () => photos(true); photos(); }
+$('journal-voir').onclick = async () => { let r; try { r = await appel('/api/journal'); } catch { r = { texte: '' }; } $('jt-texte').textContent = r.texte; $('dlg-journal').showModal(); $('jt-texte').scrollTop = 1e9; };
+$('jt-copier').onclick = async e => { const b = e.target; try { await navigator.clipboard.writeText($('jt-texte').textContent); b.textContent = 'Copié'; } catch { b.textContent = 'Copie refusée'; } setTimeout(() => b.textContent = 'Copier', 1500); };
 $('liaison').onclick = () => $('dlg-jeu').showModal(); $('cle-base').onclick = () => $('dlg-cle').showModal();
 const connecter = async () => {
   const phrase = $('phrase').value.trim(), r = await appel('/api/connecter', { phrase, garder: $('garder-phrase').checked }).catch(() => ({ erreur: 1 }));
@@ -324,8 +332,12 @@ function basculer(t) {
   if (b === null || b === aBord) { essai = null; return; } if (b !== essai) { essai = b; depuis = performance.now(); return; } if (performance.now() - depuis < 700) return;
   aBord = b; essai = null; const vers = b ? 'cockpit' : 'pilote'; if (['cockpit', 'pilote'].includes(ecran) && ecran !== vers && !document.body.classList.contains('widget')) onglets.find(o => o.dataset.ecran === vers).click();
 }
+/* Mode discret : pseudo et solde sont retirés dès la réception, donc absents de tous les écrans et de la copie JSON. Le solde reste lisible par le calcul de session. */
+function masquer(e) { if (!e || !memoire.discret) return; Object.defineProperty(e, '_solde', { value: e.uec_balance, enumerable: false }); delete e.uec_balance; delete e.player_name; }
+$('discret').checked = !!memoire.discret; $('discret').onchange = e => { memoire.discret = e.target.checked; garder(); masquer(etat.trame?.actor?.state); dessiner(); };
+addEventListener('storage', e => { if (e.key !== 'console') return; try { memoire.discret = !!JSON.parse(e.newValue || '{}').discret; } catch {} $('discret').checked = memoire.discret; });
 function recevoir(n) {
-  const avant = etat.phase; etat = n; const vu = n.trame?.vehicle?.state; if (vu) dernier = { nom: vu.name, sante: vu.health, t: Date.now() }; Carte.suivre(n.trame); basculer(n.trame); window.suivreJeu?.(n);
+  masquer(n.trame?.actor?.state); const avant = etat.phase; etat = n; const vu = n.trame?.vehicle?.state; if (vu) dernier = { nom: vu.name, sante: vu.health, t: Date.now() }; Carte.suivre(n.trame); basculer(n.trame); window.suivreJeu?.(n);
   if (n.phase !== avant) {
     if (n.phase === 'direct') { chargerActions(); if (!mobile && !Langue.choix) appel('/api/config').then(c => { if (c.langue && c.langue !== Langue.jeu) location.reload(); }).catch(() => {}); $('dlg-jeu').close(); }
     else if (avant === 'direct') { actions = []; afficherActions(); $('info-actions').textContent = 'Connectez le jeu pour voir les commandes.'; }

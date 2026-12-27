@@ -6,6 +6,8 @@ La phrase secrète, la clé d'accès et la connexion au jeu restent réservées 
 import hashlib, hmac, ipaddress, secrets, socket, threading, time
 from http.cookies import CookieError, SimpleCookie
 
+import traces
+
 DUREE_CODE, ESSAIS, APPAREILS = 300, 5, 5
 # Irréversibles : seulement depuis le PC
 INTERDITES = frozenset({"v_self_destruct", "v_eject", "v_emergency_exit"})
@@ -82,6 +84,7 @@ class Mobile:
             if not bon or len(self.sessions) >= APPAREILS:
                 return None
             jeton = secrets.token_urlsafe(32)
+            traces.noter("tablette", "appareil relié")
             self.sessions.add(hashlib.sha256(jeton.encode()).hexdigest())
             return jeton
 
@@ -98,6 +101,7 @@ def page_mobile(Page, mobile, liaison, demo, racine, page):
     """Même console, réduite à ce que le téléphone a le droit de lire et de faire."""
     class PageMobile(Page):
         timeout, protocol_version = 20, "HTTP/1.0"  # une connexion par demande : rien ne survit à la coupure
+        appareil = "tablette"
         interdites, pause = INTERDITES, .12  # environ 8 images par seconde : une vieille tablette suit
 
         def vivant(self):
@@ -124,7 +128,7 @@ def page_mobile(Page, mobile, liaison, demo, racine, page):
                 if self.permis(False, code=True):
                     nom, genre = {"/": ("code.html", "text/html"), "/code.js": ("code.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[chemin]
                     self.envoyer(200, page(nom) if nom == "code.html" else (racine / nom).read_bytes(), genre)
-            elif chemin in ("/", "/api/config", "/api/actions", "/api/base", "/api/mobile"):
+            elif chemin in ("/", "/api/config", "/api/actions", "/api/base", "/api/mobile", "/api/journal"):
                 if not self.permis(chemin != "/"):
                     return
                 if chemin == "/":
@@ -140,7 +144,7 @@ def page_mobile(Page, mobile, liaison, demo, racine, page):
                 super().do_GET()
 
         def do_POST(self):
-            if self.path == "/api/action":
+            if self.path in ("/api/action", "/api/trace"):
                 return super().do_POST()
             if self.path != "/api/code":
                 self.close_connection = True

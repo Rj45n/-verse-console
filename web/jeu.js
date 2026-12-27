@@ -8,26 +8,32 @@ const Jeu = (() => {
   function vue(t) {
     const v = t?.vehicle?.state, a = t?.actor, q = v?.quantum_travel;
     return { t, v, i: v?.flight?.instruments, f: v?.flight?.state, r: v?.flight?.settings, w: t?.weapons, p: v?.power, e: a?.state, vit: a?.vitals, env: a?.environment, q, qt: fin(q?.state, 'QUANTUM_TRAVEL_STATE_'),
-      loco: fin(a?.state?.locomotion, 'ACTOR_LOCOMOTION_STATE_'), poste: fin(a?.state?.operator_mode, 'ACTOR_OPERATOR_MODE_'), train: fin(v?.flight?.state?.gear, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_'), sol: !!v?.flight?.state?.is_landed };
+      loco: fin(a?.state?.locomotion, 'ACTOR_LOCOMOTION_STATE_'), poste: fin(a?.state?.operator_mode, 'ACTOR_OPERATOR_MODE_'), mm: fin(v?.master_mode?.mode, 'VEHICLE_MASTER_MODE_'), train: fin(v?.flight?.state?.gear, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_'), sol: !!v?.flight?.state?.is_landed };
   }
 
   /* ---------- Alertes : [clé, texte, phrase dite, grave, condition] ---------- */
   let bouclierVu = false;
+  /* Faces dans l'ordre du jeu : avant, arrière, gauche, droite. Une seule face : c'est l'alerte générale qui parle. */
+  const faible = x => { const f = x.v?.shields?.faces || []; return bouclierVu && f.length > 1 && x.v.shields.level >= .1 ? f.findIndex(v => v < .25) : -1; };
   const ALERTES = [
     ['missile', 'Missile en approche', 'Missile', 1, x => alarme(x, 'misl')],
     ['collision', 'Risque de collision', 'Collision', 1, x => !x.sol && x.train !== 'DEPLOYED' && majeure(x, 'prox')],
     ['coque', 'Coque critique', 'Coque critique', 1, x => bas(x.v?.health, .3)],
     ['bouclier', 'Boucliers à terre', 'Boucliers à terre', 1, x => bouclierVu && x.p?.shield_generators !== false && bas(x.v?.shields?.level, .1)],
-    ['o2', 'Oxygène bas', 'Oxygène bas', 1, x => !x.v && bas(ratio(x.vit?.oxygen), .25)],
+    ['impact', 'Impact imminent', 'Remontez', 1, x => { const h = x.i?.radar_altitude, z = -x.i?.vertical_speed_indicator; return !x.sol && x.qt !== 'TRAVELING' && mesure(h) && h < 3000 && z > 15 && h / z < 6; }],
+    ['face', 'Un bouclier faiblit', 'Bouclier faible', 0, x => faible(x) >= 0, x => `Bouclier ${['avant', 'arrière', 'gauche', 'droit'][faible(x)]} faible`],
+    ['o2', 'Oxygène bas', 'Oxygène bas', 1, x => !x.v && (bas(ratio(x.vit?.oxygen), .25) || bas(Vol.o2(), 60))],
     ['sante', 'Santé basse', 'Santé basse', 1, x => bas(ratio(x.vit?.health), .35)],
     ['panne', 'Panne d\u2019un système', 'Panne système', 1, x => !x.sol && ['pwr', 'thr'].some(k => majeure(x, k))],
-    ['h2', 'Hydrogène bas', 'Hydrogène bas', 0, x => bas(x.i?.hydrogen_fuel, .2)],
+    ['h2', 'Hydrogène bas', 'Hydrogène bas', 0, x => bas(x.i?.hydrogen_fuel, .2) || !x.sol && bas(Vol.h2(), 180)],
+    ['train', 'Train rentré', 'Train rentré', 0, x => !x.sol && x.train === 'RETRACTED' && bas(x.i?.radar_altitude, 40) && x.i.speed < 40 && x.i.vertical_speed_indicator < -.5],
+    ['descente', 'Descente trop rapide', 'Trop vite', 1, x => !x.sol && x.train === 'DEPLOYED' && bas(x.i?.radar_altitude, 40) && x.i.vertical_speed_indicator < -8],
     ['qt', 'Carburant quantum bas', 'Carburant quantum bas', 0, x => bas(x.i?.quantum_fuel, .15)],
     ['corps', 'Température du corps anormale', 'Température corporelle', 0, x => { const c = x.vit?.body_temperature?.current; return c > 0 && (c < 35 || c > 39.5); }],
     ['soif', 'Il faut boire', 'Pensez à boire', 0, x => bas(ratio(x.vit?.thirst), .2)],
     ['faim', 'Il faut manger', 'Pensez à manger', 0, x => bas(ratio(x.vit?.hunger), .2)],
     ['contrat', 'Contrat bientôt expiré', 'Contrat bientôt expiré', 0, x => { const f = Number(x.e?.tracked_contract?.details?.ends_at_unix_ms); return f > Date.now() && f - Date.now() < 3e5; }]];
-  const AVIS = [['voyage', 'Arrivée d\u2019un saut quantum'], ['zone', 'Zone d\u2019armistice'], ['crime', 'CrimeStat'], ['approche', 'Hauteur à l\u2019atterrissage'], ['minuterie', 'Minuteries']];
+  const AVIS = [['voyage', 'Arrivée d\u2019un saut quantum'], ['zone', 'Zone d\u2019armistice'], ['crime', 'CrimeStat'], ['approche', 'Hauteur à l\u2019atterrissage'], ['atterrissage', 'Note d\u2019atterrissage'], ['minuterie', 'Minuteries']];
   let vive = false;
   const muets = () => memoire.muets || [], entendu = k => !muets().includes(k), actives = new Map();
   const voixPrete = () => 'speechSynthesis' in window, eveillee = () => vive ||= navigator.userActivation?.hasBeenActive !== false;
@@ -35,12 +41,14 @@ const Jeu = (() => {
     if (!memoire.voix || !voixPrete()) return; const s = speechSynthesis; if (urgent) s.cancel(); else if (s.pending) return;
     const m = new SpeechSynthesisUtterance(tr(txt)); m.lang = Langue.region; const v = s.getVoices().find(v => v.lang.startsWith(Langue.code)); if (v) m.voice = v; m.rate = 1.1; m.volume = (memoire.volume ?? 80) / 100; s.speak(m);
   }
-  let avis = null; const annoncer = (k, txt, dit) => { if (!entendu(k)) return; avis = { txt, fin: Date.now() + 6000 }; parler(dit || txt); };
+  /* Fil de la partie : les 60 derniers événements, gardés dans ce navigateur */
+  let fil = lire('fil', []); const inscrire = (txt, grave) => { fil.unshift({ t: Date.now(), txt, grave: grave ? 1 : 0 }); fil.length = Math.min(60, fil.length); ecrire('fil', fil); };
+  let avis = null; const annoncer = (k, txt, dit) => { if (k !== 'approche') inscrire(txt); if (!entendu(k)) return; avis = { txt, fin: Date.now() + 6000 }; parler(dit || txt); };
   function alerter(x) {
     const m = Date.now(); if (!x.v) bouclierVu = false; else if (x.v.shields?.level > .5) bouclierVu = true;
-    for (const [k, txt, dit, grave, test] of ALERTES) {
+    for (const [k, nom, dit, grave, test, precis] of ALERTES) {
       const a = actives.get(k);
-      if (entendu(k) && x.t && test(x)) { if (!a) actives.set(k, { txt, grave, debut: m, vu: m, dit: false }); else { a.vu = m; if (!a.dit && m - a.debut >= (k === 'missile' ? 0 : 250)) { a.dit = true; parler(dit, grave); } } }
+      if (entendu(k) && x.t && test(x)) { const txt = precis ? precis(x) : nom; if (!a) actives.set(k, { txt, grave, debut: m, vu: m, dit: false }); else { a.vu = m; a.txt = txt; if (!a.dit && m - a.debut >= (k === 'missile' ? 0 : 250)) { a.dit = true; inscrire(txt, grave); parler(dit, grave); } } }
       else if (a && (m - a.vu > 1500 || !x.t || !entendu(k))) actives.delete(k);
     }
     const l = [...actives.values()].filter(a => a.dit).sort((a, b) => b.grave - a.grave || b.debut - a.debut);
@@ -70,9 +78,9 @@ const Jeu = (() => {
   function suivreSession(x, evenements) {
     if (!x.vit) return; const m = Date.now(); if (m - session.vu > 18e5) session = neuve();
     const dt = Math.min(5, (m - session.vu) / 1000); session.vu = m; session.jeu += dt; if (x.v && !x.sol) session.vol += dt;
-    const s = Number(x.e?.uec_balance);
+    const s = Number(x.e?._solde ?? x.e?.uec_balance);
     if (s > 0) { if (session.solde !== null && s !== session.solde) { const d = s - session.solde; if (d > 0) session.gains += d; else session.frais -= d; session.mvts.unshift({ t: m, d, ou: x.e.location?.hierarchy?.at(-1)?.display_name || '' }); session.mvts.length = Math.min(40, session.mvts.length); } session.solde = s; }
-    for (const v of evenements) if (v.t > session.evt) { session.evt = v.t; if (fin(v.type, 'GAME_EVENT_TYPE_') === 'ACTOR_DEAD') session.morts++; }
+    for (const v of evenements) if (v.t > session.evt) { session.evt = v.t; if (fin(v.type, 'GAME_EVENT_TYPE_') === 'ACTOR_DEAD') { session.morts++; inscrire('Mort', 1); } }
     if (m - sauve > 5000) { sauve = m; ecrire('session', session); }
   }
   let minuteries = lire('minuteries', []);
@@ -83,6 +91,7 @@ const Jeu = (() => {
     pret: ['v_flightready', 'Prêt au vol', x => x.p && x.p.powerplants && x.p.engines], tour: ['v_atc_request', 'Contacter la tour'], train: ['v_toggle_landing_system', 'Train', x => x.train && x.train === 'DEPLOYED'],
     portes: ['v_toggle_all_doors', 'Portes', x => x.v?.doors && x.v.doors.open_state.endsWith('OPENED')], verrous: ['v_toggle_all_doorlocks', 'Verrous', x => x.v?.doors && x.v.doors.lock_state.endsWith('_LOCKED')], feux: ['v_lights', 'Feux', x => x.v?.lights_enabled],
     nuit: ['v_light_amplification_toggle', 'Vision nocturne', x => x.r?.flight_light_amplification], mode: ['v_master_mode_cycle', 'Changer de mode', x => MODES[fin(x.v?.master_mode?.mode, 'VEHICLE_MASTER_MODE_')]], vtol: ['v_vtol_toggle', 'VTOL', x => fin(x.f?.vtol, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_') === 'DEPLOYED'],
+    scm: ['v_master_mode_set_scm', 'Mode SCM', x => x.mm && x.mm === 'SCM'], nav: ['v_master_mode_set_nav', 'Mode navigation', x => x.mm && x.mm === 'NAVIGATION'],
     quantum: ['v_set_quantum_mode', 'Mode quantum', x => x.poste === 'QUANTUM_NAVIGATION'], sauter: ['v_toggle_qdrive_engagement', 'Lancer ou arrêter le saut', x => x.qt === 'TRAVELING'], vol: ['v_set_flight_mode', 'Mode vol', x => x.poste === 'FLIGHT'], tir: ['v_set_guns_mode', 'Mode tir', x => x.poste === 'COMBAT'],
     scan: ['v_set_scan_mode', 'Mode scan', x => x.poste === 'SCANNING'], ping: ['v_invoke_ping', 'Ping radar'], scanner: ['v_scanning_trigger_scan', 'Scanner'], large: ['v_dec_scan_focus_level', 'Élargir le scan'], etroit: ['v_inc_scan_focus_level', 'Resserrer le scan'],
     decouple: ['v_ifcs_vector_decoupling_toggle', 'Couplé', x => x.r?.ifcs_coupled?.active], limite: ['v_ifcs_speed_limiter_toggle', 'Limiteur de vitesse', x => x.r?.ifcs_speed_limiter?.active], prox: ['v_ifcs_proximity_assist_toggle', 'Aide de proximité', x => x.r?.ifcs_proximity_assist?.active],
@@ -91,13 +100,13 @@ const Jeu = (() => {
     recup: ['v_set_salvage_mode', 'Mode récupération', x => x.poste === 'SALVAGE'], tetes: ['v_salvage_focus_all_heads', 'Toutes les têtes'], gauche: ['v_salvage_focus_left', 'Tête gauche'], droite: ['v_salvage_focus_right', 'Tête droite'], fracture: ['v_salvage_focus_fracture', 'Fracturer'], desint: ['v_salvage_focus_disintegrate', 'Désintégrer'], plus: ['v_salvage_increase_beam_spacing', 'Écarter les faisceaux'], moins: ['v_salvage_decrease_beam_spacing', 'Rapprocher les faisceaux'],
     mobi: ['mobiglas', 'mobiGlas'], carte: ['v_starmap', 'Carte stellaire'], lampe: ['toggle_flashlight', 'Lampe torche'], casque: ['toggleEquipHelmet', 'Casque', null, x => x.env?.breathable_atmosphere === false], visiere: ['visor_wipe', 'Essuyer la visière'], saluer: ['emote_wave', 'Faire signe'],
   };
-  const VOL = ['mode', 'quantum', 'sauter', 'train', 'tour', 'feux'];
+  const VOL = ['scm', 'nav', 'quantum', 'sauter', 'train', 'tour', 'feux'];
   const SITUATIONS = {
     sol: ['Posé', ['pret', 'tour', 'portes', 'verrous', 'feux', 'train', 'vtol', 'quantum', 'nuit', 'mobi', 'carte']],
-    voyage: ['Voyage quantum', ['sauter', 'carte', 'mobi', 'mode', 'bouclier', 'feux', 'vol', 'nuit']],
-    combat: ['Combat', ['cardans', 'alterne', 'decouple', 'bouclier', 'armes', 'mode', 'ping', 'hele', 'vol', 'limite', 'nuit', 'feux']],
-    minage: ['Minage', ['laser', 'm1', 'm2', 'm3', 'scan', 'ping', 'larguer', 'decouple', 'prox', 'vol', 'feux', 'mobi']],
-    recup: ['Récupération', ['tetes', 'gauche', 'droite', 'fracture', 'desint', 'plus', 'moins', 'scan', 'vol', 'feux', 'mobi']],
+    voyage: ['Voyage quantum', ['sauter', 'carte', 'mobi', 'bouclier', 'feux', 'vol', 'nuit']],
+    combat: ['Combat', ['scm', 'nav', 'train', 'tour', 'cardans', 'alterne', 'decouple', 'bouclier', 'armes', 'scan', 'ping', 'hele', 'vol', 'limite', 'nuit', 'feux']],
+    minage: ['Minage', ['laser', 'm1', 'm2', 'm3', 'scan', 'tir', 'ping', 'larguer', 'decouple', 'prox', 'vol', 'feux', 'mobi']],
+    recup: ['Récupération', ['tetes', 'gauche', 'droite', 'fracture', 'desint', 'plus', 'moins', 'scan', 'tir', 'vol', 'feux', 'mobi']],
     scan: ['Scan', ['scanner', 'ping', 'large', 'etroit', 'vol', 'tir', 'minage', 'recup', 'hele', 'mobi']],
     vol: ['En vol', [...VOL, 'decouple', 'limite', 'prox', 'vtol', 'tir', 'scan', 'minage', 'recup', 'ping', 'amarrer', 'nuit', 'carte', 'mobi']],
     eva: ['En EVA', ['lampe', 'mobi', 'carte', 'visiere', 'casque']],
@@ -105,20 +114,34 @@ const Jeu = (() => {
     siege: ['À un poste d\u2019équipage', ['tir', 'scan', 'minage', 'recup', 'cardans', 'alterne', 'ping', 'nuit', 'mobi', 'carte']],
     rien: ['En attente du jeu', []],
   };
-  const situation = x => !x.vit ? 'rien' : x.v ? (x.sol ? 'sol' : x.qt === 'TRAVELING' ? 'voyage' : { COMBAT: 'combat', TURRET: 'combat', MISSILE: 'combat', MINING: 'minage', SALVAGE: 'recup', SCANNING: 'scan' }[x.poste] || 'vol') : x.loco === 'EVA' ? 'eva' : x.loco === 'SEATED' ? 'siege' : 'pied';
+  /* Le joueur peut choisir ses boutons par situation : clés de C, ou « a: » suivi d'une commande du jeu */
+  const DANGER = /self_destruct|eject|emergency_exit|jettison/;
+  const cmd = k => C[k] || (k.startsWith('a:') ? [k.slice(2), joli(k.slice(2)), null, DANGER.test(k) ? () => true : null] : null), offerte = k => { const c = cmd(k); return !!c && actions.some(a => a.action_name === c[0]); };
+  const listeDe = s => memoire.pupitre?.[s] || SITUATIONS[s][1];
+  /* En SCM le jeu accepte « Mode vol » sans rien faire : inutile de le proposer */
+  const touchesDe = (s, x) => listeDe(s).filter(k => offerte(k) && (k !== 'vol' || x.mm === 'NAVIGATION' || !x.v));
+  /* En SCM le poste est toujours COMBAT, même pour se poser : le train sorti fait foi */
+  const situation = x => !x.vit ? 'rien' : x.v ? (x.sol ? 'sol' : x.qt === 'TRAVELING' ? 'voyage' : x.poste === 'COMBAT' && x.train === 'DEPLOYED' ? 'vol' : { COMBAT: 'combat', TURRET: 'combat', MISSILE: 'combat', MINING: 'minage', SALVAGE: 'recup', SCANNING: 'scan' }[x.poste] || 'vol') : x.loco === 'EVA' ? 'eva' : x.loco === 'SEATED' ? 'siege' : 'pied';
   let derniere = vue(null);
+  /* États qui changent aussitôt, à la différence du train ou des portes */
+  const INSTANTANES = new Set(['feux', 'nuit', 'quantum', 'vol', 'tir', 'scan', 'minage', 'recup', 'decouple', 'limite', 'prox', 'cardans', 'alterne', 'armes', 'bouclier']);
   async function presser(k, b) {
-    const [nom, titre, , sur] = C[k], a = action(nom) && viser(nom, b.getAttribute('aria-pressed') === 'true'); if (!a) return;
+    const [nom, titre, , sur] = cmd(k), a = action(nom) && viser(nom, b.getAttribute('aria-pressed') === 'true'); if (!a) return;
     if (sur?.(derniere) && !(+b.dataset.sur > performance.now())) { b.dataset.sur = performance.now() + 3000; b.classList.add('confirme'); b.lastChild.textContent = 'Confirmer ?'; setTimeout(() => { b.classList.remove('confirme'); b.lastChild.textContent = ''; }, 3000); return; }
-    b.dataset.sur = 0; const r = await tirer(a, b); if (r !== 'Envoyée') dire(`${titre} : ${r}`, true);
+    const fixe = nom.startsWith('v_set_'), avant = !!cmd(k)[2]?.(derniere), voulu = fixe || !avant; b.dataset.sur = 0; const r = await tirer(a, b); if (r !== 'Envoyée') return dire(`${titre} : ${r}`, true);
+    /* Le jeu peut accepter une commande sans l'appliquer : on le dit, et le clic suivant essaie l'autre commande */
+    if (INSTANTANES.has(k) && avant !== voulu) setTimeout(() => {
+      const f = cmd(k)[2](derniere); if (f === undefined || !!f === voulu) return; tracer(`sans effet : ${a.action_name}`);
+      sansEffet.has(nom) ? sansEffet.delete(nom) : sansEffet.add(nom); dire(`${titre} : le jeu n\u2019a rien changé. Réessayez, ou vérifiez le mode du vaisseau.`, true);
+    }, 1500);
   }
 
   /* ---------- Chiffres utiles : [nom, valeur, niveau 0 à 1 ou rien] ---------- */
-  const part = (n, v) => v === undefined ? null : [n, pct(v), v], jauge = (n, g) => part(n, ratio(g));
+  const part = (n, v, s) => v === undefined ? null : [n, pct(v), v, s === undefined ? '' : `vide dans ${Vol.environ(s)}`], jauge = (n, g, s) => part(n, ratio(g), s);
   function chiffres(x, s) {
-    const b = part('Boucliers', x.v?.shields?.level), h2 = part('Hydrogène', x.i?.hydrogen_fuel), qf = part('Carburant quantum', x.i?.quantum_fuel), co = part('Coque', x.v?.health), vit = x.i && ['Vitesse', num(x.i.speed, 0, 'm/s')], ha = x.i && ['Hauteur sol', dist(x.i.radar_altitude)];
-    const l = { sol: [co, b, h2, qf], voyage: [['Arrivée dans', duree(x.q?.eta_seconds)], ['Distance', dist(x.q?.remaining_distance_m)], qf, mesure(saut?.reste) ? ['À l\u2019arrivée, environ', pct(Math.max(0, saut.reste)), Math.max(0, saut.reste)] : ['À l\u2019arrivée', 'Calcul…']],
-      combat: [b, co, ['Leurres et paillettes', x.w?.countermeasures?.length ? x.w.countermeasures.map(c => c.amount).join(' / ') : '–'], part('Boost', x.i?.boost?.reserves), vit], rien: [] }[s] || (x.v ? [vit, ha, b, co, h2, qf] : [jauge('Santé', x.vit?.health), jauge('Oxygène', x.vit?.oxygen), jauge('Hydratation', x.vit?.thirst), jauge('Satiété', x.vit?.hunger)]);
+    const b = part('Boucliers', x.v?.shields?.level), h2 = part('Hydrogène', x.i?.hydrogen_fuel, Vol.h2()), at = Vol.dernier(), qf = part('Carburant quantum', x.i?.quantum_fuel), co = part('Coque', x.v?.health), vit = x.i && ['Vitesse', num(x.i.speed, 0, 'm/s')], ha = x.i && ['Hauteur sol', dist(x.i.radar_altitude)];
+    const l = { sol: [co, b, h2, qf, at && ['Dernier atterrissage', at.note, undefined, `contact à ${num(at.vz, 1, 'm/s')}`]], voyage: [['Arrivée dans', duree(x.q?.eta_seconds)], ['Distance', dist(x.q?.remaining_distance_m)], qf, mesure(saut?.reste) ? ['À l\u2019arrivée, environ', pct(Math.max(0, saut.reste)), Math.max(0, saut.reste)] : ['À l\u2019arrivée', 'Calcul…']],
+      combat: [b, co, ['Leurres et paillettes', x.w?.countermeasures?.length ? x.w.countermeasures.map(c => c.amount).join(' / ') : '–'], part('Boost', x.i?.boost?.reserves), vit], rien: [] }[s] || (x.v ? [vit, ha, b, co, h2, qf] : [jauge('Santé', x.vit?.health), jauge('Oxygène', x.vit?.oxygen, Vol.o2()), jauge('Hydratation', x.vit?.thirst), jauge('Satiété', x.vit?.hunger)]);
     return l.filter(Boolean);
   }
   function controle(x) {
@@ -132,15 +155,15 @@ const Jeu = (() => {
   const panneau = mini => ({ mini, forme: '', chiffres: el('div', { className: 'pu-chiffres' }), touches: el('div', { className: 'pu-touches' }) });
   const grand = panneau(false); let petit = null, fenetre = null;
   function peindre(p, x, s) {
-    const c = chiffres(x, s), t = SITUATIONS[s][1].filter(k => actions.some(a => a.action_name === C[k][0])).slice(0, p.mini ? 6 : 99), forme = s + c.map(a => a[0]) + t;
+    const c = chiffres(x, s), t = touchesDe(s, x).slice(0, p.mini ? 6 : 99), forme = s + c.map(a => a[0]) + t;
     if (forme !== p.forme) {
       p.forme = forme; p.change = performance.now(); /* un clic parti pendant le changement viserait un autre bouton */
-      p.chiffres.replaceChildren(...c.map(([n]) => el('div', {}, el('span', {}, n), el('b'), el('i'))));
-      p.touches.replaceChildren(...t.map(k => el('button', { className: 'touche', onclick: e => { if (performance.now() - p.change > 400) presser(k, e.currentTarget); } }, el('b', {}, C[k][1]), el('span'))));
+      p.chiffres.replaceChildren(...c.map(([n]) => el('div', {}, el('span', {}, n), el('b'), el('i'), el('small'))));
+      p.touches.replaceChildren(...t.map(k => el('button', { className: 'touche', onclick: e => { if (performance.now() - p.change > 400) presser(k, e.currentTarget); } }, el('b', {}, cmd(k)[1]), el('span'))));
       if (!p.mini && s !== 'rien' && !t.length) p.touches.append(el('p', { className: 'info' }, 'Aucune commande reçue du jeu. Mettez Game Telemetry Actions sur Oui dans ses options.'));
     }
-    c.forEach(([, v, r], k) => { const n = p.chiffres.children[k]; texte(n.children[1], v); n.children[2].hidden = r === undefined; if (r !== undefined) { n.children[2].style.setProperty('--v', Math.max(0, Math.min(1, r))); n.children[2].style.setProperty('--n', couleur(r)); } });
-    t.forEach((k, j) => { const b = p.touches.children[j], f = C[k][2]; if (!f || b.classList.contains('confirme')) return; const v = f(x); const m = typeof v === 'string'; b.classList.toggle('on', !!v && !m); if (v === undefined || m) b.removeAttribute('aria-pressed'); else b.setAttribute('aria-pressed', !!v); texte(b.lastChild, v === undefined ? '' : m ? v : v ? 'Actif' : 'Inactif'); });
+    c.forEach(([, v, r, s], k) => { const n = p.chiffres.children[k]; texte(n.children[1], v); texte(n.children[3], s || ''); n.children[2].hidden = r === undefined; if (r !== undefined) { n.children[2].style.setProperty('--v', Math.max(0, Math.min(1, r))); n.children[2].style.setProperty('--n', couleur(r)); } });
+    t.forEach((k, j) => { const b = p.touches.children[j], f = cmd(k)[2]; if (!f || b.classList.contains('confirme')) return; const v = f(x); const m = typeof v === 'string'; b.classList.toggle('on', !!v && !m); if (v === undefined || m) b.removeAttribute('aria-pressed'); else b.setAttribute('aria-pressed', !!v); texte(b.lastChild, v === undefined ? '' : m ? v : v ? 'Actif' : 'Inactif'); });
   }
   let aPeindre = '', seconde = 0;
   function pupitre(x, s) {
@@ -149,12 +172,14 @@ const Jeu = (() => {
     if (l.length) { const n = l.filter(a => !a[1]).length, f = l.join('|'); texte($('pu-pret'), n ? `${n} point${n > 1 ? 's' : ''} à voir avant de décoller` : 'Prêt au décollage'); $('pu-pret').className = n ? 'garde' : 'bon'; if ($('pu-liste')._f !== f) { $('pu-liste')._f = f; $('pu-liste').replaceChildren(...l.map(([t, ok]) => el('li', { className: ok ? 'ok' : 'non' }, t, el('span', {}, ok ? 'Bon' : 'À voir')))); } }
     if (Date.now() - seconde > 900 || !aPeindre) { seconde = Date.now(); aPeindre = 'fait'; lent(); }
   }
-  const signe = n => (n > 0 ? '+' : '') + num(n, 0, 'aUEC');
+  const argent = n => memoire.discret ? '•••' : num(n, 0, 'aUEC'), signe = n => memoire.discret ? '•••' : (n > 0 ? '+' : '') + num(n, 0, 'aUEC');
   function lent() {
+    Vol.peindre();
     const net = session.gains - session.frais, c = x => el('div', { className: 'ligne' }, el('span', {}, x[0]), el('b', {}, x[1]));
-    $('pu-session').replaceChildren(...[['Résultat', signe(net)], ['Par heure', session.jeu > 300 ? signe(Math.round(net / session.jeu * 3600)) : 'Après 5 min de jeu'], ['Gagné', num(session.gains, 0, 'aUEC')], ['Dépensé', num(session.frais, 0, 'aUEC')], ['Temps de jeu', duree(session.jeu)], ['Dont en vol', duree(session.vol)], ['Sauts quantum', num(session.sauts)], ['Morts', num(session.morts)]].map(c));
+    $('pu-session').replaceChildren(...[['Résultat', signe(net)], ['Par heure', session.jeu > 300 ? signe(Math.round(net / session.jeu * 3600)) : 'Après 5 min de jeu'], ['Gagné', argent(session.gains)], ['Dépensé', argent(session.frais)], ['Temps de jeu', duree(session.jeu)], ['Dont en vol', duree(session.vol)], ['Sauts quantum', num(session.sauts)], ['Morts', num(session.morts)]].map(c));
     $('pu-mvts').replaceChildren(...session.mvts.slice(0, 6).map(m => c([`${new Date(m.t).toLocaleTimeString(Langue.region, { hour: '2-digit', minute: '2-digit' })} ${m.ou}`, signe(m.d)])));
     $('pu-minuteries').replaceChildren(...minuteries.map(k => el('div', { className: 'ligne' + (k.sonne ? ' sonne' : '') }, el('span', {}, k.nom), el('b', {}, k.sonne ? 'Terminé' : duree((k.fin - Date.now()) / 1000)), el('button', { className: 'cliq', title: `Retirer ${k.nom}`, onclick: () => { minuteries = minuteries.filter(o => o !== k); ecrire('minuteries', minuteries); lent(); } }, 'Retirer'))));
+    if ($('pu-fil').open) $('pu-evts').replaceChildren(...(fil.length ? fil.slice(0, 40).map(e => el('div', { className: 'ligne' + (e.grave ? ' grave' : '') }, el('span', {}, new Date(e.t).toLocaleTimeString(Langue.region, { hour: '2-digit', minute: '2-digit' })), el('b', {}, e.txt))) : [el('p', { className: 'info' }, 'Alertes, arrivées et atterrissages s\u2019inscriront ici.')]));
     texte($('pu-voix'), !memoire.voix ? 'Activer la voix' : eveillee() ? 'Couper la voix' : 'Cliquez pour réveiller la voix'); $('pu-voix').setAttribute('aria-pressed', !!memoire.voix);
   }
   function bandeau(n, a) { n.className = 'bandeau' + (a ? ' ' + a.ton : ''); n.hidden = !a; if (a) texte(n, a.txt + (a.reste ? `, et ${a.reste} autre${a.reste > 1 ? 's' : ''}` : '')); }
@@ -173,9 +198,38 @@ const Jeu = (() => {
   /* Appelé à chaque trame, même quand un autre onglet est ouvert */
   function suivre(n) {
     const x = derniere = vue(n.phase === 'direct' ? n.trame : null), s = situation(x);
+    const pose = Vol.suivre(x, n.evenements || []); if (pose) annoncer('atterrissage', `Atterrissage ${pose.note} : ${num(pose.vz, 1, 'm/s')}`, `Atterrissage ${pose.note}`);
     changements(x); suivreSession(x, n.evenements || []); sonner(); const a = alerter(x); bandeau($('alerte'), a);
     if (petit) { fenetre.document.documentElement.style.setProperty('--t', document.documentElement.style.getPropertyValue('--t') || TEINTES.RSI); bandeau(petit.alerte, a); texte(petit.titre.children[0], SITUATIONS[s][0]); texte(petit.titre.children[1], $('pu-lieu').textContent && x.q?.destination && s === 'voyage' ? `Vers ${x.q.destination.display_name}` : x.e?.location?.hierarchy?.at(-1)?.display_name || ''); peindre(petit, x, s); }
   }
+
+  /* Appel à l'aide : prépare un message et le copie, sur un clic. Le joueur le colle lui-même : la licence du SDK interdit à l'outil d'envoyer la télémétrie. */
+  function appelAide(x) {
+    const p = (n, v) => v === undefined ? null : `${tr(n)} ${pct(v)}`, lieux = [...new Set((x.e?.location?.hierarchy || []).map(h => h.display_name).filter(Boolean))];
+    const etats = [p('Santé', ratio(x.vit.health)), x.v ? p('Coque', x.v.health) : p('Oxygène', ratio(x.vit.oxygen)), p('Boucliers', x.v?.shields?.level), p('Hydrogène', x.i?.hydrogen_fuel)];
+    const phrases = [lieux.join(' › ') || tr('Lieu inconnu'), [x.v?.name, tr(SITUATIONS[situation(x)][0])].filter(Boolean).join(', '), etats.filter(Boolean).join(', '), [...actives.values()].filter(a => a.dit && a.grave).map(a => tr(a.txt)).join(', ')];
+    return `🆘 ${tr('À l\u2019aide !')} ${phrases.filter(Boolean).join('. ')}.`;
+  }
+  async function copier(txt) {
+    try { await navigator.clipboard.writeText(txt); return true; } catch {}
+    const z = el('textarea', { value: txt, readOnly: true }); z.style.cssText = 'position:fixed;opacity:0'; document.body.append(z); z.select(); /* tablette en Wi-Fi : pas de presse-papiers moderne sans HTTPS */
+    try { return document.execCommand('copy'); } catch { return false; } finally { z.remove(); }
+  }
+  $('pu-aide').onclick = async () => { if (!derniere.vit) return dire('Connectez d\u2019abord le jeu.', true); const m = appelAide(derniere); await copier(m) ? dire(`Copié, collez-le dans Discord : ${m}`) : dire('Copie refusée', true); };
+
+  $('pu-fil').ontoggle = () => lent();
+  /* ---------- Choix des boutons ---------- */
+  function editeur() {
+    const s = $('bo-situation').value, l = listeDe(s), poser = n => { (memoire.pupitre ??= {})[s] = n; garder(); editeur(); }, bouger = (i, d) => { const n = [...l], j = i + d; if (j < 0 || j >= n.length) return; [n[i], n[j]] = [n[j], n[i]]; poser(n); };
+    const petit = (t, nom, f) => { const b = el('button', { type: 'button', title: nom, onclick: f }, t); b.setAttribute('aria-label', nom); return b; };
+    $('bo-liste').replaceChildren(...l.filter(cmd).map(k => { const i = l.indexOf(k), n = cmd(k)[1]; return el('div', { className: 'bo-rang' + (offerte(k) ? '' : ' absent') }, el('span', {}, n), petit('▲', 'Monter', () => bouger(i, -1)), petit('▼', 'Descendre', () => bouger(i, 1)), petit('✕', 'Retirer', () => poser(l.filter(x => x !== k)))); }));
+    const pris = new Set(l.map(k => cmd(k)?.[0])), nommes = Object.keys(C).filter(k => offerte(k) && !l.includes(k)), connus = new Set(Object.values(C).map(c => c[0]));
+    $('bo-ajout').replaceChildren(el('option', { value: '' }, 'Choisir…'), ...nommes.map(k => el('option', { value: k }, C[k][1])), ...actions.filter(a => !connus.has(a.action_name) && !pris.has(a.action_name)).map(a => el('option', { value: 'a:' + a.action_name }, joli(a.action_name))));
+    $('bo-ajout').onchange = e => { if (e.target.value) poser([...l, e.target.value]); }; $('bo-defaut').disabled = !memoire.pupitre?.[s];
+  }
+  $('bo-situation').append(...Object.entries(SITUATIONS).filter(([k]) => k !== 'rien').map(([k, v]) => el('option', { value: k }, v[0]))); $('bo-situation').onchange = editeur;
+  $('bo-defaut').onclick = () => { delete memoire.pupitre?.[$('bo-situation').value]; garder(); editeur(); };
+  $('pu-editer').onclick = () => { const s = situation(derniere); $('bo-situation').value = s === 'rien' ? 'vol' : s; editeur(); $('dlg-boutons').showModal(); };
 
   $('pu-panneau').append(grand.chiffres, grand.touches);
   $('pu-mini').onclick = detacher;
@@ -187,9 +241,15 @@ const Jeu = (() => {
   setInterval(() => { sonner(); if (ecran === 'pupitre') lent(); }, 1000); addEventListener('pagehide', () => ecrire('session', session));
   const onglet = document.querySelector('[data-ecran=pupitre]'); onglet.hidden = false;
   if (mobile) { $('pu-mini').hidden = $('pu-mobile').hidden = true; queueMicrotask(() => onglet.click()); /* une fois Jeu défini */
-    const plein = $('pu-plein'); plein.hidden = !document.documentElement.requestFullscreen; plein.onclick = () => document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen().catch(() => {});
-    /* Garde l'écran allumé là où le navigateur le permet (en USB, pas en Wi-Fi) */
-    const veille = () => { if (!document.hidden) navigator.wakeLock?.request('screen').catch(() => {}); }; veille(); document.addEventListener('visibilitychange', veille);
+    /* Le navigateur n'accepte le plein écran et la vidéo qu'après un appui : l'écran de départ le demande une fois par chargement */
+    const page = document.documentElement, plein = $('pu-plein'), depart = $('depart'), film = $('veille'), peut = !!page.requestFullscreen, etatPlein = () => plein.hidden = !peut || !!document.fullscreenElement;
+    const agrandir = () => page.requestFullscreen({ navigationUI: 'hide' }).catch(() => dire('Le navigateur a refusé le plein écran.', true));
+    /* Écran allumé : fonction du navigateur en USB ; en Wi-Fi elle est refusée, une vidéo noire et silencieuse qui couvre le fond la remplace */
+    let commence = false;
+    const eveiller = async () => { if (document.hidden || !commence) return; try { await navigator.wakeLock.request('screen'); film.pause(); } catch { film.src ||= 'veille.webm'; film.play().catch(() => {}); } };
+    const partir = grand => { commence = true; if (grand) agrandir(); document.body.prepend(film); depart.hidden = true; eveiller(); };
+    depart.hidden = false; $('depart-plein').hidden = !peut; $('depart-plein').onclick = () => partir(true); $('depart-sans').onclick = () => partir(false); if (!peut) $('depart-sans').textContent = 'Commencer';
+    plein.onclick = agrandir; etatPlein(); document.addEventListener('fullscreenchange', etatPlein); document.addEventListener('visibilitychange', eveiller);
   }
 
   /* Accès téléphone : géré depuis le PC seulement */
@@ -209,6 +269,6 @@ const Jeu = (() => {
     texte(m, r.ok ? 'Tablette reliée. Ouvrez l\u2019adresse ci-dessus sur la tablette.' : { ADB_ABSENT: `Il manque l\u2019outil adb de Google. Téléchargez « SDK Platform-Tools » sur developer.android.com et placez le dossier platform-tools ici : ${r.dossier}`, NON_AUTORISEE: 'Acceptez le débogage USB sur la tablette, puis cliquez à nouveau.', TABLETTE_ABSENTE: 'Tablette introuvable. Vérifiez le câble et le débogage USB.' }[r.erreur] || 'La liaison a échoué. Débranchez la tablette, rebranchez-la et réessayez.');
   };
   $('mo-ouvrir').onclick = () => demander({ ouvrir: true }); $('mo-couper').onclick = () => demander({ ouvrir: false });
-  return { suivre, maj: () => pupitre(derniere, situation(derniere)), _session: () => session, _actives: () => [...actives.keys()], _vue: vue };
+  return { suivre, maj: () => pupitre(derniere, situation(derniere)), _session: () => session, _actives: () => [...actives.keys()], _vue: vue, _aide: () => appelAide(derniere) };
 })();
 window.suivreJeu = Jeu.suivre;

@@ -20,6 +20,7 @@
     <button role="tab" data-ecran="donnees" aria-selected="false">Données brutes</button>
     <button role="tab" data-ecran="base" aria-selected="false">Base de données</button>
   </nav>
+  <button id="pu-plein" hidden>Plein écran</button>
   <button id="quitter">Quitter</button>
   <button id="liaison" data-phase="arret"><i></i><span>Connecter le jeu</span></button>
 </header>
@@ -63,13 +64,15 @@
   </section>
 
   <section id="pupitre" role="tabpanel" hidden>
-    <div class="outils"><h2 id="pu-situation"></h2><span id="pu-lieu" class="info"></span><button id="pu-mini">Ouvrir la mini-fenêtre</button><button id="pu-plein" hidden>Plein écran</button><button id="pu-mobile">Téléphone ou tablette</button><button id="pu-voix" aria-pressed="false">Activer la voix</button></div>
+    <div class="outils"><h2 id="pu-situation"></h2><span id="pu-lieu" class="info"></span><button id="pu-aide" title="Copie un message avec votre lieu et votre état. Rien n'est envoyé : vous le collez où vous voulez.">Appel à l'aide</button><button id="pu-mini">Ouvrir la mini-fenêtre</button><button id="pu-mobile">Téléphone ou tablette</button><button id="pu-editer">Modifier les boutons</button><button id="pu-voix" aria-pressed="false">Activer la voix</button></div>
     <div class="deux">
-      <div id="pu-panneau"></div>
+      <div><div id="pu-panneau"></div>
+        <div id="vols"><div class="outils"><h2>Journal de vol</h2><button id="vo-export" hidden>Exporter en CSV</button><button id="vo-vider" hidden>Effacer</button></div><p id="vo-bilan" class="info"></p><div id="vo-liste"></div></div></div>
       <aside>
         <div id="pu-controle" hidden><h2>Avant le décollage</h2><p id="pu-pret"></p><ul id="pu-liste"></ul></div>
         <div><h2>Session</h2><div id="pu-session"></div><div id="pu-mvts"></div><button id="pu-raz">Nouvelle session</button></div>
         <div><h2>Minuteries</h2><div id="pu-minuteries"></div><form id="pu-ajout"><input name="nom" placeholder="Raffinage" aria-label="Nom de la minuterie" maxlength="40"><input name="min" type="number" min="1" max="10000" placeholder="min" aria-label="Durée en minutes" required><button>Lancer</button></form></div>
+        <details id="pu-fil"><summary>Fil de la partie</summary><div id="pu-evts"></div></details>
         <details><summary>Choisir les alertes</summary><label class="volume">Volume de la voix <input id="pu-volume" type="range" min="0" max="100" step="10"></label><div id="pu-choix"></div></details>
       </aside>
     </div>
@@ -133,7 +136,7 @@
 </main>
 <p id="retour" role="status"></p>
 
-<footer><label class="langue">Langue <select id="langue"><option value="">Comme le jeu</option><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option></select></label><span id="photos" hidden><span id="photos-etat"></span> <button id="photos-lancer">Télécharger les photos</button></span> Outil non officiel et indépendant, à usage personnel. Star Citizen est une marque de Cloud Imperium.</footer>
+<footer><label class="langue">Langue <select id="langue"><option value="">Comme le jeu</option><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option></select></label><label class="langue case" title="Pour diffuser ou partager une capture sans montrer votre compte"><input type="checkbox" id="discret"> Mode discret : cacher mon pseudo et mon solde</label><button id="journal-voir" class="hors-widget">Journal technique</button><span id="photos" hidden><span id="photos-etat"></span> <button id="photos-lancer">Télécharger les photos</button></span> Outil non officiel et indépendant, à usage personnel. Star Citizen est une marque de Cloud Imperium.</footer>
 
 <dialog id="dlg-jeu"><form method="dialog">
   <h2>Connecter Star Citizen</h2>
@@ -163,6 +166,20 @@
   <p id="mo-erreur" class="info err" role="alert"></p>
   <div class="boutons"><button value="fermer">Fermer</button><button type="button" id="mo-couper" hidden>Couper l'accès</button><button type="button" id="mo-ouvrir" class="fort">Ouvrir l'accès</button></div>
 </form></dialog>
+<dialog id="dlg-journal"><form method="dialog">
+  <h2>Journal technique</h2><p class="info">Ce qu'a fait la console, pour comprendre un bug. Il ne contient ni pseudo, ni solde, ni phrase secrète, et reste sur ce PC. Copiez-le pour l'ajouter à un signalement.</p>
+  <pre id="jt-texte" data-brut></pre>
+  <div class="boutons"><button value="fermer">Fermer</button><button type="button" id="jt-copier" class="fort">Copier</button></div>
+</form></dialog>
+<dialog id="dlg-boutons"><form method="dialog">
+  <h2>Boutons du Pupitre</h2>
+  <label class="champ">Situation <select id="bo-situation"></select></label>
+  <div id="bo-liste"></div>
+  <label class="champ">Ajouter une commande <select id="bo-ajout"></select></label>
+  <p class="info">Ce réglage est gardé sur cet appareil.</p>
+  <div class="boutons"><button type="button" id="bo-defaut">Rétablir</button><button value="fermer" class="fort">Fermer</button></div>
+</form></dialog>
+<div id="depart" hidden><video id="veille" loop playsinline disablepictureinpicture disableremoteplayback aria-hidden="true"></video><button id="depart-plein" class="fort">Commencer en plein écran</button><button id="depart-sans">Sans le plein écran</button><p class="info">L'écran restera allumé tant que cette page est affichée.</p></div>
 <dialog id="dlg-zone"><form method="dialog">
   <h2>Où est l'hologramme ?</h2><p>Tracez un rectangle autour de l'hologramme du vaisseau. L'image reste sur ce PC.</p>
   <div id="zone-surface"><video id="zone-video" muted playsinline></video><i id="zone-rect" hidden></i></div>
@@ -180,6 +197,7 @@
 <script src="bio.js"></script>
 <script src="ecran.js"></script>
 <script src="missions.js"></script>
+<script src="vol.js"></script>
 <script src="jeu.js"></script>
 </body>
 </html>

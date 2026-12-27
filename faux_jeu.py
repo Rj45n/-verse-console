@@ -7,7 +7,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "gen"))
 import grpc
 from sc.game.telemetry.v1 import api_pb2 as api, api_pb2_grpc as api_grpc, types_pb2 as t
 
-ACTIONS = [("v_master_mode_set_scm", "vehicle_flight", False), ("v_master_mode_set_stealth", "vehicle_flight", False),
+ACTIONS = [("v_master_mode_set_scm", "vehicle_flight", False), ("v_master_mode_set_stealth", "vehicle_flight", False), ("v_master_mode_set_nav", "vehicle_flight", False),
            ("v_ifcs_reset_gmeter_max", "vehicle_flight", False), ("v_invoke_ping", "vehicle_scanning", True),
            ("demo_landing_gear", "vehicle_flight", False), ("demo_lights", "vehicle_cockpit", False), ("demo_blocked", "vehicle_cockpit", False)]
 
@@ -68,6 +68,7 @@ class FauxJeu(api_grpc.GameTelemetryServiceServicer):
         self.dernier[req.action_name] = time.time() + max(0.2, req.hold_ms / 1000)
         self.recues.append((req.action_name, req.hold_ms))
         if req.action_name.endswith("_scm"): self.mode = t.VEHICLE_MASTER_MODE_SCM
+        if req.action_name.endswith("_set_nav"): self.mode = t.VEHICLE_MASTER_MODE_NAVIGATION
         if req.action_name.endswith("_stealth"): self.mode = t.VEHICLE_MASTER_MODE_STEALTH
         if req.action_name in ("demo_landing_gear", "v_toggle_landing_system"): self.train = not self.train
         if req.action_name in ("demo_lights", "v_lights"): self.feux = not self.feux
@@ -119,11 +120,16 @@ class FauxJeu(api_grpc.GameTelemetryServiceServicer):
         k.lights_enabled, k.health = self.feux, self.sante
         k.doors.open_state, k.doors.lock_state = t.VehicleDoorState.DOOR_OPEN_STATE_CLOSED, t.VehicleDoorState.DOOR_LOCK_STATE_LOCKED
         i = k.flight.instruments
-        i.speed, i.hydrogen_fuel, i.quantum_fuel, i.heading = o(6, 90, 225), 0.72, 0.41, (s * 4) % 360
+        i.speed, i.hydrogen_fuel, i.quantum_fuel, i.heading = o(6, 90, 225), 0.72 - s % 1200 / 2400, 0.41, (s * 4) % 360
         i.g_meter.current, i.g_meter.max, i.altitude, i.radar_altitude = o(3, 0.4, 5), 7.2, o(20, 900, 4200), o(20, 400, 3700)
         i.vertical_speed_indicator, i.atmospheric_density = 40 * math.cos(s / 20), 0.21
+        if c < 8:  # posé
+            i.speed, i.radar_altitude, i.vertical_speed_indicator = 0, 5, 0
+        elif c >= 50:  # descente finale, contact à 0,8 m/s
+            u = 60 - c
+            i.speed, i.radar_altitude, i.vertical_speed_indicator = 2 + 3 * u, 5 + 0.8 * u + 0.45 * u * u, -0.8 - 0.9 * u
         i.boost.reserves, i.boost.output, i.boost.engaged = o(8, 0.15, 1), 0, False
-        k.flight.state.gear = t.VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED if self.train else t.VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED
+        k.flight.state.gear = t.VEHICLE_COMPONENT_DEPLOYMENT_STATE_DEPLOYED if self.train != (c < 10 or c >= 48) else t.VEHICLE_COMPONENT_DEPLOYMENT_STATE_RETRACTED
         k.flight.state.is_landed = c < 8
         r = k.flight.settings
         for d in r.DESCRIPTOR.fields:
@@ -137,7 +143,7 @@ class FauxJeu(api_grpc.GameTelemetryServiceServicer):
         k.annunciators.cool, k.annunciators.shld = 3, 6
         if 46 <= c < 51: k.annunciators.misl = 5
         k.shields.level = 0.66
-        k.shields.faces.extend([0.9, 0.2, 0.75, o(5, 0.5, 0.9)])
+        k.shields.faces.extend([0.9, 0.45, 0.75, o(5, 0.5, 0.9)])
         k.master_mode.mode, k.master_mode.spooled = self.mode, True
         q = k.quantum_travel
         q.state = t.QUANTUM_TRAVEL_STATE_TRAVELING if voyage else t.QUANTUM_TRAVEL_STATE_COOLDOWN if arrive else t.QUANTUM_TRAVEL_STATE_ALIGNING

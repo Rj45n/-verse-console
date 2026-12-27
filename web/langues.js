@@ -650,4 +650,58 @@ Retirer les forces hostiles|Remove the hostile forces|Feindliche Kräfte ausscha
 Rejoindre le site minier|Reach the mining site|Zur Mine reisen|Llegar al yacimiento minero
 Fin de la prise de contrôle|End of the takeover|Ende der Übernahme|Fin de la toma de control
 {0} : {1}|{0}: {1}|{0}: {1}|{0}: {1}
+Journal de vol|Flight log|Flugbuch|Diario de vuelo
+Exporter en CSV|Export as CSV|Als CSV exportieren|Exportar en CSV
+Effacer|Clear|Löschen|Borrar
+Votre prochain vol s'inscrira ici : trajet, durée et note d'atterrissage.|Your next flight will be logged here: route, duration and landing grade.|Dein nächster Flug erscheint hier: Strecke, Dauer und Landenote.|Tu próximo vuelo aparecerá aquí: trayecto, duración y nota de aterrizaje.
+Contact à {0}|Touchdown at {0}|Aufsetzen mit {0}|Contacto a {0}
+contact à {0}|touchdown at {0}|Aufsetzen mit {0}|contacto a {0}
+Mort en vol|Died in flight|Im Flug gestorben|Muerte en vuelo
+Vaisseau quitté en vol|Left the ship in flight|Schiff im Flug verlassen|Nave abandonada en vuelo
+Dernier atterrissage|Last landing|Letzte Landung|Último aterrizaje
+Atterrissage {0} : {1}|Landing {0}: {1}|Landung {0}: {1}|Aterrizaje {0}: {1}
+Atterrissage {0}|Landing {0}|Landung {0}|Aterrizaje {0}
+Note d'atterrissage|Landing grade|Landenote|Nota de aterrizaje
+Train rentré|Gear up|Fahrwerk eingefahren|Tren recogido
+Descente trop rapide|Descending too fast|Zu schneller Sinkflug|Descenso demasiado rápido
+Trop vite|Too fast|Zu schnell|Demasiado rápido
+Hydrogène vide dans|Hydrogen empty in|Wasserstoff leer in|Hidrógeno vacío en
+vide dans {0}|empty in {0}|leer in {0}|vacío en {0}
+moins d'une minute|less than a minute|weniger als einer Minute|menos de un minuto
+Masqué|Hidden|Verborgen|Oculto
+Mode discret : cacher mon pseudo et mon solde|Discreet mode: hide my handle and balance|Diskreter Modus: Handle und Guthaben verbergen|Modo discreto: ocultar mi alias y mi saldo
+Pour diffuser ou partager une capture sans montrer votre compte|To stream or share a screenshot without showing your account|Zum Streamen oder Teilen von Screenshots, ohne dein Konto zu zeigen|Para emitir o compartir capturas sin mostrar tu cuenta
+Appel à l'aide|Call for help|Hilferuf|Pedir ayuda
+À l'aide !|Help!|Hilfe!|¡Ayuda!
+Copié, collez-le dans Discord : {0}|Copied, paste it in Discord: {0}|Kopiert, in Discord einfügen: {0}|Copiado, pégalo en Discord: {0}
+Copie un message avec votre lieu et votre état. Rien n'est envoyé : vous le collez où vous voulez.|Copies a message with your location and condition. Nothing is sent: you paste it where you want.|Kopiert eine Nachricht mit deinem Ort und Zustand. Nichts wird gesendet: Du fügst sie ein, wo du willst.|Copia un mensaje con tu lugar y tu estado. No se envía nada: lo pegas donde quieras.
+Commencer en plein écran|Start in full screen|Im Vollbild starten|Empezar en pantalla completa
+Le navigateur a refusé le plein écran.|The browser refused full screen.|Der Browser hat das Vollbild abgelehnt.|El navegador ha rechazado la pantalla completa.
+Sans le plein écran|Without full screen|Ohne Vollbild|Sin pantalla completa
+Commencer|Start|Starten|Empezar
+L'écran restera allumé tant que cette page est affichée.|The screen stays on while this page is shown.|Der Bildschirm bleibt an, solange diese Seite sichtbar ist.|La pantalla seguirá encendida mientras esta página esté visible.
+Journal technique|Technical log|Technisches Protokoll|Registro técnico
+Ce qu'a fait la console, pour comprendre un bug. Il ne contient ni pseudo, ni solde, ni phrase secrète, et reste sur ce PC. Copiez-le pour l'ajouter à un signalement.|What the console did, to understand a bug. It contains no handle, balance or passphrase, and stays on this PC. Copy it to add it to a report.|Was die Konsole getan hat, um einen Fehler zu verstehen. Es enthält weder Handle noch Guthaben noch Passphrase und bleibt auf diesem PC. Kopiere es für eine Fehlermeldung.|Lo que ha hecho la consola, para entender un fallo. No contiene alias, saldo ni frase secreta, y se queda en este PC. Cópialo para añadirlo a un aviso.
+Copier|Copy|Kopieren|Copiar
+Modifier les boutons|Edit the buttons|Tasten anpassen|Editar los botones
+Boutons du Pupitre|Control desk buttons|Tasten des Bedienpults|Botones de Mandos
+Situation|Situation|Situation|Situación
+Ajouter une commande|Add a command|Befehl hinzufügen|Añadir una orden
+Ce réglage est gardé sur cet appareil.|This setting is kept on this device.|Diese Einstellung bleibt auf diesem Gerät.|Este ajuste se guarda en este dispositivo.
+Rétablir|Reset|Zurücksetzen|Restablecer
+Choisir…|Choose…|Auswählen…|Elegir…
+Monter|Move up|Nach oben|Subir
+Descendre|Move down|Nach unten|Bajar
+Mode SCM|SCM mode|SCM-Modus|Modo SCM
+Mode navigation|Navigation mode|Navigationsmodus|Modo navegación
+Impact imminent|Impact imminent|Aufprall steht bevor|Impacto inminente
+Remontez|Pull up|Hochziehen|Remonta
+Un bouclier faiblit|A shield is weakening|Ein Schild wird schwach|Un escudo se debilita
+Bouclier faible|Shield low|Schild schwach|Escudo débil
+Bouclier {0} faible|{0} shield low|Schild {0} schwach|Escudo {0} débil
+gauche|left|links|izquierdo
+droit|right|rechts|derecho
+Fil de la partie|Game timeline|Spielverlauf|Cronología
+Alertes, arrivées et atterrissages s'inscriront ici.|Alerts, arrivals and landings will be listed here.|Warnungen, Ankünfte und Landungen erscheinen hier.|Aquí aparecerán alertas, llegadas y aterrizajes.
+Vols : {0}. Temps : {1}. Sauts : {2}.|Flights: {0}. Time: {1}. Jumps: {2}.|Flüge: {0}. Zeit: {1}. Sprünge: {2}.|Vuelos: {0}. Tiempo: {1}. Saltos: {2}.
 `;

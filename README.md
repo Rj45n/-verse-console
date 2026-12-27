@@ -40,7 +40,14 @@ Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 - **Cockpit**: ship status, fuel, alerts and a hologram of the ship you are flying. Options with a solid border can be clicked and send one game command per click. Dotted ones are indicators only. Cutting power, engines or IFCS asks for a second click.
 - **Control desk**: figures and large buttons that follow the situation (landed, flight, quantum, combat, mining, salvage, scanning, on foot), a pre-flight check, session earnings and timers.
 - **Alerts**: missile, hull, shields, fuel, oxygen, armistice, arrival. Spoken aloud if you turn the voice on. They never send a command.
-- **Phone or tablet**: *Phone or tablet* in the control desk opens Wi-Fi access protected by a single-use code. It is off by default and closes when the console stops. The device never sees the passphrase or the key, and cannot eject or self-destruct. Traffic is not encrypted, so use it on your own network only.
+- **Call for help**: on the Control desk, copies a message with your location, health and ship condition. You paste it yourself, in Discord for example: the console sends nothing.
+- **Your own buttons**: *Edit the buttons* reorders, removes or adds any game command, for each situation. The setting stays on the device.
+- **Game timeline**: alerts, arrivals and landings, in order.
+- **Technical log**: at the bottom of the page, what the console sent and what the game answered, to copy into a bug report. No handle, balance, location or passphrase. It stays on this PC (`journal.log`, 600 KB at most).
+- **Flight log**: on the Control desk, every flight with its route, duration and landing grade, exportable as CSV. A up to 1 m/s at touchdown, B up to 2.5, C up to 5, D beyond that, or if the hull is damaged or the gear is up. It stays in your browser.
+- **Reserves**: time left before you run out of hydrogen, at the pace of the last 90 seconds. For oxygen, the game only sends the blood level, not the suit's supply.
+- **Discreet mode**: at the bottom of the page, hides your handle and balance on every screen, for streaming or sharing a screenshot.
+- **Phone or tablet**: *Phone or tablet* in the control desk opens Wi-Fi access protected by a single-use code. It is off by default and closes when the console stops. The device never sees the passphrase or the key, and cannot eject or self-destruct. Traffic is not encrypted, so use it on your own network only. On the first tap, the page goes full screen and keeps the screen on.
 - **Android tablet over USB**: open the access, then click *Connect over USB*. This needs Google's adb tool (`platform-tools` folder next to the program).
 - **Mini window**: the control desk on top of the game, in Chrome or Edge. Run the game in borderless windowed mode.
 - **Map**: public locations from the Star Citizen Wiki. Your position is the place named by the game, not exact coordinates.

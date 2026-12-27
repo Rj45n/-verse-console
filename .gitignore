@@ -13,3 +13,4 @@ web/carte.json
 web/missions.json
 web/vaisseaux.json
 /equipement.json
+journal.log*

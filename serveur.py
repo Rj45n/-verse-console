@@ -13,6 +13,7 @@ sys.path.insert(0, str(ICI / "gen"))
 import grpc
 from google.protobuf.json_format import MessageToDict
 import donnees
+import traces
 import visuels
 from bureau import ouvrir, prevenir, relier_usb
 from langue import langue_jeu, message
@@ -22,7 +23,7 @@ from sc.game.telemetry.v1 import api_pb2 as api, api_pb2_grpc as api_grpc
 
 FICHIERS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
             "/trois.js": ("trois.js", "text/javascript"), "/visuels.js": ("visuels.js", "text/javascript"), "/modeles3d.js": ("modeles3d.js", "text/javascript"), "/vaisseau.js": ("vaisseau.js", "text/javascript"),
-            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
+            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/veille.webm": ("veille.webm", "video/webm"), "/vol.js": ("vol.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
             "/vaisseaux.json": ("vaisseaux.json", "application/json"), "/bio.js": ("bio.js", "text/javascript"), "/carte.js": ("carte.js", "text/javascript"), "/carte.json": ("carte.json", "application/json")}
 BASE_DISTANTE = "https://api.starcitizen-api.com"
 # Lecture seule : les seules routes d'écriture du service (DELETE /v2/me) suppriment le compte.
@@ -86,6 +87,8 @@ class Liaison:
         return (("authorization", "Bearer " + self.phrase),)
 
     def _etat(self, phase, code=None):
+        if (phase, code) != (self.phase, self.code):
+            traces.noter("liaison", phase + (f" ({code})" if code else ""))
         with self.cond:
             self.phase, self.code = phase, code
             if phase != "direct":
@@ -150,6 +153,9 @@ class Liaison:
         t = MessageToDict(msg, preserving_proto_field_name=True, always_print_fields_with_no_presence=True)
         # Le jeu n'envoie les détails du contrat qu'une fois par révision : on garde les derniers.
         c = t.get("actor", {}).get("state", {}).get("tracked_contract")
+        if self.phase != "direct":
+            traces.noter("liaison", "direct")
+        traces.trame(t)
         with self.cond:
             if c:
                 if "details" in c:
@@ -375,7 +381,7 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
 
     class Page(BaseHTTPRequestHandler):
         protocol_version = "HTTP/1.1"
-        interdites, pause = frozenset(), 0
+        interdites, pause, appareil = frozenset(), 0, "pc"
 
         def vivant(self):
             return True
@@ -437,6 +443,8 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                 self.envoyer(200, visuels.etat())
             elif u.path == "/api/mobile" and mobile:
                 self.envoyer(200, mobile.etat())
+            elif u.path == "/api/journal":
+                self.envoyer(200, {"texte": traces.lire()})
             elif u.path == "/api/actions":
                 self.envoyer(200, liaison.actions())
             elif u.path == "/api/base":
@@ -506,6 +514,10 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                     return self.envoyer(200, donnees.lancer())
                 elif self.path == "/api/photos":
                     return self.envoyer(200, visuels.lancer())
+                elif self.path == "/api/trace":
+                    if not isinstance(d.get("texte"), str):
+                        raise ValueError
+                    traces.page(d["texte"], self.appareil)
                 elif self.path == "/api/quitter":
                     self.close_connection = True
                     self.envoyer(200, {"ok": True})
@@ -519,7 +531,9 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                         raise ValueError
                     if d["nom"] in self.interdites:
                         return self.envoyer(403, {"erreur": "INTERDIT"})
-                    return self.envoyer(200, liaison.declencher(d["nom"], m))
+                    r = liaison.declencher(d["nom"], m)
+                    traces.noter("commande", f"{d['nom']}{f' maintien {m} ms' if m else ''} depuis {self.appareil} : {r.get('erreur') or str(r.get('status', '')).replace('TRIGGER_GAME_ACTION_STATUS_', '')} {r.get('message') or r.get('detail') or ''}".strip())
+                    return self.envoyer(200, r)
                 else:
                     return self.envoyer(404, {"erreur": "INCONNU"})
                 self.envoyer(200, {"ok": True})
@@ -531,6 +545,13 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
         daemon_threads = True
         request_queue_size = 64  # une page demande une quinzaine de fichiers d'un coup
         allow_reuse_address = False  # sous Windows, True laisserait deux serveurs prendre le même port
+
+        def handle_error(self, request, client_address):
+            """Une page fermée ou rechargée coupe sa connexion : ce n'est pas une erreur à afficher."""
+            e = sys.exc_info()[1]
+            if not isinstance(e, ConnectionError):
+                traces.noter("erreur", f"{type(e).__name__} : {e}")
+                super().handle_error(request, client_address)
 
     if mobile:
         reduite = page_mobile(Page, mobile, liaison, demo, ICI / "web", lambda nom: page(nom, langue))
@@ -558,11 +579,14 @@ def main():
     a.add_argument("--sans-log", action="store_true", help="ne lit pas Game.log : ni équipement ni contrats affichés")
     a.add_argument("--wifi-adresse", help="adresse du PC pour l'accès téléphone, si celle trouvée ne convient pas")
     a.add_argument("--sans-navigateur", action="store_true")
+    a.add_argument("--bavard", action="store_true", help="affiche aussi le journal technique dans la console")
     o = a.parse_args()
     if sys.stdout:  # absente dans l'exécutable, qui n'a pas de console
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     else:
         sys.stdout = sys.stderr = open(os.devnull, "w", encoding="utf-8")
+    traces.ouvrir(None if o.demo else DONNEES, o.bavard)
+    traces.noter("demarrage", f"version {VERSION}, Windows {sys.getwindowsversion().build}, port {o.port}{', démo' if o.demo else ''}")
     secrets, port_jeu = Secrets(None if o.demo else DONNEES / "secrets.dat"), o.jeu
     if o.demo:
         from faux_jeu import demarrer
@@ -576,6 +600,7 @@ def main():
         liaison.equiper([decrire(noms, p, c) for p, c in EQUIPEMENT])
     elif not o.sans_log:
         log = o.log or trouver_log()
+        traces.noter("demarrage", f"Game.log : {log or 'introuvable'}")
         if log:
             threading.Thread(target=Equipement(log, liaison.equiper, Contrats(liaison.noter_contrats)).boucle, daemon=True).start()
         else:

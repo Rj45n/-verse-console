@@ -109,3 +109,17 @@ svg text{fill:var(--texte);font-family:inherit}svg .d{fill:var(--doux)}
 #donnees-absentes:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 20px;border-bottom:1px solid var(--trait);background:color-mix(in oklab,var(--t) 12%,#07101a)}#donnees-absentes p{margin:0}
 .langue{float:right;margin-left:16px}.langue select{padding:4px 8px;min-height:0}
 .touche b{hyphens:auto;overflow-wrap:anywhere;min-width:0}
+
+.pu-chiffres small{color:var(--doux);font-size:14px}.pu-chiffres small:empty{display:none}
+#vols{margin-top:34px}#vols .outils{margin-bottom:6px}#vols .outils h2{flex:1;margin:0}#vols button{padding:4px 12px;min-height:0}
+.vol{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:14px;align-items:center;padding:8px 0;border-top:1px solid var(--trait)}.vol div{display:flex;flex-direction:column;min-width:0}.vol div:last-child{text-align:right;font-variant-numeric:tabular-nums}.vol span{color:var(--doux)}
+.note{font-size:24px;font-stretch:75%;text-align:center;color:var(--doux)}.nA,.nB{color:var(--t)}.nC{color:var(--alerte)}.nD{color:var(--danger)}
+
+#depart{position:fixed;top:0;left:0;right:0;bottom:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center;background:#050a10f5}#depart button{min-height:64px;padding:12px 34px;font-size:20px}#depart .fort{min-height:96px;font-size:26px}#depart video{display:none}
+/* Sous la page, mais plein cadre : trop petite, la vidéo ne garderait pas l'écran allumé */
+body>#veille{position:fixed;top:0;left:0;width:100vw;height:100vh;object-fit:fill;z-index:-1;opacity:.01;pointer-events:none}
+.mobile #pu-plein{padding:5px 12px;min-height:36px;font-size:14px;margin-left:auto}.mobile #pu-plein+#quitter+#liaison{margin-left:0}
+
+#jt-texte{max-height:52vh;overflow:auto;margin:0;padding:12px;background:#050a10;border:1px solid var(--trait);font:12px/1.5 Consolas,monospace;white-space:pre-wrap;overflow-wrap:anywhere;user-select:text}#dlg-journal{width:min(900px,calc(100vw - 30px))}#journal-voir{float:right;margin-left:16px;padding:4px 10px;min-height:0}
+#bo-liste{max-height:44vh;overflow:auto}.bo-rang{display:grid;grid-template-columns:minmax(0,1fr) auto auto auto;gap:6px;align-items:center;padding:4px 0;border-top:1px solid var(--trait)}.bo-rang button{min-width:46px;min-height:44px;padding:0}.bo-rang.absent span{opacity:.45}
+#pu-evts{max-height:300px;overflow:auto}#pu-evts .grave b{color:var(--danger)}#vo-bilan{margin:0 0 6px}#vo-bilan:empty{display:none}

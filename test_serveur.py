@@ -1,4 +1,4 @@
-import http.client, json, tempfile, threading, time, unittest
+import contextlib, http.client, io, json, tempfile, threading, time, unittest
 from pathlib import Path
 import donnees, serveur, faux_jeu
 
@@ -95,6 +95,11 @@ class Tests(unittest.TestCase):
             self.assertEqual(len(l), 4, l); self.assertTrue(all(l), l)
             self.assertEqual(len({tuple(sorted(re.findall(r"\{\d\}", x))) for x in l}), 1, l)
 
+    def test_scripts_servis(self):
+        import re
+        for n in re.findall(r'<script src="([^"]+)"', (serveur.ICI / "web" / "index.html").read_text("utf-8")):
+            self.assertEqual(self.req("GET", "/" + n, X_Console=None)[0], 200, n)
+
     def test_donnees_absentes(self):
         garde, donnees.DOSSIER = donnees.DOSSIER, Path(self.tmp.name) / "vide"
         try:
@@ -173,6 +178,21 @@ class Tests(unittest.TestCase):
         self.addCleanup(self.mobile.fermer)
         return json.loads(self.req("POST", "/api/mobile", {"ouvrir": True})[1])["code"]
 
+    def test_journal_technique(self):
+        import traces
+        lire = lambda: json.loads(self.req("GET", "/api/journal")[1])["texte"]
+        self.connecter(); self.req("POST", "/api/action", {"nom": "v_lights"})
+        self.assertEqual(self.req("POST", "/api/trace", {"texte": "erreur\nPiloteDemo " + str(Path.home()) + "x" * 900})[0], 200)
+        self.assertEqual(self.req("POST", "/api/trace", {"texte": 3})[0], 400)
+        j = lire(); self.assertIn("v_lights depuis pc : OK", j); self.assertIn("vaisseau=DRAK_Cutlass_Black", j); self.assertIn("erreur [pseudo] %USERPROFILE%", j)
+        for secret in ("PiloteDemo", str(Path.home()), "1284500", "Daymar", "Hurston"): self.assertNotIn(secret, j)
+        self.assertTrue(all(len(l) < 440 for l in j.split("\n")))
+        for _ in range(80): traces.page("boucle", "pc")
+        self.assertLessEqual(lire().count("boucle"), 60)
+        code = self.ouvrir(); self.mob("POST", "/api/code", {"code": code}); c = self.cookie.split(";")[0]
+        self.assertEqual(self.mob("GET", "/api/journal", Cookie=c)[0], 403)
+        self.assertEqual(self.mob("POST", "/api/trace", {"texte": "x"})[0], 401)
+
     def test_mobile_ferme_par_defaut(self):
         self.assertFalse(json.loads(self.req("GET", "/api/mobile")[1])["actif"])
         with self.assertRaises(OSError): self.mob("GET", "/")
@@ -215,6 +235,16 @@ class Tests(unittest.TestCase):
             self.assertEqual(serveur.interroger_base(c, "k")[0], 400, c)
         for c in ("/v2/users/a%20b/profile", "/v2/starmap/systems/by-name/Stanton", "/v2/ships", "/v2/versions"):
             self.assertTrue(serveur.CHEMIN_DISTANT.match(c), c)
+
+    def test_page_fermee_sans_erreur(self):
+        def essai(panne):
+            sortie = io.StringIO()
+            with contextlib.redirect_stderr(sortie):
+                try: raise panne
+                except Exception: self.web.handle_error(None, ("127.0.0.1", 1))
+            return sortie.getvalue()
+        self.assertEqual(essai(ConnectionResetError(10054, "coupée")), "")
+        self.assertIn("ValueError", essai(ValueError("vraie erreur")))
 
     def test_second_lancement_reconnu(self):
         self.assertTrue(serveur.deja_lancee(self.port, False))

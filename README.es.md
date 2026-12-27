@@ -40,7 +40,14 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
 - **Cabina**: estado de la nave, combustible, alertas y un holograma de la nave que pilotas. Las opciones con borde continuo se pueden pulsar y envían una orden por clic. Las de borde punteado son solo indicadores. Cortar la energía, los motores o el IFCS pide un segundo clic.
 - **Mandos**: cifras y botones grandes según la situación (aterrizado, vuelo, quantum, combate, minería, salvamento, escaneo, a pie), revisión antes del despegue, ganancias de la sesión y temporizadores.
 - **Alertas**: misil, casco, escudos, combustible, oxígeno, armisticio, llegada. Con voz si la activas. Nunca envían órdenes.
-- **Teléfono o tableta**: *Teléfono o tableta* en Mandos abre un acceso Wi-Fi protegido por un código de un solo uso. Está cerrado por defecto y se cierra al parar la consola. El dispositivo no ve la frase secreta ni la clave, y no puede eyectarte ni activar la autodestrucción. La conexión no está cifrada: úsala solo en tu propia red.
+- **Pedir ayuda**: en Mandos, copia un mensaje con tu lugar, tu salud y el estado de la nave. Lo pegas tú, por ejemplo en Discord: la consola no envía nada.
+- **Botones a tu gusto**: *Editar los botones* ordena, quita o añade cualquier orden del juego, según la situación. El ajuste se queda en el dispositivo.
+- **Cronología**: alertas, llegadas y aterrizajes, en orden.
+- **Registro técnico**: al final de la página, lo que la consola envió y lo que respondió el juego, para copiarlo en un aviso de fallo. Sin alias, saldo, lugar ni frase secreta. Se queda en este PC (`journal.log`, 600 KB como máximo).
+- **Diario de vuelo**: en Mandos, cada vuelo con su trayecto, duración y nota de aterrizaje, exportable en CSV. A hasta 1 m/s en el contacto, B hasta 2,5, C hasta 5, D por encima, o si el casco sufre daños o el tren está recogido. Se queda en tu navegador.
+- **Reservas**: tiempo antes de quedarte sin hidrógeno, al ritmo de los últimos 90 segundos. Del oxígeno, el juego solo envía el nivel en sangre, no la reserva del traje.
+- **Modo discreto**: al final de la página, oculta tu alias y tu saldo en todas las pantallas, para emitir o compartir capturas.
+- **Teléfono o tableta**: *Teléfono o tableta* en Mandos abre un acceso Wi-Fi protegido por un código de un solo uso. Está cerrado por defecto y se cierra al parar la consola. El dispositivo no ve la frase secreta ni la clave, y no puede eyectarte ni activar la autodestrucción. La conexión no está cifrada: úsala solo en tu propia red. Al primer toque, la página pasa a pantalla completa y mantiene la pantalla encendida.
 - **Tableta Android por USB**: abre el acceso y pulsa *Conectar por USB*. Hace falta la herramienta adb de Google (carpeta `platform-tools` junto al programa).
 - **Miniventana**: los mandos sobre el juego, en Chrome o Edge. Pon el juego en ventana sin bordes.
 - **Mapa**: lugares públicos de Star Citizen Wiki. Tu posición es el lugar que nombra el juego, no unas coordenadas exactas.

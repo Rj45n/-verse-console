@@ -40,7 +40,14 @@ Demo ohne das Spiel: `ConsoleDeBord.exe --demo --port 8643`
 - **Cockpit**: Schiffsstatus, Treibstoff, Warnungen und ein Hologramm des geflogenen Schiffs. Optionen mit durchgezogenem Rahmen sind anklickbar und senden einen Befehl pro Klick. Gepunktete sind nur Anzeigen. Energie, Triebwerke oder IFCS abzuschalten erfordert einen zweiten Klick.
 - **Bedienpult**: Werte und große Tasten passend zur Lage (gelandet, Flug, Quantum, Kampf, Bergbau, Bergung, Scan, zu Fuß), Check vor dem Start, Einnahmen der Sitzung und Timer.
 - **Warnungen**: Rakete, Hülle, Schilde, Treibstoff, Sauerstoff, Waffenstillstandszone, Ankunft. Auf Wunsch mit Sprachausgabe. Sie senden nie einen Befehl.
-- **Smartphone oder Tablet**: *Smartphone oder Tablet* im Bedienpult öffnet einen WLAN-Zugang mit Einmalcode. Er ist standardmäßig aus und schließt sich mit der Konsole. Das Gerät sieht weder Passphrase noch Schlüssel und kann weder den Schleudersitz noch die Selbstzerstörung auslösen. Die Verbindung ist nicht verschlüsselt, nutze sie nur im eigenen Netz.
+- **Hilferuf**: im Bedienpult, kopiert eine Nachricht mit Ort, Gesundheit und Schiffszustand. Du fügst sie selbst ein, zum Beispiel in Discord: Die Konsole sendet nichts.
+- **Eigene Tasten**: *Tasten anpassen* sortiert, entfernt oder ergänzt jeden Spielbefehl, je nach Situation. Die Einstellung bleibt auf dem Gerät.
+- **Spielverlauf**: Warnungen, Ankünfte und Landungen der Reihe nach.
+- **Technisches Protokoll**: unten auf der Seite, was die Konsole gesendet und das Spiel geantwortet hat, zum Kopieren in eine Fehlermeldung. Ohne Handle, Guthaben, Ort oder Passphrase. Es bleibt auf diesem PC (`journal.log`, höchstens 600 KB).
+- **Flugbuch**: im Bedienpult, jeder Flug mit Strecke, Dauer und Landenote, als CSV exportierbar. A bis 1 m/s beim Aufsetzen, B bis 2,5, C bis 5, D darüber oder bei Rumpfschaden oder eingefahrenem Fahrwerk. Es bleibt in deinem Browser.
+- **Reserven**: Zeit, bis der Wasserstoff leer ist, nach dem Verbrauch der letzten 90 Sekunden. Beim Sauerstoff sendet das Spiel nur den Wert im Blut, nicht den Vorrat des Anzugs.
+- **Diskreter Modus**: unten auf der Seite, verbirgt Handle und Guthaben auf allen Bildschirmen, zum Streamen oder Teilen von Screenshots.
+- **Smartphone oder Tablet**: *Smartphone oder Tablet* im Bedienpult öffnet einen WLAN-Zugang mit Einmalcode. Er ist standardmäßig aus und schließt sich mit der Konsole. Das Gerät sieht weder Passphrase noch Schlüssel und kann weder den Schleudersitz noch die Selbstzerstörung auslösen. Die Verbindung ist nicht verschlüsselt, nutze sie nur im eigenen Netz. Beim ersten Tippen wechselt die Seite ins Vollbild und hält den Bildschirm an.
 - **Android-Tablet per USB**: Zugang öffnen, dann *Per USB verbinden* klicken. Nötig ist Googles adb-Werkzeug (Ordner `platform-tools` neben dem Programm).
 - **Mini-Fenster**: das Bedienpult über dem Spiel, in Chrome oder Edge. Das Spiel im randlosen Fenstermodus starten.
 - **Karte**: öffentliche Orte aus dem Star Citizen Wiki. Die Position ist der vom Spiel genannte Ort, keine genaue Koordinate.

@@ -35,7 +35,14 @@ Gratuit et non officiel, à usage personnel et non commercial. Il lit `GameTelem
 - **Langue** : lue dans le `user.cfg` du jeu, jamais modifié. Vous pouvez aussi la choisir en bas de la page. Les noms de missions et de lieux restent en anglais.
 - **Pupitre** : chiffres et gros boutons selon la situation (posé, vol, saut, combat, minage, récupération, scan, à pied), contrôle avant décollage, gains de la session et minuteries. Un clic envoie une seule commande.
 - **Alertes** : missile, coque, boucliers, carburant, oxygène, armistice, arrivée. Affichées sur tous les écrans, dites à voix haute si vous activez la voix. Elles n'envoient jamais de commande.
-- **Téléphone ou tablette** : dans le Pupitre, *Téléphone ou tablette* ouvre un accès par Wi-Fi, protégé par un code à usage unique. Fermé par défaut, et refermé à chaque arrêt de la console. L'appareil ne voit ni la phrase secrète ni la clé, et ne peut ni s'éjecter ni lancer l'autodestruction. Les échanges ne sont pas chiffrés : réservez-le à votre réseau.
+- **Appel à l'aide** : dans le Pupitre, copie un message avec votre lieu, votre santé et l'état du vaisseau. Vous le collez vous-même, par exemple dans Discord : la console n'envoie rien.
+- **Boutons au choix** : *Modifier les boutons* range, retire ou ajoute n'importe quelle commande du jeu, situation par situation. Le réglage reste sur l'appareil.
+- **Fil de la partie** : alertes, arrivées et atterrissages, dans l'ordre.
+- **Journal technique** : en bas de page, ce que la console a envoyé et ce que le jeu a répondu, à copier dans un signalement de bug. Sans pseudo, solde, lieu ni phrase secrète. Il reste sur ce PC (`journal.log`, 600 Ko au plus).
+- **Journal de vol** : dans le Pupitre, chaque vol avec son trajet, sa durée et la note de l'atterrissage, exportable en CSV. A jusqu'à 1 m/s au contact, B jusqu'à 2,5, C jusqu'à 5, D au-delà, ou si la coque est touchée ou le train rentré. Il reste dans votre navigateur.
+- **Réserves** : temps avant de manquer d'hydrogène, au rythme des 90 dernières secondes. Pour l'oxygène, le jeu ne transmet que celui du sang, pas la réserve de la combinaison.
+- **Mode discret** : en bas de page, cache votre pseudo et votre solde sur tous les écrans, pour diffuser ou partager une capture.
+- **Téléphone ou tablette** : dans le Pupitre, *Téléphone ou tablette* ouvre un accès par Wi-Fi, protégé par un code à usage unique. Fermé par défaut, et refermé à chaque arrêt de la console. L'appareil ne voit ni la phrase secrète ni la clé, et ne peut ni s'éjecter ni lancer l'autodestruction. Les échanges ne sont pas chiffrés : réservez-le à votre réseau. Au premier appui, la page passe en plein écran et garde l'écran allumé.
 - **Tablette Android en USB** : ouvrez l'accès, puis cliquez sur *Relier en USB*. Il faut l'outil adb de Google (dossier `platform-tools` à côté du programme).
 - **Mini-fenêtre** : le Pupitre au-dessus du jeu, dans Chrome ou Edge. Mettez le jeu en fenêtré sans bordure.
 - **Carte** : lieux publics du wiki Star Citizen (à télécharger, voir plus haut). La position affichée est celle du lieu nommé par le jeu, pas des coordonnées exactes.
