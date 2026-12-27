@@ -258,6 +258,9 @@ const Jeu = (() => {
     $('mo-ferme').hidden = $('mo-couper').hidden = false; $('mo-ferme').hidden = r.actif; $('mo-ouvert').hidden = $('mo-couper').hidden = !r.actif;
     texte($('mo-adresse'), r.adresse || 'Aucun réseau trouvé, utilisez l\u2019USB'); texte($('mo-usb-adresse'), `http://localhost:${r.port}`); texte($('mo-code'), r.code ? r.code.slice(0, 3) + '\u2009' + r.code.slice(3) : 'Code utilisé ou expiré');
     texte($('mo-etat'), [r.code && `Valable encore ${duree(r.reste)}.`, r.appareils ? `${r.appareils} appareil${r.appareils > 1 ? 's' : ''} relié${r.appareils > 1 ? 's' : ''}.` : 'Aucun appareil relié.'].filter(Boolean).join(' '));
+    const qr = r.adresse && r.code ? `${r.adresse}/#${r.code}` : ''; if ($('mo-qr').dataset.t !== qr) { $('mo-qr').dataset.t = qr; if (qr) dessinerQR($('mo-qr'), qr); else $('mo-qr').setAttribute('hidden', ''); $('mo-qr-aide').hidden = !qr; }
+    $('mo-garder').checked = r.garde; const V = r.visite, il = V && (V.depuis < 60 ? `il y a ${V.depuis} s` : `il y a ${Math.floor(V.depuis / 60)} min`);
+    texte($('mo-visite'), !r.actif ? '' : !V ? 'Aucun appareil n\u2019a encore atteint ce PC. Vérifiez l\u2019adresse, et que l\u2019appareil est sur le même réseau.' : { contact: `Un appareil a atteint ce PC ${il}, sans ouvrir la page.`, https: 'L\u2019appareil a essayé en https. Tapez l\u2019adresse en entier, avec http:// au début.', page: `Un appareil a ouvert la page ${il}. Il attend le code.`, refuse: `Un code faux a été entré ${il}.`, expire: `Un code expiré ou déjà utilisé a été entré ${il}.`, trop: 'Cinq appareils sont déjà reliés. Coupez l\u2019accès, puis rouvrez-le.', relie: `Appareil relié ${il}.` }[V.quoi]);
     texte($('mo-ouvrir'), r.actif ? 'Nouveau code' : 'Ouvrir l\u2019accès'); texte($('mo-erreur'), { PORT: 'Le port est déjà pris par un autre programme.' }[r.erreur] || '');
     texte($('pu-mobile'), r.appareils ? `Téléphone ou tablette (${r.appareils})` : 'Téléphone ou tablette');
   }
@@ -268,7 +271,7 @@ const Jeu = (() => {
     const b = e.currentTarget, m = $('mo-usb-etat'); b.disabled = true; texte(m, 'Liaison en cours\u2026'); let r; try { r = await appel('/api/usb', {}); } catch { r = {}; } b.disabled = false;
     texte(m, r.ok ? 'Tablette reliée. Ouvrez l\u2019adresse ci-dessus sur la tablette.' : { ADB_ABSENT: `Il manque l\u2019outil adb de Google. Téléchargez « SDK Platform-Tools » sur developer.android.com et placez le dossier platform-tools ici : ${r.dossier}`, NON_AUTORISEE: 'Acceptez le débogage USB sur la tablette, puis cliquez à nouveau.', TABLETTE_ABSENTE: 'Tablette introuvable. Vérifiez le câble et le débogage USB.' }[r.erreur] || 'La liaison a échoué. Débranchez la tablette, rebranchez-la et réessayez.');
   };
-  $('mo-ouvrir').onclick = () => demander({ ouvrir: true }); $('mo-couper').onclick = () => demander({ ouvrir: false });
-  return { suivre, maj: () => pupitre(derniere, situation(derniere)), _session: () => session, _actives: () => [...actives.keys()], _vue: vue, _aide: () => appelAide(derniere) };
+  $('mo-ouvrir').onclick = () => demander({ ouvrir: true }); $('mo-couper').onclick = () => demander({ ouvrir: false }); $('mo-garder').onchange = e => demander({ garder: e.target.checked });
+  return { parler, copier, suivre, maj: () => pupitre(derniere, situation(derniere)), _session: () => session, _actives: () => [...actives.keys()], _vue: vue, _aide: () => appelAide(derniere) };
 })();
 window.suivreJeu = Jeu.suivre;

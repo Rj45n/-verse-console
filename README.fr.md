@@ -39,6 +39,12 @@ Gratuit et non officiel, à usage personnel et non commercial. Il lit `GameTelem
 - **Boutons au choix** : *Modifier les boutons* range, retire ou ajoute n'importe quelle commande du jeu, situation par situation. Le réglage reste sur l'appareil.
 - **Fil de la partie** : alertes, arrivées et atterrissages, dans l'ordre.
 - **Journal technique** : en bas de page, ce que la console a envoyé et ce que le jeu a répondu, à copier dans un signalement de bug. Sans pseudo, solde, lieu ni phrase secrète. Il reste sur ce PC (`journal.log`, 600 Ko au plus).
+- **Équipe** : un code relie les consoles de vos amis. Point de rendez-vous et demande d'aide (« Secourir » ouvre la carte sur le lieu), fiche d'opération avec rôles et liste à cocher, départ synchronisé, partage du butin.
+  - Les messages sont chiffrés (AES-256) avec le code d'équipe et passent par le relais public [ntfy.sh](https://ntfy.sh), qui voit votre adresse IP mais pas le contenu, et les garde 12 heures. Il n'est contacté que si vous créez ou rejoignez une équipe. `--relais https://…` utilise votre propre serveur ntfy, le même pour tous.
+  - Seul ce que vous saisissez est envoyé, jamais la télémétrie. Toute personne qui a le code peut lire et écrire dans l'équipe.
+- **Commerce** : meilleurs trajets selon votre soute et votre budget, où vendre et où acheter. Prix relevés par la communauté [UEX](https://uexcorp.space), téléchargés en entier quand vous cliquez, puis calculés sur ce PC.
+- **Affichage pour OBS** : vitesse, hauteur, boucliers, coque et hydrogène pour vos directs, sans pseudo, solde ni lieu.
+- **Tablette plus simple** : un QR code remplace l'adresse et le code, et l'accès peut être gardé au prochain démarrage (désactivé par défaut).
 - **Journal de vol** : dans le Pupitre, chaque vol avec son trajet, sa durée et la note de l'atterrissage, exportable en CSV. A jusqu'à 1 m/s au contact, B jusqu'à 2,5, C jusqu'à 5, D au-delà, ou si la coque est touchée ou le train rentré. Il reste dans votre navigateur.
 - **Réserves** : temps avant de manquer d'hydrogène, au rythme des 90 dernières secondes. Pour l'oxygène, le jeu ne transmet que celui du sang, pas la réserve de la combinaison.
 - **Mode discret** : en bas de page, cache votre pseudo et votre solde sur tous les écrans, pour diffuser ou partager une capture.

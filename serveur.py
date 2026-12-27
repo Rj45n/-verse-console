@@ -13,7 +13,9 @@ sys.path.insert(0, str(ICI / "gen"))
 import grpc
 from google.protobuf.json_format import MessageToDict
 import donnees
+import prix
 import traces
+from equipe import RELAIS, Equipe, Refus
 import visuels
 from bureau import ouvrir, prevenir, relier_usb
 from langue import langue_jeu, message
@@ -23,7 +25,7 @@ from sc.game.telemetry.v1 import api_pb2 as api, api_pb2_grpc as api_grpc
 
 FICHIERS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
             "/trois.js": ("trois.js", "text/javascript"), "/visuels.js": ("visuels.js", "text/javascript"), "/modeles3d.js": ("modeles3d.js", "text/javascript"), "/vaisseau.js": ("vaisseau.js", "text/javascript"),
-            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/veille.webm": ("veille.webm", "video/webm"), "/vol.js": ("vol.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
+            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/veille.webm": ("veille.webm", "video/webm"), "/vol.js": ("vol.js", "text/javascript"), "/equipe.js": ("equipe.js", "text/javascript"), "/commerce.js": ("commerce.js", "text/javascript"), "/qr.js": ("qr.js", "text/javascript"), "/obs": ("obs.html", "text/html"), "/obs.js": ("obs.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
             "/vaisseaux.json": ("vaisseaux.json", "application/json"), "/bio.js": ("bio.js", "text/javascript"), "/carte.js": ("carte.js", "text/javascript"), "/carte.json": ("carte.json", "application/json")}
 BASE_DISTANTE = "https://api.starcitizen-api.com"
 # Lecture seule : les seules routes d'écriture du service (DELETE /v2/me) suppriment le compte.
@@ -80,7 +82,7 @@ class Liaison:
         self.phase, self.code, self.trame, self.contrat = "arret", None, None, None
         self.version, self.generation, self.evenements, self.n_evt = 0, 0, [], 0
         self.phrase, self.canal, self.stub = "", None, None
-        self.equipement, self.contrats = [], []
+        self.equipement, self.contrats, self.equipe = [], [], None
 
     @property
     def meta(self):
@@ -93,6 +95,12 @@ class Liaison:
             self.phase, self.code = phase, code
             if phase != "direct":
                 self.trame = None
+            self.version += 1
+            self.cond.notify_all()
+
+    def reveiller(self):
+        """L'équipe a changé : les pages ouvertes sont prévenues, même sans le jeu."""
+        with self.cond:
             self.version += 1
             self.cond.notify_all()
 
@@ -172,7 +180,10 @@ class Liaison:
     def attendre(self, vue):
         with self.cond:
             self.cond.wait_for(lambda: self.version != vue, timeout=10)
-            return self.version, {"phase": self.phase, "code": self.code, "adresse": self.adresse, "trame": self.trame, "evenements": self.evenements, "equipement": self.equipement, "contrats": self.contrats}
+            version = self.version
+        groupe = {"equipe": self.equipe.vue()} if self.equipe else {}  # hors du verrou : l'équipe prend le sien puis celui-ci
+        with self.cond:
+            return version, {**groupe, "phase": self.phase, "code": self.code, "adresse": self.adresse, "trame": self.trame, "evenements": self.evenements, "equipement": self.equipement, "contrats": self.contrats}
 
     def _appel(self, methode, requete):
         stub = self.stub
@@ -439,6 +450,8 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                 self.envoyer(200, {"demo": demo, "phrase": bool(secrets.lire("phrase")), "cle": bool(secrets.lire("cle")), "version": VERSION, "langue": langue()})
             elif u.path == "/api/donnees":
                 self.envoyer(200, donnees.etat())
+            elif u.path == "/api/prix":
+                self.envoyer(200, prix.etat())
             elif u.path == "/api/photos":
                 self.envoyer(200, visuels.etat())
             elif u.path == "/api/mobile" and mobile:
@@ -512,6 +525,8 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                     return self.envoyer(200, relier_usb(mobile.port))
                 elif self.path == "/api/donnees":
                     return self.envoyer(200, donnees.lancer())
+                elif self.path == "/api/prix":
+                    return self.envoyer(200, prix.actualiser())
                 elif self.path == "/api/photos":
                     return self.envoyer(200, visuels.lancer())
                 elif self.path == "/api/trace":
@@ -524,7 +539,22 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                     threading.Thread(target=self.server.shutdown, daemon=True).start()
                     return
                 elif self.path == "/api/mobile" and mobile:
+                    if isinstance(d.get("garder"), bool):
+                        return self.envoyer(200, mobile.memoriser(d["garder"]))
                     return self.envoyer(200, mobile.ouvrir() if d.get("ouvrir") else mobile.fermer())
+                elif self.path == "/api/equipe" and liaison.equipe:
+                    e, geste = liaison.equipe, d.get("geste")
+                    if geste in ("entrer", "quitter") and self.appareil != "pc":
+                        return self.envoyer(403, {"erreur": "INTERDIT"})
+                    try:
+                        if geste == "entrer":
+                            e.entrer(d.get("code"), d.get("nom"), d.get("role", ""))
+                        elif geste == "quitter":
+                            e.quitter()
+                        else:
+                            e.agir(geste, d.get("d"))
+                    except Refus as r:
+                        return self.envoyer(409, {"erreur": str(r)})
                 elif self.path == "/api/action":
                     m = int(d.get("maintien") or 0)
                     if not isinstance(d.get("nom"), str) or not 0 <= m <= 10000:
@@ -578,6 +608,7 @@ def main():
     a.add_argument("--log", type=Path, help="chemin de Game.log, s'il n'est pas trouvé tout seul")
     a.add_argument("--sans-log", action="store_true", help="ne lit pas Game.log : ni équipement ni contrats affichés")
     a.add_argument("--wifi-adresse", help="adresse du PC pour l'accès téléphone, si celle trouvée ne convient pas")
+    a.add_argument("--relais", default=RELAIS, help="serveur ntfy utilisé par l'équipe, le même pour tous")
     a.add_argument("--sans-navigateur", action="store_true")
     a.add_argument("--bavard", action="store_true", help="affiche aussi le journal technique dans la console")
     o = a.parse_args()
@@ -593,6 +624,11 @@ def main():
         faux, port_jeu = demarrer("demo")
         secrets.definir("phrase", "demo", False)
     liaison = Liaison(f"127.0.0.1:{port_jeu}")
+    relais = o.relais
+    if o.demo and relais == RELAIS:  # la démo ne contacte personne
+        from faux_relais import demarrer as demarrer_relais
+        relais = demarrer_relais()[1]
+    liaison.equipe = Equipe(liaison.reveiller, secrets, relais)
     if o.demo:
         from faux_jeu import CONTRATS, EQUIPEMENT
         liaison.noter_contrats(CONTRATS)
@@ -605,8 +641,9 @@ def main():
             threading.Thread(target=Equipement(log, liaison.equiper, Contrats(liaison.noter_contrats)).boucle, daemon=True).start()
         else:
             print("Game.log introuvable : l'équipement ne sera pas affiché. Indiquez-le avec --log.")
+    mobile = Mobile(o.port + 8, o.wifi_adresse, secrets)
     try:
-        web = fabriquer(liaison, secrets, o.port, o.demo, Mobile(o.port + 8, o.wifi_adresse), lambda: langue_jeu(o.log or trouver_log()))
+        web = fabriquer(liaison, secrets, o.port, o.demo, mobile, lambda: langue_jeu(o.log or trouver_log()))
     except OSError:
         autre = deja_lancee(o.port, o.demo)
         if autre == VERSION:
@@ -619,6 +656,8 @@ def main():
         sys.exit(1)
     if secrets.lire("phrase"):
         liaison.connecter(secrets.lire("phrase"))
+    threading.Thread(target=mobile.reprendre, daemon=True).start()
+    threading.Thread(target=liaison.equipe.reprendre, daemon=True).start()
     adresse = f"http://127.0.0.1:{o.port}"
     print(f"Console prête : {adresse}\nPour l'arrêter : bouton Quitter de l'interface.", flush=True)
     if not o.sans_navigateur:

@@ -304,6 +304,8 @@ if (!mobile) { let attendu = false; const suivi = async lance => { let r; try { 
 if (!mobile) { let vues = -1; const photos = async lance => { let r; try { r = await appel('/api/photos', lance === true ? {} : undefined); } catch { return; } if (!r.total) return; const reste = r.total - r.presentes; $('photos').hidden = !reste && !r.en_cours; $('photos-lancer').hidden = r.en_cours; $('photos-etat').textContent = r.en_cours ? `Photos : ${r.presentes} sur ${r.total}` : `${reste} photos de vaisseaux et d\u2019équipement à télécharger (240 Mo au total, depuis starcitizen.tools).`; if (r.en_cours) setTimeout(photos, 2000); else if (vues >= 0 && r.presentes > vues) location.reload(); if (vues < 0 && r.en_cours) vues = r.presentes; }; $('photos-lancer').onclick = () => photos(true); photos(); }
 $('journal-voir').onclick = async () => { let r; try { r = await appel('/api/journal'); } catch { r = { texte: '' }; } $('jt-texte').textContent = r.texte; $('dlg-journal').showModal(); $('jt-texte').scrollTop = 1e9; };
 $('jt-copier').onclick = async e => { const b = e.target; try { await navigator.clipboard.writeText($('jt-texte').textContent); b.textContent = 'Copié'; } catch { b.textContent = 'Copie refusée'; } setTimeout(() => b.textContent = 'Copier', 1500); };
+$('obs-voir').onclick = () => { $('ob-adresse').textContent = `http://127.0.0.1:${location.port}/obs`; $('dlg-obs').showModal(); };
+$('ob-copier').onclick = async e => { const b = e.target; b.textContent = await Jeu.copier($('ob-adresse').textContent) ? 'Copié' : 'Copie refusée'; setTimeout(() => b.textContent = 'Copier', 1500); };
 $('liaison').onclick = () => $('dlg-jeu').showModal(); $('cle-base').onclick = () => $('dlg-cle').showModal();
 const connecter = async () => {
   const phrase = $('phrase').value.trim(), r = await appel('/api/connecter', { phrase, garder: $('garder-phrase').checked }).catch(() => ({ erreur: 1 }));
@@ -323,7 +325,7 @@ function dessiner() {
   const b = $('liaison'); b.dataset.phase = etat.phase;
   b.lastElementChild.textContent = { arret: 'Connecter le jeu', connexion: 'Connexion…', direct: demo ? 'Démonstration' : 'En direct', attente: 'Jeu injoignable', refus: 'Phrase refusée', console: 'Console arrêtée' }[etat.phase];
   entete(etat.trame);
-  if (ecran === 'donnees') { if (performance.now() - dernierBrut > 200) { dernierBrut = performance.now(); donnees(etat.trame); } } else if (ecran === 'cockpit') cockpit(etat.trame, etat.evenements); else if (ecran === 'carte') Carte.ouvrir(); else if (ecran === 'pilote') Bio.maj(etat.trame, etat.equipement || []); else if (ecran === 'missions') Missions.maj(etat); else if (ecran === 'pupitre') Jeu.maj();
+  if (ecran === 'donnees') { if (performance.now() - dernierBrut > 200) { dernierBrut = performance.now(); donnees(etat.trame); } } else if (ecran === 'cockpit') cockpit(etat.trame, etat.evenements); else if (ecran === 'carte') Carte.ouvrir(); else if (ecran === 'pilote') Bio.maj(etat.trame, etat.equipement || []); else if (ecran === 'missions') Missions.maj(etat); else if (ecran === 'pupitre') Jeu.maj(); else if (ecran === 'commerce') Commerce.ouvrir();
 }
 /* Bascule entre vaisseau et personnage, une fois le changement stable. Un autre écran ouvert n'est jamais quitté. */
 let dernier = null, aBord = null, essai = null, depuis = 0;
@@ -337,7 +339,7 @@ function masquer(e) { if (!e || !memoire.discret) return; Object.defineProperty(
 $('discret').checked = !!memoire.discret; $('discret').onchange = e => { memoire.discret = e.target.checked; garder(); masquer(etat.trame?.actor?.state); dessiner(); };
 addEventListener('storage', e => { if (e.key !== 'console') return; try { memoire.discret = !!JSON.parse(e.newValue || '{}').discret; } catch {} $('discret').checked = memoire.discret; });
 function recevoir(n) {
-  masquer(n.trame?.actor?.state); const avant = etat.phase; etat = n; const vu = n.trame?.vehicle?.state; if (vu) dernier = { nom: vu.name, sante: vu.health, t: Date.now() }; Carte.suivre(n.trame); basculer(n.trame); window.suivreJeu?.(n);
+  masquer(n.trame?.actor?.state); const avant = etat.phase; etat = n; const vu = n.trame?.vehicle?.state; if (vu) dernier = { nom: vu.name, sante: vu.health, t: Date.now() }; Carte.suivre(n.trame); basculer(n.trame); window.suivreJeu?.(n); window.suivreEquipe?.(n.equipe);
   if (n.phase !== avant) {
     if (n.phase === 'direct') { chargerActions(); if (!mobile && !Langue.choix) appel('/api/config').then(c => { if (c.langue && c.langue !== Langue.jeu) location.reload(); }).catch(() => {}); $('dlg-jeu').close(); }
     else if (avant === 'direct') { actions = []; afficherActions(); $('info-actions').textContent = 'Connectez le jeu pour voir les commandes.'; }

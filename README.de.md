@@ -44,6 +44,12 @@ Demo ohne das Spiel: `ConsoleDeBord.exe --demo --port 8643`
 - **Eigene Tasten**: *Tasten anpassen* sortiert, entfernt oder ergänzt jeden Spielbefehl, je nach Situation. Die Einstellung bleibt auf dem Gerät.
 - **Spielverlauf**: Warnungen, Ankünfte und Landungen der Reihe nach.
 - **Technisches Protokoll**: unten auf der Seite, was die Konsole gesendet und das Spiel geantwortet hat, zum Kopieren in eine Fehlermeldung. Ohne Handle, Guthaben, Ort oder Passphrase. Es bleibt auf diesem PC (`journal.log`, höchstens 600 KB).
+- **Team**: Ein Code verbindet die Konsolen deiner Freunde. Treffpunkt und Hilferuf („Zu Hilfe kommen“ öffnet die Karte am Ort), Einsatzplan mit Rollen und Checkliste, gemeinsamer Abflug, Beute teilen.
+  - Nachrichten werden mit dem Teamcode verschlüsselt (AES-256) und laufen über das öffentliche Relais [ntfy.sh](https://ntfy.sh), das deine IP-Adresse, aber nicht den Inhalt sieht und sie 12 Stunden aufbewahrt. Es wird nur kontaktiert, wenn du ein Team erstellst oder ihm beitrittst. `--relais https://…` nutzt deinen eigenen ntfy-Server, denselben für alle.
+  - Nur deine Eingaben werden gesendet, nie die Telemetrie. Wer den Code hat, kann im Team lesen und schreiben.
+- **Handel**: beste Routen für Frachtraum und Budget, wo verkaufen und wo kaufen. Preise der [UEX](https://uexcorp.space)-Community, beim Klick vollständig geladen und auf diesem PC berechnet.
+- **OBS-Anzeige**: Geschwindigkeit, Höhe, Schilde, Hülle und Wasserstoff für Streams, ohne Handle, Guthaben oder Ort.
+- **Einfacher Tablet-Zugang**: Ein QR-Code ersetzt Adresse und Code, und der Zugang kann beim nächsten Start erhalten bleiben (standardmäßig aus).
 - **Flugbuch**: im Bedienpult, jeder Flug mit Strecke, Dauer und Landenote, als CSV exportierbar. A bis 1 m/s beim Aufsetzen, B bis 2,5, C bis 5, D darüber oder bei Rumpfschaden oder eingefahrenem Fahrwerk. Es bleibt in deinem Browser.
 - **Reserven**: Zeit, bis der Wasserstoff leer ist, nach dem Verbrauch der letzten 90 Sekunden. Beim Sauerstoff sendet das Spiel nur den Wert im Blut, nicht den Vorrat des Anzugs.
 - **Diskreter Modus**: unten auf der Seite, verbirgt Handle und Guthaben auf allen Bildschirmen, zum Streamen oder Teilen von Screenshots.

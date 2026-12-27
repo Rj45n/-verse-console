@@ -90,7 +90,7 @@ const Carte = (() => {
     const o = choix || L.find(x => x.sys === systeme && x.type === 'etoile'); if (!o) return;
     const enf = L.filter(x => x.parent === o && x.type !== 'asteroide').sort((a, b) => RANG[a.type] - RANG[b.type] || a.nom.localeCompare(b.nom, 'fr', { numeric: true }));
     $('fiche').replaceChildren(el('h2', {}, o.nom), el('p', {}, NOMS[o.type] + (o.parent && choix ? ', ' : ''), ...(o.parent && choix ? [el('button', { className: 'lien', onclick: () => choisir(o.parent) }, o.parent.nom)] : [])),
-      ...(o.r && o.type !== 'etoile' ? [el('p', {}, 'Rayon ' + dist(o.r))] : []), el('p', { id: 'distance' }),
+      ...(o.r && o.type !== 'etoile' ? [el('p', {}, 'Rayon ' + dist(o.r))] : []), el('p', { id: 'distance' }), ...(choix && window.equipeActive?.() ? [el('button', { onclick: () => Equipe.proposer(o) }, 'Donner rendez-vous ici')] : []),
       ...enf.map(c => el('button', { className: 'lieu', onclick: () => choisir(c) }, el('b', {}, c.nom), el('span', {}, NOMS[c.type]))));
     majDistance();
   }
@@ -124,5 +124,9 @@ const Carte = (() => {
     $('source-carte').textContent = `Lieux publics relevés par le wiki Star Citizen (version ${version}). Les lieux au sol tournent avec leur planète, leur place y est donc indicative.`; suivre(etat.trame); if (!$('carte').hidden) ouvrir();
   }).catch(() => { $('ou').textContent = 'La carte n\u2019est pas encore téléchargée. Utilisez le bouton en haut de la page, sur le PC.'; });
   function ouvrir() { if (!L.length) return; if (!ouverte) { ouverte = true; changer(moi?.sys || 'stanton'); } maj(); }
-  return { suivre, ouvrir, ici: () => present, _etat: () => ({ systeme, moi, dest: dest?.nom, vue: { ...vue }, choix: choix?.nom, suivi, trace: trace.map(o => o.nom) }) };
+  /* Pour l'équipe : retrouver un lieu par son nom */
+  const chercher = q => { const n = norme(q); return n.length < 2 ? [] : L.filter(o => o.n.includes(n)).sort((a, b) => a.n.indexOf(n) - b.n.indexOf(n) || RANG[a.type] - RANG[b.type]).slice(0, 25); };
+  const trouverLieu = (nom, sys) => { const n = norme(nom); return n ? L.find(o => o.n === n && (!sys || o.sys === sys)) : undefined; };
+  const montrer = (nom, sys) => { const o = trouverLieu(nom, sys); if (!o) return false; if (!ouverte) { ouverte = true; changer(o.sys); } suivreMoi(false); requestAnimationFrame(() => choisir(o)); return true; };
+  return { chercher, trouverLieu, montrer, pret: () => L.length > 0, suivre, ouvrir, ici: () => present, _etat: () => ({ systeme, moi, dest: dest?.nom, vue: { ...vue }, choix: choix?.nom, suivi, trace: trace.map(o => o.nom) }) };
 })();

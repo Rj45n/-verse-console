@@ -14,7 +14,9 @@
     <button role="tab" data-ecran="cockpit" aria-selected="true">Cockpit</button>
     <button role="tab" data-ecran="pilote" aria-selected="false">Pilote</button>
     <button role="tab" data-ecran="pupitre" aria-selected="false" hidden>Pupitre</button>
+    <button role="tab" data-ecran="equipe" aria-selected="false">Équipe</button>
     <button role="tab" data-ecran="carte" aria-selected="false">Carte</button>
+    <button role="tab" data-ecran="commerce" aria-selected="false">Commerce</button>
     <button role="tab" data-ecran="missions" aria-selected="false">Missions</button>
     <button role="tab" data-ecran="commandes" aria-selected="false">Commandes</button>
     <button role="tab" data-ecran="donnees" aria-selected="false">Données brutes</button>
@@ -25,6 +27,7 @@
   <button id="liaison" data-phase="arret"><i></i><span>Connecter le jeu</span></button>
 </header>
 <div id="alerte" class="bandeau" role="status" hidden></div>
+<div id="eq-bandeau" class="bandeau" role="status" hidden></div>
 
 <div id="donnees-absentes" role="status" hidden><p id="da-texte"></p><button id="da-lancer">Télécharger les données</button></div>
 <main>
@@ -78,6 +81,36 @@
     </div>
   </section>
 
+  <section id="equipe" role="tabpanel" hidden>
+    <div id="eq-dehors">
+      <h2>Jouer en équipe</h2>
+      <p>Partagez un point de rendez-vous, une fiche d'opération, un départ et le butin avec vos coéquipiers. Chacun a besoin de la console.</p>
+      <label class="champ">Le nom que verront vos coéquipiers <input id="eq-nom" maxlength="24" autocomplete="off"></label>
+      <div class="eq-entree"><div><h2>Créer une équipe</h2><p>Vous obtenez un code à donner à vos amis.</p><button id="eq-creer" class="fort">Créer une équipe</button></div>
+      <form id="eq-rejoindre"><h2>Rejoindre une équipe</h2><label class="champ">Code reçu <input id="eq-code-saisi" maxlength="30" autocomplete="off" spellcheck="false" placeholder="XXXX-XXXX-XXXX-XXXX"></label><button>Rejoindre</button></form></div>
+      <p class="info">Vos messages passent par Internet, par le relais gratuit <b id="eq-relais" data-brut></b>, qui les garde 12 heures. Ils sont chiffrés avant de partir : le relais voit votre adresse IP, mais pas leur contenu. Seul ce que vous saisissez dans cet écran est envoyé, jamais les données du jeu.</p>
+    </div>
+    <div id="eq-dedans" hidden>
+      <div class="outils"><h2>Équipe</h2><span id="eq-etat" class="info" role="status"></span><span>Code <b id="eq-code" data-brut></b></span><button id="eq-copier">Copier</button><button id="eq-quitter">Quitter l'équipe</button></div>
+      <div id="eq-sos-vu"></div>
+      <div class="deux">
+        <div>
+          <div><h2>Point de rendez-vous</h2><div id="eq-rdv-vu"></div>
+            <details><summary>Donner rendez-vous</summary><form id="eq-rdv" class="eq-form"><input name="lieu" list="eq-lieux" maxlength="60" required autocomplete="off" placeholder="Lieu, par exemple Lorville" aria-label="Lieu du rendez-vous"><input name="note" maxlength="140" autocomplete="off" placeholder="Précision, par exemple : hangar 4" aria-label="Précision"><button class="fort">Envoyer</button></form></details>
+            <details><summary>Demander de l'aide</summary><form id="eq-sos" class="eq-form"><input name="lieu" list="eq-lieux" maxlength="60" required autocomplete="off" placeholder="Où êtes-vous ?" aria-label="Où êtes-vous ?"><input name="note" maxlength="140" autocomplete="off" placeholder="Précision, par exemple : blessé, sans vaisseau" aria-label="Précision"><button class="fort">Envoyer</button></form></details><datalist id="eq-lieux"></datalist></div>
+          <div><div class="outils"><h2>Fiche d'opération</h2><span id="eq-fait" class="info"></span></div>
+            <input id="eq-titre" maxlength="60" autocomplete="off" placeholder="Nom de l'opération" aria-label="Nom de l'opération">
+            <div id="eq-taches"></div><form id="eq-ajout" class="eq-form"><input name="texte" maxlength="80" autocomplete="off" placeholder="À vérifier avant le départ" aria-label="À vérifier avant le départ"><button>Ajouter</button></form><button id="eq-modele">Commencer avec une liste type</button></div>
+        </div>
+        <aside>
+          <div><h2>Départ synchronisé</h2><p id="eq-compte" aria-live="off"></p><div id="eq-dans" class="boutons gauche"><button data-min="1">1 min</button><button data-min="2">2 min</button><button data-min="5">5 min</button><button data-min="10">10 min</button></div><button id="eq-stop" hidden>Annuler le départ</button><p class="info">Le même compte à rebours chez tout le monde, à une ou deux secondes près. Chacun lance son saut lui-même.</p></div>
+          <div><h2>Coéquipiers</h2><p id="eq-tous" class="info"></p><div id="eq-membres"></div><div class="eq-moi"><select id="eq-role" aria-label="Votre rôle"></select><button id="eq-pret" aria-pressed="false">Me déclarer prêt</button></div></div>
+          <div><h2>Partage du butin</h2><form id="eq-butin"><label class="champ">Gain total <input name="gain" type="number" min="0" max="1000000000000" step="1" inputmode="numeric" placeholder="0"></label><label class="champ">Frais <input name="frais" type="number" min="0" max="1000000000000" step="1" inputmode="numeric" placeholder="0"></label><label class="champ">Nombre de joueurs <input name="parts" type="number" min="1" max="100" step="1" inputmode="numeric" value="1"></label><div id="eq-parts"></div><button>Montrer à l'équipe</button></form></div>
+        </aside>
+      </div>
+    </div>
+  </section>
+
   <section id="carte" role="tabpanel" hidden>
     <div class="outils">
       <select id="systeme" aria-label="Système stellaire"></select>
@@ -88,6 +121,17 @@
     <p id="ou" class="info" aria-live="polite"></p>
     <div class="deux plan"><canvas id="toile" tabindex="0" role="application" aria-label="Carte du système. Flèches pour se déplacer, plus et moins pour zoomer."></canvas><aside id="fiche"></aside></div>
     <p id="source-carte" class="info"></p>
+  </section>
+
+  <section id="commerce" role="tabpanel" hidden>
+    <div class="outils"><h2>Commerce</h2><span id="co-age" class="info"></span><button id="co-maj">Télécharger les prix</button></div>
+    <p id="co-vide">Téléchargez les prix relevés par la communauté UEX pour trouver où acheter, où vendre et les meilleurs trajets.</p>
+    <div id="co-la" hidden>
+      <form id="co-route" class="co-form"><label class="champ">Soute (SCU) <input name="soute" type="number" min="1" max="100000" value="46" inputmode="numeric"></label><label class="champ">Budget (aUEC) <input name="budget" type="number" min="0" inputmode="numeric" placeholder="Sans limite"></label><label class="champ">Départ dans <select name="sys"></select></label><label class="volume"><input name="meme" type="checkbox" checked> Rester dans le même système</label></form>
+      <div class="deux"><div><h2>Meilleurs trajets</h2><div id="co-trajets"></div></div>
+      <aside><label class="champ">Chercher un produit <input id="co-produit" list="co-produits" autocomplete="off" placeholder="Quartz"></label><datalist id="co-produits"></datalist><div id="co-resultat"></div></aside></div>
+    </div>
+    <p class="info">Prix : <a href="https://uexcorp.space" target="_blank" rel="noreferrer">UEX</a>, relevés par des joueurs, donc indicatifs. La liste entière est téléchargée quand vous cliquez : UEX ne sait ni où vous êtes, ni ce que vous cherchez.</p>
   </section>
 
   <section id="missions" role="tabpanel" hidden>
@@ -136,7 +180,7 @@
 </main>
 <p id="retour" role="status"></p>
 
-<footer><label class="langue">Langue <select id="langue"><option value="">Comme le jeu</option><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option></select></label><label class="langue case" title="Pour diffuser ou partager une capture sans montrer votre compte"><input type="checkbox" id="discret"> Mode discret : cacher mon pseudo et mon solde</label><button id="journal-voir" class="hors-widget">Journal technique</button><span id="photos" hidden><span id="photos-etat"></span> <button id="photos-lancer">Télécharger les photos</button></span> Outil non officiel et indépendant, à usage personnel. Star Citizen est une marque de Cloud Imperium.</footer>
+<footer><label class="langue">Langue <select id="langue"><option value="">Comme le jeu</option><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option></select></label><label class="langue case" title="Pour diffuser ou partager une capture sans montrer votre compte"><input type="checkbox" id="discret"> Mode discret : cacher mon pseudo et mon solde</label><button id="obs-voir" class="hors-widget">Affichage pour OBS</button><button id="journal-voir" class="hors-widget">Journal technique</button><span id="photos" hidden><span id="photos-etat"></span> <button id="photos-lancer">Télécharger les photos</button></span> Outil non officiel et indépendant, à usage personnel. Star Citizen est une marque de Cloud Imperium.</footer>
 
 <dialog id="dlg-jeu"><form method="dialog">
   <h2>Connecter Star Citizen</h2>
@@ -162,9 +206,14 @@
 <dialog id="dlg-mobile"><form method="dialog">
   <h2>Téléphone ou tablette</h2>
   <div id="mo-ferme"><p>Affichez le Pupitre sur un appareil relié à votre Wi-Fi, avec ses boutons. L'accès reste ouvert jusqu'à ce que vous le fermiez ou arrêtiez la console.</p><p class="info">Si Windows demande une autorisation pour ce programme, acceptez-la pour les réseaux privés seulement. N'ouvrez pas cet accès sur un Wi-Fi public ou partagé : les échanges n'y sont pas chiffrés.</p></div>
-  <div id="mo-ouvert" hidden><p>1. Sur l'appareil, ouvrez cette adresse :</p><p id="mo-adresse"></p><p>2. Entrez ce code :</p><p id="mo-code"></p><p id="mo-etat" class="info" role="status"></p><details><summary>Tablette Android branchée en USB</summary><ol><li>Sur la tablette, activez le débogage USB dans les options pour les développeurs, puis branchez-la.</li><li>Cliquez ici, puis acceptez la demande qui s'affiche sur la tablette. <button type="button" id="mo-usb">Relier en USB</button></li><li>Sur la tablette, ouvrez <b id="mo-usb-adresse"></b> et entrez le code.</li></ol><p id="mo-usb-etat" class="info" role="status"></p></details></div>
+  <div id="mo-ouvert" hidden><p>1. Sur l'appareil, ouvrez cette adresse :</p><p id="mo-adresse"></p><p>2. Entrez ce code :</p><p id="mo-code"></p><svg id="mo-qr" role="img" aria-label="QR code" hidden></svg><p id="mo-qr-aide" class="info" hidden>Ou scannez ce QR code : il remplace l'adresse et le code.</p><p id="mo-etat" class="info" role="status"></p><p id="mo-visite" class="info"></p><label class="volume"><input id="mo-garder" type="checkbox"> Garder cet accès et ces appareils au prochain démarrage de la console</label><details><summary>Tablette Android branchée en USB</summary><ol><li>Sur la tablette, activez le débogage USB dans les options pour les développeurs, puis branchez-la.</li><li>Cliquez ici, puis acceptez la demande qui s'affiche sur la tablette. <button type="button" id="mo-usb">Relier en USB</button></li><li>Sur la tablette, ouvrez <b id="mo-usb-adresse"></b> et entrez le code.</li></ol><p id="mo-usb-etat" class="info" role="status"></p></details></div>
   <p id="mo-erreur" class="info err" role="alert"></p>
   <div class="boutons"><button value="fermer">Fermer</button><button type="button" id="mo-couper" hidden>Couper l'accès</button><button type="button" id="mo-ouvrir" class="fort">Ouvrir l'accès</button></div>
+</form></dialog>
+<dialog id="dlg-obs"><form method="dialog">
+  <h2>Affichage pour OBS</h2><p>Montrez votre vitesse, vos boucliers et votre coque pendant un direct. Dans OBS, ajoutez une source Navigateur de 900 × 160 avec cette adresse :</p><p><b id="ob-adresse" data-brut></b></p>
+  <p class="info">Votre pseudo, votre solde et votre lieu n'y apparaissent jamais. OBS doit tourner sur ce PC.</p>
+  <div class="boutons"><button value="fermer">Fermer</button><button type="button" id="ob-copier" class="fort">Copier</button></div>
 </form></dialog>
 <dialog id="dlg-journal"><form method="dialog">
   <h2>Journal technique</h2><p class="info">Ce qu'a fait la console, pour comprendre un bug. Il ne contient ni pseudo, ni solde, ni phrase secrète, et reste sur ce PC. Copiez-le pour l'ajouter à un signalement.</p>
@@ -198,6 +247,9 @@
 <script src="ecran.js"></script>
 <script src="missions.js"></script>
 <script src="vol.js"></script>
+<script src="qr.js"></script>
 <script src="jeu.js"></script>
+<script src="equipe.js"></script>
+<script src="commerce.js"></script>
 </body>
 </html>

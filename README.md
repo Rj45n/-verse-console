@@ -44,6 +44,12 @@ Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 - **Your own buttons**: *Edit the buttons* reorders, removes or adds any game command, for each situation. The setting stays on the device.
 - **Game timeline**: alerts, arrivals and landings, in order.
 - **Technical log**: at the bottom of the page, what the console sent and what the game answered, to copy into a bug report. No handle, balance, location or passphrase. It stays on this PC (`journal.log`, 600 KB at most).
+- **Crew**: one code links your friends' consoles. Meeting point and call for help ("Rescue" opens the map on the place), operation sheet with roles and a checklist, synchronised departure, loot sharing.
+  - Messages are encrypted (AES-256) with the crew code and travel through the public relay [ntfy.sh](https://ntfy.sh), which sees your IP address but not the content, and keeps them for 12 hours. It is contacted only if you create or join a crew. `--relais https://…` uses your own ntfy server, the same for everyone.
+  - Only what you type is sent, never the telemetry. Anyone with the code can read and write in the crew.
+- **Trading**: best routes for your cargo hold and budget, where to sell and where to buy. Prices recorded by the [UEX](https://uexcorp.space) community, downloaded as a whole when you click, then worked out on this PC.
+- **OBS overlay**: speed, height, shields, hull and hydrogen for your streams, without handle, balance or location.
+- **Easier tablet access**: a QR code replaces the address and the code, and the access can be kept for the next start (off by default).
 - **Flight log**: on the Control desk, every flight with its route, duration and landing grade, exportable as CSV. A up to 1 m/s at touchdown, B up to 2.5, C up to 5, D beyond that, or if the hull is damaged or the gear is up. It stays in your browser.
 - **Reserves**: time left before you run out of hydrogen, at the pace of the last 90 seconds. For oxygen, the game only sends the blood level, not the suit's supply.
 - **Discreet mode**: at the bottom of the page, hides your handle and balance on every screen, for streaming or sharing a screenshot.

@@ -44,6 +44,12 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
 - **Botones a tu gusto**: *Editar los botones* ordena, quita o añade cualquier orden del juego, según la situación. El ajuste se queda en el dispositivo.
 - **Cronología**: alertas, llegadas y aterrizajes, en orden.
 - **Registro técnico**: al final de la página, lo que la consola envió y lo que respondió el juego, para copiarlo en un aviso de fallo. Sin alias, saldo, lugar ni frase secreta. Se queda en este PC (`journal.log`, 600 KB como máximo).
+- **Equipo**: un código une las consolas de tus amigos. Punto de encuentro y petición de ayuda («Socorrer» abre el mapa en el lugar), hoja de operación con roles y lista, salida sincronizada, reparto del botín.
+  - Los mensajes se cifran (AES-256) con el código del equipo y pasan por el relé público [ntfy.sh](https://ntfy.sh), que ve tu dirección IP pero no el contenido, y los guarda 12 horas. Solo se contacta si creas un equipo o te unes a uno. `--relais https://…` usa tu propio servidor ntfy, el mismo para todos.
+  - Solo se envía lo que escribes, nunca la telemetría. Quien tenga el código puede leer y escribir en el equipo.
+- **Comercio**: mejores rutas según tu bodega y presupuesto, dónde vender y dónde comprar. Precios de la comunidad [UEX](https://uexcorp.space), descargados enteros al hacer clic y calculados en este PC.
+- **Vista para OBS**: velocidad, altura, escudos, casco e hidrógeno para tus directos, sin alias, saldo ni ubicación.
+- **Tableta más fácil**: un código QR sustituye a la dirección y al código, y el acceso puede conservarse para el próximo arranque (desactivado por defecto).
 - **Diario de vuelo**: en Mandos, cada vuelo con su trayecto, duración y nota de aterrizaje, exportable en CSV. A hasta 1 m/s en el contacto, B hasta 2,5, C hasta 5, D por encima, o si el casco sufre daños o el tren está recogido. Se queda en tu navegador.
 - **Reservas**: tiempo antes de quedarte sin hidrógeno, al ritmo de los últimos 90 segundos. Del oxígeno, el juego solo envía el nivel en sangre, no la reserva del traje.
 - **Modo discreto**: al final de la página, oculta tu alias y tu saldo en todas las pantallas, para emitir o compartir capturas.

@@ -704,4 +704,140 @@ droit|right|rechts|derecho
 Fil de la partie|Game timeline|Spielverlauf|Cronología
 Alertes, arrivées et atterrissages s'inscriront ici.|Alerts, arrivals and landings will be listed here.|Warnungen, Ankünfte und Landungen erscheinen hier.|Aquí aparecerán alertas, llegadas y aterrizajes.
 Vols : {0}. Temps : {1}. Sauts : {2}.|Flights: {0}. Time: {1}. Jumps: {2}.|Flüge: {0}. Zeit: {1}. Sprünge: {2}.|Vuelos: {0}. Tiempo: {1}. Saltos: {2}.
+Équipe|Crew|Team|Equipo
+Jouer en équipe|Play as a crew|Als Team spielen|Jugar en equipo
+Partagez un point de rendez-vous, une fiche d'opération, un départ et le butin avec vos coéquipiers. Chacun a besoin de la console.|Share a meeting point, an operation sheet, a departure and the loot with your crewmates. Everyone needs the console.|Teile Treffpunkt, Einsatzplan, Abflug und Beute mit deinem Team. Jeder braucht die Konsole.|Comparte un punto de encuentro, una hoja de operación, una salida y el botín con tu equipo. Todos necesitan la consola.
+Le nom que verront vos coéquipiers|The name your crewmates will see|Der Name, den dein Team sieht|El nombre que verá tu equipo
+Créer une équipe|Create a crew|Team erstellen|Crear un equipo
+Vous obtenez un code à donner à vos amis.|You get a code to give to your friends.|Du bekommst einen Code für deine Freunde.|Obtienes un código para dar a tus amigos.
+Rejoindre une équipe|Join a crew|Einem Team beitreten|Unirse a un equipo
+Code reçu|Code you received|Erhaltener Code|Código recibido
+Rejoindre|Join|Beitreten|Unirse
+Vos messages passent par Internet, par le relais gratuit|Your messages travel over the Internet, through the free relay|Deine Nachrichten laufen über das Internet, über das kostenlose Relais|Tus mensajes pasan por Internet, por el relé gratuito
+, qui les garde 12 heures. Ils sont chiffrés avant de partir : le relais voit votre adresse IP, mais pas leur contenu. Seul ce que vous saisissez dans cet écran est envoyé, jamais les données du jeu.|, which keeps them for 12 hours. They are encrypted before they leave: the relay sees your IP address, but not their content. Only what you type on this screen is sent, never the game data.|, das sie 12 Stunden aufbewahrt. Sie werden vor dem Senden verschlüsselt: Das Relais sieht deine IP-Adresse, aber nicht den Inhalt. Nur was du hier eingibst, wird gesendet, nie die Spieldaten.|, que los guarda 12 horas. Se cifran antes de salir: el relé ve tu dirección IP, pero no su contenido. Solo se envía lo que escribes en esta pantalla, nunca los datos del juego.
+Code|Code|Code|Código
+Quitter l'équipe|Leave the crew|Team verlassen|Salir del equipo
+Point de rendez-vous|Meeting point|Treffpunkt|Punto de encuentro
+Aucun point de rendez-vous.|No meeting point.|Kein Treffpunkt.|Sin punto de encuentro.
+Donner rendez-vous|Set a meeting point|Treffpunkt setzen|Fijar un punto de encuentro
+Donner rendez-vous ici|Meet here|Hier treffen|Quedar aquí
+Lieu, par exemple Lorville|Place, for example Lorville|Ort, zum Beispiel Lorville|Lugar, por ejemplo Lorville
+Lieu du rendez-vous|Meeting place|Ort des Treffens|Lugar del encuentro
+Précision, par exemple : hangar 4|Detail, for example: hangar 4|Hinweis, zum Beispiel: Hangar 4|Detalle, por ejemplo: hangar 4
+Précision|Detail|Hinweis|Detalle
+Envoyer|Send|Senden|Enviar
+Demander de l'aide|Ask for help|Hilfe anfordern|Pedir ayuda
+Où êtes-vous ?|Where are you?|Wo bist du?|¿Dónde estás?
+Précision, par exemple : blessé, sans vaisseau|Detail, for example: injured, no ship|Hinweis, zum Beispiel: verletzt, kein Schiff|Detalle, por ejemplo: herido, sin nave
+Fiche d'opération|Operation sheet|Einsatzplan|Hoja de operación
+Nom de l'opération|Operation name|Name des Einsatzes|Nombre de la operación
+À vérifier avant le départ|To check before leaving|Vor dem Abflug prüfen|Comprobar antes de salir
+Ajouter|Add|Hinzufügen|Añadir
+Commencer avec une liste type|Start with a standard list|Mit Standardliste beginnen|Empezar con una lista tipo
+Carburant hydrogène et quantum pleins|Hydrogen and quantum fuel full|Wasserstoff und Quantumtreibstoff voll|Hidrógeno y combustible cuántico llenos
+Munitions et missiles|Ammunition and missiles|Munition und Raketen|Munición y misiles
+Matériel médical|Medical supplies|Medizinische Ausrüstung|Material médico
+Casques et oxygène|Helmets and oxygen|Helme und Sauerstoff|Cascos y oxígeno
+Point de réapparition réglé|Respawn point set|Respawnpunkt gesetzt|Punto de reaparición fijado
+Départ synchronisé|Synchronised departure|Gemeinsamer Abflug|Salida sincronizada
+Annuler le départ|Cancel the departure|Abflug abbrechen|Cancelar la salida
+Le même compte à rebours chez tout le monde, à une ou deux secondes près. Chacun lance son saut lui-même.|The same countdown for everyone, to within a second or two. Everyone starts their own jump.|Derselbe Countdown für alle, auf ein bis zwei Sekunden genau. Jeder startet seinen Sprung selbst.|La misma cuenta atrás para todos, con uno o dos segundos de margen. Cada uno inicia su salto.
+Coéquipiers|Crewmates|Teammitglieder|Compañeros
+Votre rôle|Your role|Deine Rolle|Tu rol
+Me déclarer prêt|Mark me as ready|Als bereit melden|Marcarme como listo
+Je suis prêt|I am ready|Ich bin bereit|Estoy listo
+Pas prêt|Not ready|Nicht bereit|No listo
+{0} prêts sur {1}|{0} of {1} ready|{0} von {1} bereit|{0} de {1} listos
+{0} faits sur {1}|{0} of {1} done|{0} von {1} erledigt|{0} de {1} hechos
+vous|you|du|tú
+Sans rôle|No role|Ohne Rolle|Sin rol
+Tireur|Gunner|Schütze|Artillero
+Soigneur|Medic|Sanitäter|Médico
+Ingénieur|Engineer|Techniker|Ingeniero
+Mineur|Miner|Bergbau|Minero
+Transporteur|Hauler|Frachter|Transportista
+Infanterie|Infantry|Infanterie|Infantería
+Éclaireur|Scout|Späher|Explorador
+Partage du butin|Loot sharing|Beute teilen|Reparto del botín
+Gain total|Total earnings|Gesamtgewinn|Ganancia total
+Frais|Costs|Kosten|Gastos
+Nombre de joueurs|Number of players|Anzahl der Spieler|Número de jugadores
+Montrer à l'équipe|Show to the crew|Dem Team zeigen|Mostrar al equipo
+À partager|To share|Zu teilen|A repartir
+Perte à répartir|Loss to split|Zu teilender Verlust|Pérdida a repartir
+Part de chacun|Share per player|Anteil pro Spieler|Parte de cada uno
+Reste|Remainder|Rest|Resto
+Remboursez d'abord les frais à ceux qui les ont payés.|First pay the costs back to whoever covered them.|Erstatte zuerst die Kosten an die, die sie bezahlt haben.|Primero devuelve los gastos a quien los pagó.
+Équipe reliée|Crew connected|Team verbunden|Equipo conectado
+Proposé par|Suggested by|Vorgeschlagen von|Propuesto por
+demande de l'aide|asks for help|braucht Hilfe|pide ayuda
+demande de l'aide :|asks for help:|braucht Hilfe:|pide ayuda:
+{0} demande de l'aide|{0} asks for help|{0} braucht Hilfe|{0} pide ayuda
+En route :|On the way:|Unterwegs:|En camino:
+Secourir|Rescue|Zu Hilfe kommen|Socorrer
+Ignorer|Ignore|Ignorieren|Ignorar
+Je ne viens plus|I am no longer coming|Ich komme doch nicht|Ya no voy
+Je suis tiré d'affaire|I am safe now|Ich bin in Sicherheit|Ya estoy a salvo
+Voir sur la carte|Show on the map|Auf der Karte zeigen|Ver en el mapa
+Ouvrir la carte du jeu|Open the game map|Karte im Spiel öffnen|Abrir el mapa del juego
+Ce lieu n'est pas sur la carte.|This place is not on the map.|Dieser Ort ist nicht auf der Karte.|Este lugar no está en el mapa.
+Départ dans {0} secondes|Departure in {0} seconds|Abflug in {0} Sekunden|Salida en {0} segundos
+Départ dans {0} s|Departure in {0} s|Abflug in {0} s|Salida en {0} s
+Partez !|Go!|Los!|¡Ya!
+Ce code n'est pas complet. Il compte 16 lettres et chiffres.|This code is not complete. It has 16 letters and digits.|Dieser Code ist unvollständig. Er hat 16 Buchstaben und Ziffern.|Este código no está completo. Tiene 16 letras y cifras.
+Le relais limite les envois pour le moment. Réessayez dans quelques minutes.|The relay is limiting messages for now. Try again in a few minutes.|Das Relais begrenzt gerade die Nachrichten. Versuche es in ein paar Minuten erneut.|El relé limita los envíos por ahora. Inténtalo en unos minutos.
+Le relais a refusé le message.|The relay refused the message.|Das Relais hat die Nachricht abgelehnt.|El relé ha rechazado el mensaje.
+Le relais ne répond pas. Vérifiez votre connexion Internet.|The relay is not responding. Check your Internet connection.|Das Relais antwortet nicht. Prüfe deine Internetverbindung.|El relé no responde. Comprueba tu conexión a Internet.
+La liste est pleine.|The list is full.|Die Liste ist voll.|La lista está llena.
+Vérifiez ce que vous avez saisi.|Check what you typed.|Prüfe deine Eingabe.|Comprueba lo que has escrito.
+Faites-le depuis le PC.|Do it from the PC.|Mach das am PC.|Hazlo desde el PC.
+Vous n'êtes dans aucune équipe.|You are not in a crew.|Du bist in keinem Team.|No estás en ningún equipo.
+Action refusée|Action refused|Aktion abgelehnt|Acción rechazada
+Choisissez d'abord le nom que verront vos coéquipiers.|First choose the name your crewmates will see.|Wähle zuerst den Namen, den dein Team sieht.|Elige primero el nombre que verá tu equipo.
+Cliquez à nouveau pour quitter l'équipe.|Click again to leave the crew.|Klicke erneut, um das Team zu verlassen.|Haz clic otra vez para salir del equipo.
+Commerce|Trading|Handel|Comercio
+Télécharger les prix|Download the prices|Preise herunterladen|Descargar los precios
+Actualiser les prix|Update the prices|Preise aktualisieren|Actualizar los precios
+Téléchargez les prix relevés par la communauté UEX pour trouver où acheter, où vendre et les meilleurs trajets.|Download the prices recorded by the UEX community to find where to buy, where to sell and the best routes.|Lade die von der UEX-Community erfassten Preise, um Kauf- und Verkaufsorte und die besten Routen zu finden.|Descarga los precios registrados por la comunidad UEX para saber dónde comprar, dónde vender y las mejores rutas.
+Prix téléchargés {0}|Prices downloaded {0}|Preise geladen {0}|Precios descargados {0}
+il y a moins d'une heure|less than an hour ago|vor weniger als einer Stunde|hace menos de una hora
+il y a {0} h|{0} h ago|vor {0} h|hace {0} h
+il y a {0} jours|{0} days ago|vor {0} Tagen|hace {0} días
+il y a {0} s|{0} s ago|vor {0} s|hace {0} s
+il y a {0} min|{0} min ago|vor {0} min|hace {0} min
+UEX ne répond pas. Réessayez plus tard.|UEX is not responding. Try again later.|UEX antwortet nicht. Versuche es später erneut.|UEX no responde. Inténtalo más tarde.
+Soute (SCU)|Cargo hold (SCU)|Frachtraum (SCU)|Bodega (SCU)
+Budget (aUEC)|Budget (aUEC)|Budget (aUEC)|Presupuesto (aUEC)
+Sans limite|No limit|Ohne Limit|Sin límite
+Départ dans|Starting in|Start in|Salida desde
+Rester dans le même système|Stay in the same system|Im selben System bleiben|Quedarse en el mismo sistema
+Meilleurs trajets|Best routes|Beste Routen|Mejores rutas
+Aucun trajet rentable avec ces réglages.|No profitable route with these settings.|Keine lohnende Route mit diesen Einstellungen.|Ninguna ruta rentable con estos ajustes.
+Acheter|Buy|Kaufen|Comprar
+Vendre|Sell|Verkaufen|Vender
+Stock relevé : {0} SCU|Recorded stock: {0} SCU|Erfasster Bestand: {0} SCU|Existencias registradas: {0} SCU
+Stock inconnu|Unknown stock|Bestand unbekannt|Existencias desconocidas
+Chercher un produit|Search for a commodity|Ware suchen|Buscar un producto
+Où vendre|Where to sell|Wo verkaufen|Dónde vender
+Où acheter|Where to buy|Wo kaufen|Dónde comprar
+Aucun relevé.|No record.|Keine Einträge.|Sin registros.
+Prix :|Prices:|Preise:|Precios:
+, relevés par des joueurs, donc indicatifs. La liste entière est téléchargée quand vous cliquez : UEX ne sait ni où vous êtes, ni ce que vous cherchez.|, recorded by players, so only a guide. The whole list is downloaded when you click: UEX knows neither where you are nor what you are looking for.|, von Spielern erfasst, daher nur Richtwerte. Beim Klick wird die ganze Liste geladen: UEX weiß weder, wo du bist, noch was du suchst.|, registrados por jugadores, así que son orientativos. Al hacer clic se descarga la lista entera: UEX no sabe dónde estás ni qué buscas.
+Affichage pour OBS|OBS overlay|OBS-Anzeige|Vista para OBS
+Montrez votre vitesse, vos boucliers et votre coque pendant un direct. Dans OBS, ajoutez une source Navigateur de 900 × 160 avec cette adresse :|Show your speed, shields and hull while streaming. In OBS, add a 900 × 160 Browser source with this address:|Zeige Geschwindigkeit, Schilde und Hülle im Stream. Füge in OBS eine Browserquelle mit 900 × 160 und dieser Adresse hinzu:|Muestra tu velocidad, escudos y casco en directo. En OBS, añade una fuente Navegador de 900 × 160 con esta dirección:
+Votre pseudo, votre solde et votre lieu n'y apparaissent jamais. OBS doit tourner sur ce PC.|Your handle, balance and location never appear there. OBS must run on this PC.|Dein Handle, Guthaben und Ort erscheinen dort nie. OBS muss auf diesem PC laufen.|Tu alias, tu saldo y tu ubicación nunca aparecen. OBS debe ejecutarse en este PC.
+Ou scannez ce QR code : il remplace l'adresse et le code.|Or scan this QR code: it replaces the address and the code.|Oder scanne diesen QR-Code: Er ersetzt Adresse und Code.|O escanea este código QR: sustituye a la dirección y al código.
+QR code|QR code|QR-Code|Código QR
+Garder cet accès et ces appareils au prochain démarrage de la console|Keep this access and these devices the next time the console starts|Diesen Zugang und diese Geräte beim nächsten Start der Konsole behalten|Conservar este acceso y estos dispositivos la próxima vez que arranque la consola
+Aucun appareil n'a encore atteint ce PC. Vérifiez l'adresse, et que l'appareil est sur le même réseau.|No device has reached this PC yet. Check the address, and that the device is on the same network.|Noch kein Gerät hat diesen PC erreicht. Prüfe die Adresse und ob das Gerät im selben Netzwerk ist.|Ningún dispositivo ha llegado aún a este PC. Comprueba la dirección y que el dispositivo esté en la misma red.
+Un appareil a ouvert la page {0}. Il attend le code.|A device opened the page {0}. It is waiting for the code.|Ein Gerät hat die Seite {0} geöffnet. Es wartet auf den Code.|Un dispositivo abrió la página {0}. Espera el código.
+Un code faux a été entré {0}.|A wrong code was entered {0}.|Ein falscher Code wurde {0} eingegeben.|Se introdujo un código incorrecto {0}.
+Un code expiré ou déjà utilisé a été entré {0}.|An expired or already used code was entered {0}.|Ein abgelaufener oder schon benutzter Code wurde {0} eingegeben.|Se introdujo un código caducado o ya usado {0}.
+Cinq appareils sont déjà reliés. Coupez l'accès, puis rouvrez-le.|Five devices are already connected. Close the access, then open it again.|Fünf Geräte sind schon verbunden. Schließe den Zugang und öffne ihn erneut.|Ya hay cinco dispositivos conectados. Cierra el acceso y vuelve a abrirlo.
+Appareil relié {0}.|Device connected {0}.|Gerät {0} verbunden.|Dispositivo conectado {0}.
+Ce code a expiré ou a déjà servi. Cliquez sur « Nouveau code » sur le PC.|This code has expired or was already used. Click “New code” on the PC.|Dieser Code ist abgelaufen oder wurde schon benutzt. Klicke am PC auf „Neuer Code“.|Este código ha caducado o ya se ha usado. Haz clic en «Nuevo código» en el PC.
+Cinq appareils sont déjà reliés. Coupez l'accès sur le PC, puis rouvrez-le.|Five devices are already connected. Close the access on the PC, then open it again.|Fünf Geräte sind schon verbunden. Schließe den Zugang am PC und öffne ihn erneut.|Ya hay cinco dispositivos conectados. Cierra el acceso en el PC y vuelve a abrirlo.
+Ce code est faux. Vérifiez-le sur le PC.|This code is wrong. Check it on the PC.|Dieser Code ist falsch. Prüfe ihn am PC.|Este código es incorrecto. Compruébalo en el PC.
+Un appareil a atteint ce PC {0}, sans ouvrir la page.|A device reached this PC {0}, without opening the page.|Ein Gerät hat diesen PC {0} erreicht, ohne die Seite zu öffnen.|Un dispositivo llegó a este PC {0}, sin abrir la página.
+L'appareil a essayé en https. Tapez l'adresse en entier, avec http:// au début.|The device tried https. Type the full address, starting with http://.|Das Gerät hat https versucht. Gib die ganze Adresse ein, mit http:// am Anfang.|El dispositivo probó con https. Escribe la dirección completa, empezando por http://.
 `;

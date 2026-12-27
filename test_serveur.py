@@ -17,7 +17,7 @@ class Tests(unittest.TestCase):
             s.bind(("127.0.0.1", 0)); c.port = s.getsockname()[1]
         with socket.socket() as s:
             s.bind(("127.0.0.1", 0)); c.port_mobile = s.getsockname()[1]
-        c.mobile = serveur.Mobile(c.port_mobile, "127.0.0.1")
+        c.mobile = serveur.Mobile(c.port_mobile, "127.0.0.1", c.secrets)
         c.web = serveur.fabriquer(c.liaison, c.secrets, c.port, mobile=c.mobile)
         threading.Thread(target=c.web.serve_forever, daemon=True).start()
 
@@ -177,6 +177,121 @@ class Tests(unittest.TestCase):
     def ouvrir(self):
         self.addCleanup(self.mobile.fermer)
         return json.loads(self.req("POST", "/api/mobile", {"ouvrir": True})[1])["code"]
+
+    def attendre(self, f):
+        fin = time.time() + 6
+        while time.time() < fin and not f(): time.sleep(.02)
+        self.assertTrue(f())
+
+    def groupe(self, *noms):
+        import equipe, faux_relais
+        r, adresse = faux_relais.demarrer(); self.addCleanup(r.shutdown)
+        l = [equipe.Equipe(lambda: None, relais=adresse) for _ in noms]
+        for e, n in zip(l, noms):
+            e.entrer(l[0].code or None, n); self.addCleanup(e.fermer)
+        self.attendre(lambda: all(len(e.vue()["membres"]) == len(noms) for e in l))
+        return (r, *l)
+
+    def test_equipe_partage(self):
+        import equipe
+        r, a, b = self.groupe("Léo", "Mia")
+        a.agir("rdv", {"lieu": "Lorville", "sys": "stanton", "note": "hangar 4"}); b.agir("sos", {"lieu": "Daymar"}); a.agir("secours", {"pour": b.moi})
+        i = "0123456789ab"; b.agir("tache", {"id": i, "texte": "Munitions", "ordre": 1}); self.attendre(lambda: a.vue()["taches"])
+        a.agir("tache", {"id": i, "texte": "Munitions", "fait": True, "ordre": 1}); a.agir("depart", {"a": a.heure() + 60000}); b.agir("butin", {"gain": 1000, "frais": 100, "parts": 2})
+        sans = lambda e: {k: v for k, v in e.vue().items() if k not in ("heure", "moi", "membres", "etat")}
+        self.attendre(lambda: sans(a) == sans(b) and a.vue()["butin"]); v = b.vue()
+        self.assertEqual((v["rdv"]["lieu"], v["rdv"]["par"], v["sos"][0]["secours"], v["taches"][0]["fait"], v["butin"]["gain"]), ("Lorville", a.moi, [a.moi], True, 1000))
+        c = equipe.Equipe(lambda: None, relais=a.relais); c.entrer(a.code.lower().replace("-", " "), "Zoé"); self.addCleanup(c.fermer)  # arrivée en retard
+        self.attendre(lambda: sans(c) == sans(a) and len(c.vue()["membres"]) == 3)
+        r.coupures += 1; self.attendre(lambda: b.vue()["etat"] == "attente"); a.agir("titre", {"texte": "Pendant la coupure"})  # rien n'est perdu
+        self.attendre(lambda: b.vue()["etat"] == "direct" and b.vue()["titre"] == "Pendant la coupure")
+        b.quitter(); self.attendre(lambda: len(a.vue()["membres"]) == 2 and not a.vue()["sos"]); self.assertEqual(b.vue()["etat"], "arret")
+
+    def test_equipe_secrete(self):
+        import equipe
+        r, a, b = self.groupe("NomSecret", "Mia"); a.agir("rdv", {"lieu": "LieuSecret", "note": "x" * 500})
+        brut = json.dumps(r.messages); import base64
+        clairs = b"".join(base64.b64decode(m["message"]) for m in r.messages)
+        for s in ("NomSecret", "LieuSecret", a.code, a.code.replace("-", "")): self.assertNotIn(s, brut); self.assertNotIn(s.encode(), clairs)
+        self.assertEqual(len(a.vue()["rdv"]["note"]), 140)
+        # Message modifié, d'une autre équipe, ou de contenu inattendu : ignoré, et la liaison tient
+        faux = lambda g, d, t=None: equipe.chiffrer(a.cle, json.dumps({"g": g, "de": "f" * 12, "t": t or a.heure(), "d": d}).encode(), a.sujet.encode())
+        m = faux("titre", {"texte": "x"}); mauvais = [m[:-6] + ("A" if m[-6] != "A" else "B") + m[-5:], "bonjour", equipe.chiffrer(bytes(32), b"{}", a.sujet.encode()), faux("titre", {"texte": 3}), faux("inconnu", {}), faux("titre", {"texte": "futur"}, a.heure() + 10**9), faux("butin", {"gain": -1, "frais": 0, "parts": 1}), faux("tache", {"id": "../..", "texte": "x", "ordre": 1})]
+        for x in mauvais:
+            r.messages.append({"id": "z", "time": int(time.time()), "event": "message", "topic": a.sujet, "message": x})
+        b.agir("titre", {"texte": "Bon"}); self.attendre(lambda: a.vue()["titre"] == "Bon"); self.assertIsNone(a.vue()["butin"]); self.assertFalse(a.vue()["taches"])
+        # La télémétrie n'a aucun chemin vers le relais
+        source = (Path(serveur.__file__).parent / "equipe.py").read_text("utf-8"); self.assertNotRegex(source, r"import (grpc|serveur|faux_jeu)|liaison|trame")
+        page = (Path(serveur.__file__).parent / "web" / "equipe.js").read_text("utf-8"); self.assertNotRegex(page, r"etat\.trame|Carte\.ici|appelAide|player_name")
+
+    def test_equipe_horloge_et_refus(self):
+        import equipe, faux_relais
+        r, adresse = faux_relais.demarrer(); self.addCleanup(r.shutdown); r.avance = 900  # ce PC retarde d'un quart d'heure
+        a = equipe.Equipe(lambda: None, relais=adresse); a.entrer(None, "Léo"); self.addCleanup(a.fermer)
+        self.assertLess(abs(a.heure() / 1000 - time.time() - 900), 2.5); self.assertEqual(len(a.vue()["membres"]), 1)
+        r.refus = 429
+        with self.assertRaisesRegex(equipe.Refus, "SATURE"): a.agir("titre", {"texte": "x"})
+        self.assertEqual(a.vue()["titre"], "")
+        for x in ("", "ABCD", "OOOO-1111-IIII-LLLL"):
+            with self.assertRaises(equipe.Refus): a.entrer(x or " ", "Léo")
+        self.assertTrue(a.code)  # un mauvais code ne fait pas quitter l'équipe
+        for x in ("http://exemple.fr", "ftp://a", "https://a/b"):
+            with self.assertRaises(ValueError): equipe.Equipe(lambda: None, relais=x)
+
+    def test_equipe_reprise_et_tablette(self):
+        import equipe, faux_relais
+        r, adresse = faux_relais.demarrer(); self.addCleanup(r.shutdown)
+        e = self.liaison.equipe = equipe.Equipe(self.liaison.reveiller, self.secrets, adresse); self.addCleanup(setattr, self.liaison, "equipe", None)
+        self.assertEqual(self.req("POST", "/api/equipe", {"geste": "titre", "d": {"texte": "x"}})[0], 409)
+        self.assertEqual(self.req("POST", "/api/equipe", {"geste": "entrer", "nom": " "})[0], 400)
+        self.assertEqual(self.req("POST", "/api/equipe", {"geste": "entrer", "nom": "Léo", "role": "pilote"})[0], 200)
+        code, moi = e.code, e.moi; e.fermer()
+        f = equipe.Equipe(lambda: None, self.secrets, adresse); f.reprendre(); self.addCleanup(f.fermer); self.assertEqual((f.code, f.moi, f.vue()["membres"][0]["role"]), (code, moi, "pilote"))
+        self.mob("POST", "/api/code", {"code": self.ouvrir()}); c = self.cookie.split(";")[0]
+        self.assertEqual(self.mob("POST", "/api/equipe", {"geste": "quitter"}, Cookie=c)[0], 403)
+        self.assertEqual(self.mob("POST", "/api/equipe", {"geste": "titre", "d": {"texte": "Tablette"}}, Cookie=c)[0], 200); self.assertEqual(e.vue()["titre"], "Tablette")
+        self.assertEqual(self.mob("POST", "/api/equipe", {"geste": "titre", "d": {"texte": "x"}})[0], 401)
+        self.assertEqual(self.req("POST", "/api/equipe", {"geste": "quitter"})[0], 200); self.assertFalse(self.secrets.lire("equipe"))
+
+    def test_chiffrement_officiel(self):
+        import equipe  # vecteur AES-256-GCM publié, cas 14
+        self.assertEqual([x.hex() for x in equipe._gcm("BCryptEncrypt", bytes(32), bytes(12), bytes(16), b"", bytes(16))], ["cea7403d4d606b6e074ec5d3baf39d18", "d0d1c8a799996bf0265b98b5d48ab919"])
+
+    def test_mobile_garde_au_redemarrage(self):
+        self.mob("POST", "/api/code", {"code": self.ouvrir()}); c = self.cookie.split(";")[0]
+        self.assertFalse(self.secrets.lire("mobile"))  # rien n'est gardé sans le demander
+        self.assertTrue(json.loads(self.req("POST", "/api/mobile", {"garder": True})[1])["garde"]); jeton = c.split("=")[1]
+        self.assertNotIn(jeton, self.secrets.lire("mobile")); self.assertEqual(self.mob("POST", "/api/mobile", {"garder": True}, Cookie=c)[0], 403)
+        for s in self.mobile.serveurs: s.shutdown(); s.server_close()  # la console s'arrête sans que le joueur coupe l'accès
+        self.mobile.serveurs = []; n = serveur.Mobile(self.port_mobile, "127.0.0.1", self.secrets); n.fabrique = self.mobile.fabrique
+        n.reprendre(1); self.addCleanup(n.fermer); self.assertTrue(n.connue(c)); self.assertFalse(n.connue("console=" + "x" * 43)); self.assertEqual(n.etat()["code"], "")
+        n.sessions = {h: 0 for h in n.sessions}; self.assertFalse(n.connue(c))  # périmé
+        n.fermer(); self.assertFalse(self.secrets.lire("mobile")); vide = serveur.Mobile(self.port_mobile, "127.0.0.1", self.secrets); vide.reprendre(1); self.assertFalse(vide.serveurs)
+
+    def test_mobile_diagnostic(self):
+        vu = lambda: json.loads(self.req("GET", "/api/mobile")[1])["visite"]["quoi"]
+        code = self.ouvrir(); import socket
+        with socket.create_connection(("127.0.0.1", self.port_mobile), timeout=5) as s: s.sendall(b"\x16\x03\x01\x02\x00\x01\x00\x01\xfc\n"); s.recv(10)
+        self.assertEqual(vu(), "https"); self.mob("GET", "/"); self.assertEqual(vu(), "page")
+        self.assertIn(b"CODE_REFUSE", self.mob("POST", "/api/code", {"code": "x"})[1]); self.assertEqual(vu(), "refuse")
+        self.mob("POST", "/api/code", {"code": code}); self.assertEqual(vu(), "relie")
+        self.assertIn(b"CODE_EXPIRE", self.mob("POST", "/api/code", {"code": code})[1]); self.assertEqual(vu(), "expire"); self.assertNotIn(code, json.loads(self.req("GET", "/api/journal")[1])["texte"])
+
+    def test_prix(self):
+        import prix; from unittest import mock
+        T = [{"id": 1, "name": "A", "star_system_name": "Stanton", "city_name": "Lorville", "is_available_live": 1}, {"id": 2, "name": "B", "star_system_name": "Pyro", "is_available_live": 0}]
+        P = [{"id_terminal": i, "commodity_name": "Or", "price_buy": 0, "price_sell": 5, "date_modified": 9} for i in (1, 2, 3)]
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(donnees, "DOSSIER", Path(d)), mock.patch.object(prix, "ouvrir", side_effect=lambda c: P if "prices" in c else T) as o:
+            r = prix.actualiser(); self.assertEqual((r["lieux"], r["prix"]), ([["A", "Stanton", "", "Lorville"]], [[0, 0, 0, 5, 0, 0, 9]]))
+            prix.actualiser(); self.assertEqual(o.call_count, 2)  # pas de nouvelle demande avant 30 minutes
+            self.assertEqual({c.args[0] for c in o.call_args_list}, {"commodities_prices_all", "terminals?type=commodity"})  # jamais un lieu ni un produit
+            with mock.patch.object(prix, "DELAI", -1): o.side_effect = OSError; r = prix.actualiser()
+            self.assertEqual((r["erreur"], len(r["prix"])), ("UEX_INJOIGNABLE", 1))  # la liste précédente reste
+
+    def test_obs_discret(self):
+        self.assertEqual(self.req("GET", "/obs", X_Console=None)[0], 200); js = self.req("GET", "/obs.js", X_Console=None)[1].decode()
+        for x in ("player_name", "uec", "location", "/api/action"): self.assertNotIn(x, js)
+        self.assertEqual(self.mob("GET", "/obs")[0], 401) if self.ouvrir() else None
 
     def test_journal_technique(self):
         import traces
