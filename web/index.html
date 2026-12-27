@@ -115,7 +115,7 @@
     <div class="outils"><input id="filtre-donnees" type="search" placeholder="Filtrer les champs, par exemple fuel" aria-label="Filtrer les champs">
       <button id="figer" aria-pressed="false">Figer</button><button id="copier">Copier en JSON</button></div>
     <p id="info-donnees" class="info"></p>
-    <div id="champs"></div>
+    <div id="champs" data-brut></div>
   </section>
 
   <section id="base" role="tabpanel" hidden>
@@ -133,7 +133,7 @@
 </main>
 <p id="retour" role="status"></p>
 
-<footer><span id="photos" hidden><span id="photos-etat"></span> <button id="photos-lancer">Télécharger les photos</button></span> Outil non officiel et indépendant, à usage personnel. Star Citizen est une marque de Cloud Imperium.</footer>
+<footer><label class="langue">Langue <select id="langue"><option value="">Comme le jeu</option><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option></select></label><span id="photos" hidden><span id="photos-etat"></span> <button id="photos-lancer">Télécharger les photos</button></span> Outil non officiel et indépendant, à usage personnel. Star Citizen est une marque de Cloud Imperium.</footer>
 
 <dialog id="dlg-jeu"><form method="dialog">
   <h2>Connecter Star Citizen</h2>
@@ -158,7 +158,7 @@
 </form></dialog>
 <dialog id="dlg-mobile"><form method="dialog">
   <h2>Téléphone ou tablette</h2>
-  <div id="mo-ferme"><p>Affichez le Pupitre sur un appareil relié à votre Wi-Fi, avec ses boutons. L'accès reste ouvert jusqu'à ce que vous le fermiez ou arrêtiez la console.</p><p class="info">Si Windows demande une autorisation pour Python, acceptez-la pour les réseaux privés seulement. N'ouvrez pas cet accès sur un Wi-Fi public ou partagé : les échanges n'y sont pas chiffrés.</p></div>
+  <div id="mo-ferme"><p>Affichez le Pupitre sur un appareil relié à votre Wi-Fi, avec ses boutons. L'accès reste ouvert jusqu'à ce que vous le fermiez ou arrêtiez la console.</p><p class="info">Si Windows demande une autorisation pour ce programme, acceptez-la pour les réseaux privés seulement. N'ouvrez pas cet accès sur un Wi-Fi public ou partagé : les échanges n'y sont pas chiffrés.</p></div>
   <div id="mo-ouvert" hidden><p>1. Sur l'appareil, ouvrez cette adresse :</p><p id="mo-adresse"></p><p>2. Entrez ce code :</p><p id="mo-code"></p><p id="mo-etat" class="info" role="status"></p><details><summary>Tablette Android branchée en USB</summary><ol><li>Sur la tablette, activez le débogage USB dans les options pour les développeurs, puis branchez-la.</li><li>Cliquez ici, puis acceptez la demande qui s'affiche sur la tablette. <button type="button" id="mo-usb">Relier en USB</button></li><li>Sur la tablette, ouvrez <b id="mo-usb-adresse"></b> et entrez le code.</li></ol><p id="mo-usb-etat" class="info" role="status"></p></details></div>
   <p id="mo-erreur" class="info err" role="alert"></p>
   <div class="boutons"><button value="fermer">Fermer</button><button type="button" id="mo-couper" hidden>Couper l'accès</button><button type="button" id="mo-ouvrir" class="fort">Ouvrir l'accès</button></div>
@@ -169,6 +169,8 @@
   <div class="boutons"><button value="fermer">Annuler</button><button type="button" id="zone-ok" class="fort" disabled>Utiliser cette zone</button></div>
 </form></dialog>
 <script src="ancien.js"></script>
+<script src="langues.js"></script>
+<script src="langue.js"></script>
 <script src="app.js"></script>
 <script src="trois.js"></script>
 <script src="modeles3d.js"></script>

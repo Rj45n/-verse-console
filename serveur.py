@@ -15,13 +15,14 @@ from google.protobuf.json_format import MessageToDict
 import donnees
 import visuels
 from bureau import ouvrir, prevenir, relier_usb
+from langue import langue_jeu, message
 from mobile import Mobile, page_mobile
 from visuels import genre as genre_image
 from sc.game.telemetry.v1 import api_pb2 as api, api_pb2_grpc as api_grpc
 
 FICHIERS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
             "/trois.js": ("trois.js", "text/javascript"), "/visuels.js": ("visuels.js", "text/javascript"), "/modeles3d.js": ("modeles3d.js", "text/javascript"), "/vaisseau.js": ("vaisseau.js", "text/javascript"),
-            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
+            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
             "/vaisseaux.json": ("vaisseaux.json", "application/json"), "/bio.js": ("bio.js", "text/javascript"), "/carte.js": ("carte.js", "text/javascript"), "/carte.json": ("carte.json", "application/json")}
 BASE_DISTANTE = "https://api.starcitizen-api.com"
 # Lecture seule : les seules routes d'écriture du service (DELETE /v2/me) suppriment le compte.
@@ -363,7 +364,13 @@ def bibliotheque():
 
 
 # ---------- Serveur web ----------
-def fabriquer(liaison, secrets, port, demo=False, mobile=None):
+def page(nom, langue):
+    """La page porte la langue du jeu, pour s'afficher directement traduite."""
+    b, l = (ICI / "web" / nom).read_bytes(), langue()
+    return b.replace(b'<html lang="fr"', f'<html lang="fr" data-langue="{l}"'.encode(), 1) if l else b
+
+
+def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: None):
     hotes = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
     class Page(BaseHTTPRequestHandler):
@@ -408,7 +415,7 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None):
             if u.path in FICHIERS:
                 nom, genre = FICHIERS[u.path]
                 try:
-                    self.envoyer(200, ((donnees.DOSSIER if nom in donnees.NOMS else ICI / "web") / nom).read_bytes(), genre)
+                    self.envoyer(200, page(nom, langue) if nom.endswith(".html") else ((donnees.DOSSIER if nom in donnees.NOMS else ICI / "web") / nom).read_bytes(), genre)
                 except FileNotFoundError:
                     self.envoyer(404, {"erreur": "A_TELECHARGER"})
             elif u.path == "/visuels.json":
@@ -423,7 +430,7 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None):
             elif u.path == "/api/flux":
                 self.flux()
             elif u.path == "/api/config":
-                self.envoyer(200, {"demo": demo, "phrase": bool(secrets.lire("phrase")), "cle": bool(secrets.lire("cle")), "version": VERSION})
+                self.envoyer(200, {"demo": demo, "phrase": bool(secrets.lire("phrase")), "cle": bool(secrets.lire("cle")), "version": VERSION, "langue": langue()})
             elif u.path == "/api/donnees":
                 self.envoyer(200, donnees.etat())
             elif u.path == "/api/photos":
@@ -522,10 +529,11 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None):
 
     class Serveur(ThreadingHTTPServer):
         daemon_threads = True
+        request_queue_size = 64  # une page demande une quinzaine de fichiers d'un coup
         allow_reuse_address = False  # sous Windows, True laisserait deux serveurs prendre le même port
 
     if mobile:
-        reduite = page_mobile(Page, mobile, liaison, demo, ICI / "web")
+        reduite = page_mobile(Page, mobile, liaison, demo, ICI / "web", lambda nom: page(nom, langue))
         mobile.fabrique = lambda ip, p: Serveur((ip, p), reduite)
     return Serveur(("127.0.0.1", port), Page)
 
@@ -573,7 +581,7 @@ def main():
         else:
             print("Game.log introuvable : l'équipement ne sera pas affiché. Indiquez-le avec --log.")
     try:
-        web = fabriquer(liaison, secrets, o.port, o.demo, Mobile(o.port + 8, o.wifi_adresse))
+        web = fabriquer(liaison, secrets, o.port, o.demo, Mobile(o.port + 8, o.wifi_adresse), lambda: langue_jeu(o.log or trouver_log()))
     except OSError:
         autre = deja_lancee(o.port, o.demo)
         if autre == VERSION:
@@ -581,8 +589,8 @@ def main():
             if not o.sans_navigateur:
                 ouvrir(f"http://127.0.0.1:{o.port}")
             return
-        prevenir("Une autre version de la console est déjà ouverte. Fermez-la, puis relancez celle-ci." if autre else
-                 f"Le port {o.port} est pris par un autre programme. Fermez-le, ou ajoutez --port {o.port + 1} au lancement.")
+        langue = langue_jeu(o.log or trouver_log())
+        prevenir(message("version", langue) if autre else message("port", langue, o.port, o.port + 1))
         sys.exit(1)
     if secrets.lire("phrase"):
         liaison.connecter(secrets.lire("phrase"))

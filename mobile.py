@@ -94,7 +94,7 @@ class Mobile:
             return bool(c) and hashlib.sha256(c.value.encode()).hexdigest() in self.sessions
 
 
-def page_mobile(Page, mobile, liaison, demo, racine):
+def page_mobile(Page, mobile, liaison, demo, racine, page):
     """Même console, réduite à ce que le téléphone a le droit de lire et de faire."""
     class PageMobile(Page):
         timeout, protocol_version = 20, "HTTP/1.0"  # une connexion par demande : rien ne survit à la coupure
@@ -120,15 +120,15 @@ def page_mobile(Page, mobile, liaison, demo, racine):
 
         def do_GET(self):
             chemin = self.path.split("?")[0]
-            if chemin in ("/", "/code.js", "/style.css") and not self.vivant():
+            if chemin in ("/", "/code.js", "/langue.js", "/langues.js", "/style.css") and not self.vivant():
                 if self.permis(False, code=True):
-                    nom, genre = {"/": ("code.html", "text/html"), "/code.js": ("code.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[chemin]
-                    self.envoyer(200, (racine / nom).read_bytes(), genre)
+                    nom, genre = {"/": ("code.html", "text/html"), "/code.js": ("code.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/style.css": ("style.css", "text/css")}[chemin]
+                    self.envoyer(200, page(nom) if nom == "code.html" else (racine / nom).read_bytes(), genre)
             elif chemin in ("/", "/api/config", "/api/actions", "/api/base", "/api/mobile"):
                 if not self.permis(chemin != "/"):
                     return
                 if chemin == "/":
-                    self.envoyer(200, (racine / "index.html").read_bytes().replace(b"<body>", b'<body class="mobile">', 1), "text/html")
+                    self.envoyer(200, page("index.html").replace(b"<body>", b'<body class="mobile">', 1), "text/html")
                 elif chemin == "/api/config":
                     self.envoyer(200, {"demo": demo, "phrase": True, "cle": False})
                 elif chemin == "/api/actions":

@@ -2,16 +2,35 @@
 
 [English](README.md) | [Français](README.fr.md) | **Deutsch** | [Español](README.es.md)
 
-Ein lokales Web-Dashboard für Star Citizen. Es liest und steuert die offizielle lokale API des Spiels (`GameTelemetryService`, 127.0.0.1:2942) und kann starcitizen-api.com abfragen. Kostenlos, inoffiziell, nur für den persönlichen und nicht kommerziellen Gebrauch.
+**Der zweite Bildschirm für dein Schiff.** Verse Console bringt dein Star-Citizen-Cockpit auf einen weiteren Monitor, ein Tablet oder dein Smartphone: Schilde, Treibstoff und Vitalwerte live, eine Karte, die dir folgt, Missionen in deiner Nähe und große Tasten, die im Spiel wirken.
 
-**Die Oberfläche gibt es derzeit nur auf Französisch.** Schaltflächen werden unten auf Französisch mit Übersetzung genannt.
+**[Für Windows herunterladen](https://github.com/Rj45n/-verse-console/releases/latest)** (eine Datei, keine Installation, kostenlos)
+
+![Cockpit mit Hologramm des Schiffs](captures/cockpit.png)
+
+| Bedienpult | Pilot |
+|---|---|
+| ![Bedienpult](captures/pupitre.png) | ![Pilot](captures/pilote.png) |
+| **Karte** | **Missionen** |
+| ![Karte](captures/carte.png) | ![Missionen](captures/missions.png) |
+
+<sub>Aufnahmen aus dem Demomodus mit Beispieldaten, englische Oberfläche.</sub>
+
+## Darum lohnt es sich
+- **Es folgt deinem Spiel.** Gelandet, im Quantumflug, im Kampf, beim Bergbau oder zu Fuß: Werte und Tasten wechseln von selbst.
+- **Es warnt rechtzeitig.** Rakete, ausgefallene Schilde, wenig Sauerstoff oder Treibstoff: auf dem Bildschirm und auf Wunsch per Stimme.
+- **Es trägt die Farben deines Schiffs.** Bernstein für Drake, Cyan für Crusader, Grün für Anvil, mit Hologramm des geflogenen Schiffs.
+- **Es spricht deine Sprache.** Deutsch, Englisch, Französisch oder Spanisch, übernommen aus den Spieleinstellungen.
+- **Du behältst die Kontrolle.** Es nutzt die offizielle lokale API, deine Telemetrie bleibt bei dir, und ohne deinen Klick wird nichts an das Spiel gesendet.
+
+Kostenlos und inoffiziell, nur für den persönlichen und nicht kommerziellen Gebrauch. Liest `GameTelemetryService` (127.0.0.1:2942) und kann starcitizen-api.com abfragen.
 
 ## Installation
 Nur Windows.
 
-1. `ConsoleDeBord.exe` aus dem [neuesten Release](https://github.com/Rj45n/-verse-console/releases/latest) herunterladen und doppelklicken. Die Oberfläche öffnet sich von selbst; **Quitter** (Beenden) stoppt sie.
+1. `ConsoleDeBord.exe` aus dem [neuesten Release](https://github.com/Rj45n/-verse-console/releases/latest) herunterladen und doppelklicken. Die Oberfläche öffnet sich von selbst; **Beenden** stoppt sie.
 2. Im Spiel unter Options, dann Comms, FOIP, VR & Head Tracking die Option Game Telemetry einschalten, und Game Telemetry Actions, damit die Tasten funktionieren. Die Passphrase in die Konsole einfügen.
-3. Auf *Télécharger les données* (Daten herunterladen, etwa 200 MB, einmalig) klicken, um Karte, Missionen und Schiffsdaten zu erhalten.
+3. Auf *Daten herunterladen* (etwa 200 MB, einmalig) klicken, um Karte, Missionen und Schiffsdaten zu erhalten.
 
 Die Datei ist nicht signiert. Windows SmartScreen kann daher „Der Computer wurde durch Windows geschützt“ anzeigen. Du kannst auch den Quellcode ausführen oder die Datei selbst erstellen.
 
@@ -19,26 +38,28 @@ Demo ohne das Spiel: `ConsoleDeBord.exe --demo --port 8643`
 
 ## Funktionen
 - **Cockpit**: Schiffsstatus, Treibstoff, Warnungen und ein Hologramm des geflogenen Schiffs. Optionen mit durchgezogenem Rahmen sind anklickbar und senden einen Befehl pro Klick. Gepunktete sind nur Anzeigen. Energie, Triebwerke oder IFCS abzuschalten erfordert einen zweiten Klick.
-- **Pupitre** (Bedienpult): Werte und große Tasten passend zur Lage (gelandet, Flug, Quantum, Kampf, Bergbau, Bergung, Scan, zu Fuß), Check vor dem Start, Einnahmen der Sitzung und Timer.
-- **Warnungen**: Rakete, Hülle, Schilde, Treibstoff, Sauerstoff, Waffenstillstandszone, Ankunft. Auf Wunsch mit französischer Sprachausgabe. Sie senden nie einen Befehl.
-- **Smartphone oder Tablet**: *Téléphone ou tablette* im Pupitre öffnet einen WLAN-Zugang mit Einmalcode. Er ist standardmäßig aus und schließt sich mit der Konsole. Das Gerät sieht weder Passphrase noch Schlüssel und kann weder den Schleudersitz noch die Selbstzerstörung auslösen. Die Verbindung ist nicht verschlüsselt, nutze sie nur im eigenen Netz.
-- **Android-Tablet per USB**: Zugang öffnen, dann *Relier en USB* (Per USB verbinden) klicken. Nötig ist Googles adb-Werkzeug (Ordner `platform-tools` neben dem Programm).
-- **Mini-Fenster**: das Pupitre über dem Spiel, in Chrome oder Edge. Das Spiel im randlosen Fenstermodus starten.
+- **Bedienpult**: Werte und große Tasten passend zur Lage (gelandet, Flug, Quantum, Kampf, Bergbau, Bergung, Scan, zu Fuß), Check vor dem Start, Einnahmen der Sitzung und Timer.
+- **Warnungen**: Rakete, Hülle, Schilde, Treibstoff, Sauerstoff, Waffenstillstandszone, Ankunft. Auf Wunsch mit Sprachausgabe. Sie senden nie einen Befehl.
+- **Smartphone oder Tablet**: *Smartphone oder Tablet* im Bedienpult öffnet einen WLAN-Zugang mit Einmalcode. Er ist standardmäßig aus und schließt sich mit der Konsole. Das Gerät sieht weder Passphrase noch Schlüssel und kann weder den Schleudersitz noch die Selbstzerstörung auslösen. Die Verbindung ist nicht verschlüsselt, nutze sie nur im eigenen Netz.
+- **Android-Tablet per USB**: Zugang öffnen, dann *Per USB verbinden* klicken. Nötig ist Googles adb-Werkzeug (Ordner `platform-tools` neben dem Programm).
+- **Mini-Fenster**: das Bedienpult über dem Spiel, in Chrome oder Edge. Das Spiel im randlosen Fenstermodus starten.
 - **Karte**: öffentliche Orte aus dem Star Citizen Wiki. Die Position ist der vom Spiel genannte Ort, keine genaue Koordinate.
 - **Missionen**: seit Spielstart angenommene Aufträge und ein öffentlicher Katalog, standardmäßig auf deinen Standort begrenzt. Angenommen werden Aufträge weiterhin im mobiGlas.
 - **Pilot**: Vitalwerte in Echtzeit und getragene Ausrüstung. Einzelseite für einen zweiten Bildschirm: http://127.0.0.1:8642/?bio
 - **Bilder**: von Spielern im Spiel aufgenommen und unter freien Lizenzen im Star Citizen Wiki veröffentlicht, mit Nennung der Urheber. Eine Schaltfläche lädt sie herunter (240 MB).
 - **Eigenes 3D-Modell**: eine GLB-, OBJ- oder STL-Datei für das geflogene Schiff laden. RSI bietet Modelle im [Fankit](https://robertsspaceindustries.com/en/fankit) an (Konto nötig, Bedingungen zu akzeptieren).
 
+- **Sprache**: wird aus der `user.cfg` des Spiels gelesen, die nie verändert wird. Du kannst sie auch unten auf der Seite wählen. Namen von Missionen und Orten bleiben auf Englisch.
+
 ## Grenzen
-- Das Spiel sendet nur den Gesamtzustand der Hülle und Warnungen, nie das beschädigte Teil. Für die echten Schäden *Voir l'hologramme du jeu* (Hologramm des Spiels zeigen) klicken und das Hologramm im Spielfenster auswählen. Das Bild wird weder gespeichert noch gesendet.
+- Das Spiel sendet nur den Gesamtzustand der Hülle und Warnungen, nie das beschädigte Teil. Für die echten Schäden *Hologramm des Spiels zeigen* klicken und das Hologramm im Spielfenster auswählen. Das Bild wird weder gespeichert noch gesendet.
 - Das Spiel sendet keinen Ruf. Du kannst deinen Rang selbst eintragen.
 - Ausrüstung und Aufträge werden aus `Game.log` gelesen, nur lesend und nur für deine Figur. Dieses Protokoll gehört nicht zur offiziellen API. `--sans-log` schaltet das ab.
 - Ein Befehl wird nur bei einem Klick gesendet. Die SDK-Lizenz verbietet Automatisierung.
 - Die API kann sich mit jedem Spiel-Update ändern.
 
 ## Daten und Privatsphäre
-Deine Spieldaten bleiben auf diesem PC und auf den Geräten, die du selbst verbindest. Die Seite ist nur von diesem Computer aus erreichbar, solange du den Zugang für das Smartphone nicht öffnest. Passphrase und Schlüssel werden von Windows verschlüsselt in `secrets.dat` abgelegt (`%LOCALAPPDATA%\ConsoleDeBord` oder neben dem Programm). *Oublier* (Vergessen) löscht sie. Suchen im Tab *Base de données* gehen an starcitizen-api.com. Die Downloads von Daten und Bildern kontaktieren GitHub und das Star Citizen Wiki, immer als Ganzes, und verraten daher nie, was du fliegst oder trägst.
+Deine Spieldaten bleiben auf diesem PC und auf den Geräten, die du selbst verbindest. Die Seite ist nur von diesem Computer aus erreichbar, solange du den Zugang für das Smartphone nicht öffnest. Passphrase und Schlüssel werden von Windows verschlüsselt in `secrets.dat` abgelegt (`%LOCALAPPDATA%\ConsoleDeBord` oder neben dem Programm). *Vergessen* löscht sie. Suchen im Tab *Datenbank* gehen an starcitizen-api.com. Die Downloads von Daten und Bildern kontaktieren GitHub und das Star Citizen Wiki, immer als Ganzes, und verraten daher nie, was du fliegst oder trägst.
 
 ## Aus dem Quellcode
 Windows, Python 3.12.

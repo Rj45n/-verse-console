@@ -33,7 +33,7 @@ const Jeu = (() => {
   const voixPrete = () => 'speechSynthesis' in window, eveillee = () => vive ||= navigator.userActivation?.hasBeenActive !== false;
   function parler(txt, urgent) {
     if (!memoire.voix || !voixPrete()) return; const s = speechSynthesis; if (urgent) s.cancel(); else if (s.pending) return;
-    const m = new SpeechSynthesisUtterance(txt); m.lang = 'fr-FR'; const v = s.getVoices().find(v => v.lang.startsWith('fr')); if (v) m.voice = v; m.rate = 1.1; m.volume = (memoire.volume ?? 80) / 100; s.speak(m);
+    const m = new SpeechSynthesisUtterance(tr(txt)); m.lang = Langue.region; const v = s.getVoices().find(v => v.lang.startsWith(Langue.code)); if (v) m.voice = v; m.rate = 1.1; m.volume = (memoire.volume ?? 80) / 100; s.speak(m);
   }
   let avis = null; const annoncer = (k, txt, dit) => { if (!entendu(k)) return; avis = { txt, fin: Date.now() + 6000 }; parler(dit || txt); };
   function alerter(x) {
@@ -128,7 +128,7 @@ const Jeu = (() => {
   }
 
   /* ---------- Dessin : partagé par l'onglet et la mini-fenêtre ---------- */
-  const texte = (n, t) => { if (n.textContent !== t) n.textContent = t; };
+  const texte = (n, t) => { t = tr(t); if (n.textContent !== t) n.textContent = t; };
   const panneau = mini => ({ mini, forme: '', chiffres: el('div', { className: 'pu-chiffres' }), touches: el('div', { className: 'pu-touches' }) });
   const grand = panneau(false); let petit = null, fenetre = null;
   function peindre(p, x, s) {
@@ -153,7 +153,7 @@ const Jeu = (() => {
   function lent() {
     const net = session.gains - session.frais, c = x => el('div', { className: 'ligne' }, el('span', {}, x[0]), el('b', {}, x[1]));
     $('pu-session').replaceChildren(...[['Résultat', signe(net)], ['Par heure', session.jeu > 300 ? signe(Math.round(net / session.jeu * 3600)) : 'Après 5 min de jeu'], ['Gagné', num(session.gains, 0, 'aUEC')], ['Dépensé', num(session.frais, 0, 'aUEC')], ['Temps de jeu', duree(session.jeu)], ['Dont en vol', duree(session.vol)], ['Sauts quantum', num(session.sauts)], ['Morts', num(session.morts)]].map(c));
-    $('pu-mvts').replaceChildren(...session.mvts.slice(0, 6).map(m => c([`${new Date(m.t).toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })} ${m.ou}`, signe(m.d)])));
+    $('pu-mvts').replaceChildren(...session.mvts.slice(0, 6).map(m => c([`${new Date(m.t).toLocaleTimeString(Langue.region, { hour: '2-digit', minute: '2-digit' })} ${m.ou}`, signe(m.d)])));
     $('pu-minuteries').replaceChildren(...minuteries.map(k => el('div', { className: 'ligne' + (k.sonne ? ' sonne' : '') }, el('span', {}, k.nom), el('b', {}, k.sonne ? 'Terminé' : duree((k.fin - Date.now()) / 1000)), el('button', { className: 'cliq', title: `Retirer ${k.nom}`, onclick: () => { minuteries = minuteries.filter(o => o !== k); ecrire('minuteries', minuteries); lent(); } }, 'Retirer'))));
     texte($('pu-voix'), !memoire.voix ? 'Activer la voix' : eveillee() ? 'Couper la voix' : 'Cliquez pour réveiller la voix'); $('pu-voix').setAttribute('aria-pressed', !!memoire.voix);
   }
@@ -164,9 +164,9 @@ const Jeu = (() => {
     if (fenetre) return fenetre.close();
     if (!('documentPictureInPicture' in window)) return dire('La mini-fenêtre demande Chrome ou Edge. Ouvrez-y cette page.', true);
     try { fenetre = await documentPictureInPicture.requestWindow({ width: 380, height: 400 }); } catch { return dire('Le navigateur a refusé d\u2019ouvrir la mini-fenêtre.', true); }
-    const d = fenetre.document; d.documentElement.lang = 'fr'; d.title = 'Pupitre'; d.head.append(el('link', { rel: 'stylesheet', href: new URL('style.css', location.href).href })); d.body.className = 'mini';
+    const d = fenetre.document; d.documentElement.lang = Langue.code; d.title = tr('Pupitre'); d.head.append(el('link', { rel: 'stylesheet', href: new URL('style.css', location.href).href })); d.body.className = 'mini';
     petit = panneau(true); petit.alerte = el('div', { className: 'bandeau', hidden: true }); petit.titre = el('div', { className: 'mini-titre' }, el('b'), el('span'));
-    d.body.append(petit.alerte, petit.titre, petit.chiffres, petit.touches); texte($('pu-mini'), 'Fermer la mini-fenêtre');
+    d.body.append(petit.alerte, petit.titre, petit.chiffres, petit.touches); Langue.suivre(d.body); texte($('pu-mini'), 'Fermer la mini-fenêtre');
     fenetre.addEventListener('pagehide', () => { fenetre = petit = null; texte($('pu-mini'), 'Ouvrir la mini-fenêtre'); }); suivre(etat);
   }
 
@@ -206,7 +206,7 @@ const Jeu = (() => {
   $('dlg-mobile').onclose = () => clearInterval(releve);
   $('mo-usb').onclick = async e => {
     const b = e.currentTarget, m = $('mo-usb-etat'); b.disabled = true; texte(m, 'Liaison en cours\u2026'); let r; try { r = await appel('/api/usb', {}); } catch { r = {}; } b.disabled = false;
-    texte(m, r.ok ? 'Tablette reliée. Ouvrez l\u2019adresse ci-dessous sur la tablette.' : { ADB_ABSENT: `Il manque l\u2019outil adb de Google. Téléchargez « SDK Platform-Tools » sur developer.android.com et placez le dossier platform-tools ici : ${r.dossier}`, NON_AUTORISEE: 'Acceptez le débogage USB sur la tablette, puis cliquez à nouveau.', TABLETTE_ABSENTE: 'Tablette introuvable. Vérifiez le câble et le débogage USB.' }[r.erreur] || 'La liaison a échoué. Débranchez la tablette, rebranchez-la et réessayez.');
+    texte(m, r.ok ? 'Tablette reliée. Ouvrez l\u2019adresse ci-dessus sur la tablette.' : { ADB_ABSENT: `Il manque l\u2019outil adb de Google. Téléchargez « SDK Platform-Tools » sur developer.android.com et placez le dossier platform-tools ici : ${r.dossier}`, NON_AUTORISEE: 'Acceptez le débogage USB sur la tablette, puis cliquez à nouveau.', TABLETTE_ABSENTE: 'Tablette introuvable. Vérifiez le câble et le débogage USB.' }[r.erreur] || 'La liaison a échoué. Débranchez la tablette, rebranchez-la et réessayez.');
   };
   $('mo-ouvrir').onclick = () => demander({ ouvrir: true }); $('mo-couper').onclick = () => demander({ ouvrir: false });
   return { suivre, maj: () => pupitre(derniere, situation(derniere)), _session: () => session, _actives: () => [...actives.keys()], _vue: vue };

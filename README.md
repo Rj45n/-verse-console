@@ -2,16 +2,35 @@
 
 **English** | [Français](README.fr.md) | [Deutsch](README.de.md) | [Español](README.es.md)
 
-A local web dashboard for Star Citizen. It reads and controls the game's official local API (`GameTelemetryService`, 127.0.0.1:2942) and can query starcitizen-api.com. Free, unofficial, for personal and non-commercial use.
+**Your ship's second screen.** Verse Console puts your Star Citizen cockpit on another monitor, a tablet or your phone: live shields, fuel and vital signs, a map that follows you, missions near you, and big buttons that act in the game.
 
-**The interface is currently in French only.** Button names are quoted in French below, with a translation.
+**[Download for Windows](https://github.com/Rj45n/-verse-console/releases/latest)** (one file, nothing to install, free)
+
+![Cockpit with a hologram of the ship](captures/cockpit.png)
+
+| Control desk | Pilot |
+|---|---|
+| ![Control desk](captures/pupitre.png) | ![Pilot](captures/pilote.png) |
+| **Map** | **Missions** |
+| ![Map](captures/carte.png) | ![Missions](captures/missions.png) |
+
+<sub>Screenshots taken in demo mode, with sample data.</sub>
+
+## Why you will like it
+- **It follows what you do.** Landed, in quantum, in combat, mining or on foot: the figures and buttons change by themselves.
+- **It warns you in time.** Missile, shields down, low oxygen, low fuel: on screen, and out loud if you want.
+- **It takes your ship's colours.** Drake amber, Crusader cyan, Anvil green, with a hologram of the ship you are flying.
+- **It speaks your language.** English, French, German or Spanish, picked from your game settings.
+- **It stays in your hands.** It uses the game's official local API, your telemetry stays at home, and nothing is sent to the game without your click.
+
+Free and unofficial, for personal and non-commercial use. It reads `GameTelemetryService` (127.0.0.1:2942) and can query starcitizen-api.com.
 
 ## Install
 Windows only.
 
-1. Download `ConsoleDeBord.exe` from the [latest release](https://github.com/Rj45n/-verse-console/releases/latest) and double-click it. The interface opens by itself; **Quitter** (Quit) stops it.
+1. Download `ConsoleDeBord.exe` from the [latest release](https://github.com/Rj45n/-verse-console/releases/latest) and double-click it. The interface opens by itself; **Quit** stops it.
 2. In the game, go to Options, then Comms, FOIP, VR & Head Tracking. Turn on Game Telemetry, and Game Telemetry Actions if you want the buttons to work. Paste the passphrase into the console.
-3. Click *Télécharger les données* (Download the data, about 200 MB, once) to get the map, missions and ship sheets.
+3. Click *Download the data* (about 200 MB, once) to get the map, missions and ship sheets.
 
 The executable is not signed, so Windows SmartScreen may show "Windows protected your PC". You can also run the source code or build the executable yourself.
 
@@ -19,26 +38,28 @@ Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## Features
 - **Cockpit**: ship status, fuel, alerts and a hologram of the ship you are flying. Options with a solid border can be clicked and send one game command per click. Dotted ones are indicators only. Cutting power, engines or IFCS asks for a second click.
-- **Pupitre** (control desk): figures and large buttons that follow the situation (landed, flight, quantum, combat, mining, salvage, scanning, on foot), a pre-flight check, session earnings and timers.
-- **Alerts**: missile, hull, shields, fuel, oxygen, armistice, arrival. Spoken aloud in French if you turn the voice on. They never send a command.
-- **Phone or tablet**: *Téléphone ou tablette* in the Pupitre opens Wi-Fi access protected by a single-use code. It is off by default and closes when the console stops. The device never sees the passphrase or the key, and cannot eject or self-destruct. Traffic is not encrypted, so use it on your own network only.
-- **Android tablet over USB**: open the access, then click *Relier en USB* (Connect over USB). This needs Google's adb tool (`platform-tools` folder next to the program).
-- **Mini window**: the Pupitre on top of the game, in Chrome or Edge. Run the game in borderless windowed mode.
+- **Control desk**: figures and large buttons that follow the situation (landed, flight, quantum, combat, mining, salvage, scanning, on foot), a pre-flight check, session earnings and timers.
+- **Alerts**: missile, hull, shields, fuel, oxygen, armistice, arrival. Spoken aloud if you turn the voice on. They never send a command.
+- **Phone or tablet**: *Phone or tablet* in the control desk opens Wi-Fi access protected by a single-use code. It is off by default and closes when the console stops. The device never sees the passphrase or the key, and cannot eject or self-destruct. Traffic is not encrypted, so use it on your own network only.
+- **Android tablet over USB**: open the access, then click *Connect over USB*. This needs Google's adb tool (`platform-tools` folder next to the program).
+- **Mini window**: the control desk on top of the game, in Chrome or Edge. Run the game in borderless windowed mode.
 - **Map**: public locations from the Star Citizen Wiki. Your position is the place named by the game, not exact coordinates.
 - **Missions**: contracts accepted since the game started, plus a public catalogue limited by default to missions offered where you are. Accepting a contract is still done in the mobiGlas.
 - **Pilot**: live vital signs and worn equipment. Standalone page for a second screen: http://127.0.0.1:8642/?bio
 - **Pictures**: taken in game by players and published under free licences on the Star Citizen Wiki, with the author credited. A button downloads them (240 MB).
 - **Your own 3D model**: load a GLB, OBJ or STL file for the ship you are flying. RSI offers models in its [Fankit](https://robertsspaceindustries.com/en/fankit) (account required, terms to accept).
 
+- **Language**: read from the game's `user.cfg`, never modified. You can also choose it at the bottom of the page. Mission and place names stay in English.
+
 ## Limitations
-- The game only sends the overall hull state and alerts, never which part is damaged. To see the real damage, click *Voir l'hologramme du jeu* (Show the game hologram) and select the hologram in the game window. The picture is neither saved nor sent.
+- The game only sends the overall hull state and alerts, never which part is damaged. To see the real damage, click *Show the game hologram* and select the hologram in the game window. The picture is neither saved nor sent.
 - The game does not send reputations. You can note your rank yourself.
 - Equipment and contracts are read from `Game.log`, read-only and for your character only. This log is not part of the official API. `--sans-log` turns this off.
 - A command is only sent when you click. The SDK licence forbids automation.
 - The API can change with any game update.
 
 ## Data and privacy
-Your game data stays on this PC, and on the devices you connect yourself. The page is only reachable from this computer unless you open the phone access. The passphrase and the key are encrypted by Windows in `secrets.dat` (`%LOCALAPPDATA%\ConsoleDeBord`, or next to the program). *Oublier* (Forget) erases them. Searches in the *Base de données* tab go to starcitizen-api.com. The data and picture downloads contact GitHub and the Star Citizen Wiki, always as a whole, so they never reveal what you fly or wear.
+Your game data stays on this PC, and on the devices you connect yourself. The page is only reachable from this computer unless you open the phone access. The passphrase and the key are encrypted by Windows in `secrets.dat` (`%LOCALAPPDATA%\ConsoleDeBord`, or next to the program). *Forget* erases them. Searches in the *Database* tab go to starcitizen-api.com. The data and picture downloads contact GitHub and the Star Citizen Wiki, always as a whole, so they never reveal what you fly or wear.
 
 ## From source
 Windows, Python 3.12.

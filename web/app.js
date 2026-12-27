@@ -1,7 +1,7 @@
 'use strict';
 const $ = id => document.getElementById(id);
 const el = (tag, attrs = {}, ...enfants) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) k.startsWith('on') ? e.addEventListener(k.slice(2), v) : k in e ? e[k] = v : e.setAttribute(k, v); e.append(...enfants); return e; };
-const nf = d => new Intl.NumberFormat('fr-FR', { minimumFractionDigits: d, maximumFractionDigits: d });
+const nf = d => new Intl.NumberFormat(Langue.region, { minimumFractionDigits: d, maximumFractionDigits: d });
 const F = [nf(0), nf(1), nf(2)];
 /* Le jeu envoie le plus grand nombre possible (3,4e38) quand une mesure n'existe pas, par exemple la hauteur sol dans l'espace */
 const mesure = v => v !== undefined && v !== null && Math.abs(+v) < 1e30;
@@ -69,7 +69,7 @@ const pt = (r, deg) => { const a = (deg - 90) * Math.PI / 180; return [300 + r *
 const arc = (r, a, b) => { const [x, y] = pt(r, a), [u, v] = pt(r, b); return `M${x} ${y}A${r} ${r} 0 ${b - a > 180 ? 1 : 0} 1 ${u} ${v}`; };
 const svg = $('anneau'), compas = s('g'), arcs = s('g'), centre = s('g');
 for (let d = 0; d < 360; d += 5) { const [x, y] = pt(284, d), [u, v] = pt(d % 30 ? (d % 10 ? 278 : 273) : 266, d); compas.append(s('path', { d: `M${x} ${y}L${u} ${v}`, stroke: d % 30 ? 'var(--trait)' : 'var(--t)', 'stroke-width': 2 })); }
-for (let d = 0; d < 360; d += 30) { const [x, y] = pt(250, d); compas.append(s('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': d % 90 ? 15 : 23, transform: `rotate(${d} ${x} ${y})`, class: d % 90 ? 'd' : '' }, { 0: 'N', 90: 'E', 180: 'S', 270: 'O' }[d] || String(d))); }
+for (let d = 0; d < 360; d += 30) { const [x, y] = pt(250, d); compas.append(s('text', { x, y, 'text-anchor': 'middle', 'dominant-baseline': 'central', 'font-size': d % 90 ? 15 : 23, transform: `rotate(${d} ${x} ${y})`, class: d % 90 ? 'd' : '' }, { 0: 'N', 90: Langue.code === 'de' ? 'O' : 'E', 180: 'S', 270: { en: 'W', de: 'W' }[Langue.code] || 'O' }[d] || String(d))); }
 const curseur = s('path', { d: 'M300 22 289 4H311Z', fill: 'var(--texte)' });
 const coque = s('path', { d: 'M300 208 312 262 324 296 372 338 372 354 326 344 318 372 300 362 282 372 274 344 228 354 228 338 276 296 288 262Z', fill: 'color-mix(in oklab,var(--t) 24%,transparent)', stroke: 'var(--t)', 'stroke-width': 2.5, 'stroke-linejoin': 'round' });
 const gros = s('text', { x: 300, y: 418, 'text-anchor': 'middle', 'font-size': 27, 'font-weight': 600 }), petit = s('text', { x: 300, y: 440, 'text-anchor': 'middle', 'font-size': 15, class: 'd' });
@@ -111,7 +111,7 @@ function blocs(hote, liste) {
   for (const b of liste) for (const r of b.rang) {
     const n = c.noeuds[i++];
     if (r.t === 'i') r.liste.forEach((x, k) => { const e = n.children[k]; const c = x[1] === null ? 'nd' : x[1] ? 'on' : ''; if (e._c === c) return; e._c = c; const clic = e.tagName === 'BUTTON'; e.className = (clic ? 'cliq ' : '') + c; if (clic) e.setAttribute('aria-pressed', !!x[1]); e.title = (x[1] === null ? 'Indisponible' : x[1] ? 'Actif' : 'Inactif') + (clic ? ', cliquer pour changer' : ', non modifiable d\u2019ici'); });
-    else { const v = n.querySelector('b'); if (v.textContent !== r.txt) v.textContent = r.txt; if (r.t === 'j') { const g = n.querySelector('i'); g.style.setProperty('--v', Math.max(0, Math.min(1, r.v || 0))); g.style.setProperty('--n', r.haut ? 'var(--t)' : couleur(r.v)); } }
+    else { const v = n.querySelector('b'); const x = tr(r.txt); if (v.textContent !== x) v.textContent = x; if (r.t === 'j') { const g = n.querySelector('i'); g.style.setProperty('--v', Math.max(0, Math.min(1, r.v || 0))); g.style.setProperty('--n', r.haut ? 'var(--t)' : couleur(r.v)); } }
   }
 }
 const L = (nom, txt, cle) => ({ t: 'l', nom, txt: String(txt), cle });
@@ -164,7 +164,7 @@ function cockpit(t, evenements) {
   const pannes = an ? Object.entries(SYSTEMES).map(([k, n]) => [n, fin(an[k], 'ANNUNCIATOR_STATE_')]).filter(([, s]) => /^M(IN|AJ)OR/.test(s)) : [];
   blocs('droite', [
     v && (v.health !== undefined || pannes.length) && { titre: 'Dégâts', rang: [v.health !== undefined && J('Coque', v.health), ...pannes.map(([n, s]) => L(n, s.startsWith('MAJOR') ? 'Alerte majeure' : 'Alerte mineure')), v.health < .995 && L('Pièces touchées', 'Non transmises par le jeu')].filter(Boolean) },
-    !v && dernier && { titre: 'Dernier vaisseau', rang: [L('Modèle', dernier.nom), dernier.sante !== undefined && J('Coque', dernier.sante), L('Relevé à', new Date(dernier.t).toLocaleTimeString('fr-FR'))].filter(Boolean) },
+    !v && dernier && { titre: 'Dernier vaisseau', rang: [L('Modèle', dernier.nom), dernier.sante !== undefined && J('Coque', dernier.sante), L('Relevé à', new Date(dernier.t).toLocaleTimeString(Langue.region))].filter(Boolean) },
     v && { titre: 'Vaisseau', rang: [v.master_mode && L('Mode', (MODES[fin(v.master_mode.mode, 'VEHICLE_MASTER_MODE_')] || '–') + (v.master_mode.spooled ? '' : ', en préparation'), 'mode'), vol?.state?.gear && L('Train', DEPLOI[fin(vol.state.gear, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_')] || '–', 'train'), vol?.state?.vtol && L('VTOL', DEPLOI[fin(vol.state.vtol, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_')] || '–', 'vtol'), vol?.state && L('Posé', vol.state.is_landed ? 'Oui' : 'Non'), v.doors && L('Portes', v.doors.open_state.endsWith('OPENED') ? 'Ouvertes' : 'Fermées', 'portes'), v.doors && L('Verrous', v.doors.lock_state.endsWith('_LOCKED') ? 'Verrouillés' : 'Ouverts', 'verrous'), L('Feux', v.lights_enabled ? 'Allumés' : 'Éteints', 'feux'), taille && L('Dimensions', `${num(taille[0], taille[0] % 1 ? 1 : 0)} × ${num(taille[1], taille[1] % 1 ? 1 : 0)} × ${num(taille[2], taille[2] % 1 ? 1 : 0)} m`)].filter(Boolean) },
     q && { titre: 'Quantum', rang: [L('État', QT[fin(q.state, 'QUANTUM_TRAVEL_STATE_')] || '–'), J('Montée en charge', q.spool_ratio, undefined, true), J('Calibration', q.calibration_ratio, undefined, true), q.destination && L('Destination', q.destination.display_name), q.eta_seconds !== undefined && L('Arrivée dans', duree(q.eta_seconds)), q.remaining_distance_m !== undefined && L('Distance', dist(q.remaining_distance_m))].filter(Boolean) },
     !v && lieu && { titre: 'Position', rang: position(lieu, e) }]);
@@ -176,7 +176,7 @@ function cockpit(t, evenements) {
     w && { titre: w.preset_name ? `Armement, ${w.preset_name}` : 'Armement', rang: [...(w.weapons || []).map((x, k) => L((x.name || 'Arme ' + (k + 1)).replace(/_\d{6,}$/, '').replace(/_/g, ' '), x.ready_to_fire ? 'Prête' : x.is_powered ? 'Bloquée' : 'Éteinte')), ...(w.countermeasures || []).map(x => L(x.type.endsWith('DECOY') ? 'Leurres' : 'Paillettes', num(x.amount))), w.settings && reg(w.settings, ARMES)].filter(Boolean) },
     c && { titre: 'Contrat suivi', rang: [L('Mission', c.title), c.giver_name && L('Donneur', c.giver_name), c.current_objective && L('Objectif', c.current_objective.text), J('Avancement', c.objectives_total ? c.objectives_completed / c.objectives_total : 0, `${c.objectives_completed} / ${c.objectives_total}`, true), c.ends_at_unix_ms && L('Temps restant', duree((c.ends_at_unix_ms - Date.now()) / 1000))].filter(Boolean) },
     dbg && { titre: 'Performances', rang: [L('Images par seconde', num(dbg.fps)), dbg.vram && J('Mémoire vidéo', dbg.vram.budget_mb ? dbg.vram.used_mb / dbg.vram.budget_mb : 0, `${num(dbg.vram.used_mb / 1024, 1)} / ${num(dbg.vram.budget_mb / 1024, 1)} Go`, true), dbg.network && L('Latence', num(dbg.network.ping_ms, 0, 'ms')), dbg.network && L('Perte de paquets', num(dbg.network.packet_loss_percent, 1, '%')), dbg.server && L('Serveur', num(dbg.server.fps, 1, 'ips')), dbg.shard_name && L('Shard', dbg.shard_name)].filter(Boolean) },
-    evenements.length && { titre: 'Derniers événements', rang: evenements.slice(-6).reverse().map(x => L(new Date(x.t).toLocaleTimeString('fr-FR'), EVT[fin(x.type, 'GAME_EVENT_TYPE_')] || x.type)) }]);
+    evenements.length && { titre: 'Derniers événements', rang: evenements.slice(-6).reverse().map(x => L(new Date(x.t).toLocaleTimeString(Langue.region), EVT[fin(x.type, 'GAME_EVENT_TYPE_')] || x.type)) }]);
 }
 const position = (l, e) => [L('Lieu', l.hierarchy?.map(h => h.display_name).filter((n, i, t) => n !== t[i - 1]).join(' › ') || 'Inconnu'), L('Juridiction', l.jurisdiction?.display_name || 'Aucune'), L('Zone d\u2019armistice', l.armistice_zone ? 'Oui' : 'Non'), L('CrimeStat', e.crime_stat), L('Solde', num(e.uec_balance, 0, 'aUEC')), e.crew_role && fin(e.crew_role, 'ACTOR_CREW_ROLE_') !== 'UNSPECIFIED' && L('Rôle', ROLE[fin(e.crew_role, 'ACTOR_CREW_ROLE_')]), e.operator_mode && OPER[fin(e.operator_mode, 'ACTOR_OPERATOR_MODE_')] && L('Poste', OPER[fin(e.operator_mode, 'ACTOR_OPERATOR_MODE_')])].filter(Boolean);
 
@@ -190,7 +190,7 @@ async function tirer(a, bouton, maintien = 0) {
   let r; try { r = await appel('/api/action', { nom: a.action_name, maintien }); } catch { r = { erreur: 'CONSOLE' }; }
   const st = fin(r.status, 'TRIGGER_GAME_ACTION_STATUS_'), txt = r.erreur ? ERREURS[r.erreur] || 'Console arrêtée' : STATUTS[st] || st;
   bouton.classList.add(st === 'OK' ? 'oui' : 'non'); bouton.title = txt;
-  $('journal').prepend(el('li', {}, joli(a.action_name), el('br'), el('span', {}, `${new Date().toLocaleTimeString('fr-FR')}  ${txt}`))); while ($('journal').children.length > 100) $('journal').lastChild.remove();
+  $('journal').prepend(el('li', {}, joli(a.action_name), el('br'), el('span', {}, `${new Date().toLocaleTimeString(Langue.region)}  ${txt}`))); while ($('journal').children.length > 100) $('journal').lastChild.remove();
   setTimeout(() => { bouton.disabled = false; bouton.classList.remove('oui', 'non'); }, 400);
   return txt;
 }
@@ -257,9 +257,9 @@ const REQ = {
   'Télémétrie des joueurs': ['/v2/telemetry/{version}', P('version', 'Version'), P('timetable', '', ['DAY', 'WEEK', 'MONTH'])],
   'Versions du jeu': ['/v2/versions'], 'Mon quota': ['/v2/me'],
 };
-$('genre-base').append(...Object.keys(REQ).map(k => el('option', {}, k)));
+$('genre-base').append(...Object.keys(REQ).map(k => el('option', { value: k }, k)));
 const champsReq = () => $('params-base').replaceChildren(...REQ[$('genre-base').value].slice(1).map(p => {
-  const c = p.options ? el('select', { name: p.nom }, ...p.options.map(o => el('option', {}, o))) : el('input', { name: p.nom, placeholder: p.texte, required: p.nom !== 'page' });
+  const c = p.options ? el('select', { name: p.nom }, ...p.options.map(o => el('option', { value: o }, o))) : el('input', { name: p.nom, placeholder: p.texte, required: p.nom !== 'page' });
   c.setAttribute('aria-label', p.texte || p.nom); return c;
 }));
 $('genre-base').onchange = champsReq; champsReq();
@@ -280,12 +280,13 @@ $('form-base').onsubmit = async e => {
   if ($('frais').checked) q.set('refresh', 'true');
   info.className = 'info'; info.textContent = 'Interrogation en cours…'; $('resultat').replaceChildren();
   let r; try { r = await appel('/api/base?cible=' + encodeURIComponent(ch + (q.size ? '?' + q : ''))); } catch { r = { message: 'La console est arrêtée. Relancez ConsoleDeBord.' }; }
-  if (r.success) { info.textContent = r.updatedAt ? 'Données du ' + new Date(r.updatedAt).toLocaleString('fr-FR') : ''; $('resultat').replaceChildren(rendre(r.data)); }
+  if (r.success) { info.textContent = r.updatedAt ? 'Données du ' + new Date(r.updatedAt).toLocaleString(Langue.region) : ''; $('resultat').replaceChildren(rendre(r.data)); }
   else { info.classList.add('err'); info.textContent = { 401: 'Clé absente ou refusée. Cliquez sur Clé d\u2019accès pour en saisir une.', 404: 'Aucun résultat pour cette recherche.', 429: 'Quota atteint. Réessayez plus tard.' }[r.code] || r.message || 'Réponse inattendue du service.'; }
 };
 $('frais').parentElement.title = 'Consomme votre quota : 1 requête sur 500 par jour, ou 50 pour le catalogue de vaisseaux';
 
 /* Navigation et dialogues */
+$('langue').value = Langue.choix || ''; $('langue').onchange = e => { if (e.target.value) memoire.langue = e.target.value; else delete memoire.langue; garder(); location.reload(); };
 const onglets = [...document.querySelectorAll('nav button')]; let ecran = 'cockpit'; const mobile = document.body.classList.contains('mobile');
 onglets.forEach((b, i) => { b.onclick = () => { ecran = b.dataset.ecran; onglets.forEach(o => { o.setAttribute('aria-selected', o === b); $(o.dataset.ecran).hidden = o !== b; }); dessiner(); }; b.onkeydown = e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const o = onglets[(i + d + onglets.length) % onglets.length]; o.focus(); o.click(); } }; });
 $('quitter').onclick = async () => { try { if (!(await appel('/api/quitter', {})).ok) return dire('Fermez la fenêtre noire de la console pour l\u2019arrêter.', true); } catch {} $('quitter').hidden = true; dire('Console arrêtée. Vous pouvez fermer cette fenêtre.'); };
@@ -326,7 +327,7 @@ function basculer(t) {
 function recevoir(n) {
   const avant = etat.phase; etat = n; const vu = n.trame?.vehicle?.state; if (vu) dernier = { nom: vu.name, sante: vu.health, t: Date.now() }; Carte.suivre(n.trame); basculer(n.trame); window.suivreJeu?.(n);
   if (n.phase !== avant) {
-    if (n.phase === 'direct') { chargerActions(); $('dlg-jeu').close(); }
+    if (n.phase === 'direct') { chargerActions(); if (!mobile && !Langue.choix) appel('/api/config').then(c => { if (c.langue && c.langue !== Langue.jeu) location.reload(); }).catch(() => {}); $('dlg-jeu').close(); }
     else if (avant === 'direct') { actions = []; afficherActions(); $('info-actions').textContent = 'Connectez le jeu pour voir les commandes.'; }
     $('err-jeu').textContent = n.phase === 'refus' ? (n.code === 'UNAUTHENTICATED' ? 'Le jeu refuse cette phrase. Copiez-la à nouveau dans ses options.' : `Le jeu refuse la connexion (${n.code}).`) : n.phase === 'attente' ? `Rien ne répond sur ${n.adresse}. Lancez le jeu et vérifiez que Game Telemetry est sur Oui. Nouvel essai automatique.` : '';
   }

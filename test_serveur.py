@@ -78,6 +78,23 @@ class Tests(unittest.TestCase):
     def test_fichiers_limites(self):
         for p in ("/../serveur.py", "/secrets.dat", "/serveur.py"): self.assertEqual(self.req("GET", p)[0], 404)
 
+    def test_langue_du_jeu(self):
+        from langue import langue_jeu, message
+        d = Path(self.tmp.name) / "LIVE"; d.mkdir(); log, cfg = d / "Game.log", d / "user.cfg"
+        self.assertIsNone(langue_jeu(None)); self.assertEqual(langue_jeu(log), "en")
+        for texte, voulu in (("g_language = french_(france)\ng_languageAudio = english", "fr"), ("; g_language = french\nG_LANGUAGE=german_(germany)", "de"), ("g_language = spanish_(latin_america)", "es"), ("g_language = japanese_(japan)", "en"), ("g_languageAudio = french", "en")):
+            cfg.write_text(texte); self.assertEqual(langue_jeu(log), voulu, texte)
+        for nom in ("index.html", "code.html"): self.assertIn(b'<html lang="fr" data-langue="de"', serveur.page(nom, lambda: "de"))
+        self.assertIn("8643", message("port", "es", 8642, 8643))
+
+    def test_traductions_completes(self):
+        import re
+        lignes = [l.split("|") for l in (serveur.ICI / "web" / "langues.js").read_text("utf-8").split("`")[1].strip().split("\n")]
+        self.assertEqual(len({l[0] for l in lignes}), len(lignes))
+        for l in lignes:
+            self.assertEqual(len(l), 4, l); self.assertTrue(all(l), l)
+            self.assertEqual(len({tuple(sorted(re.findall(r"\{\d\}", x))) for x in l}), 1, l)
+
     def test_donnees_absentes(self):
         garde, donnees.DOSSIER = donnees.DOSSIER, Path(self.tmp.name) / "vide"
         try:

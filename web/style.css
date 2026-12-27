@@ -107,3 +107,5 @@ svg text{fill:var(--texte);font-family:inherit}svg .d{fill:var(--doux)}
 #quitter{margin-left:auto}#quitter+#liaison{margin-left:0}.mobile #quitter,.widget #quitter{display:none}#photos{display:block;margin-bottom:10px}#photos button{padding:4px 10px;min-height:0;margin-left:8px}
 .inter .cliq.nd{opacity:.75;border-style:dashed}
 #donnees-absentes:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:10px 20px;border-bottom:1px solid var(--trait);background:color-mix(in oklab,var(--t) 12%,#07101a)}#donnees-absentes p{margin:0}
+.langue{float:right;margin-left:16px}.langue select{padding:4px 8px;min-height:0}
+.touche b{hyphens:auto;overflow-wrap:anywhere;min-width:0}

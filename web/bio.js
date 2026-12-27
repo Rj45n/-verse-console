@@ -2,7 +2,7 @@
 const Bio = (() => {
   const calme = matchMedia('(prefers-reduced-motion:reduce)').matches;
   let bpm = 0, vivant = false, pieces = {}, cible = null, formeTenue = '', tourne = false;
-  const texte = (id, t) => { if ($(id).textContent !== t) $(id).textContent = t; };
+  const texte = (id, t) => { t = tr(t); if ($(id).textContent !== t) $(id).textContent = t; };
   const ton = v => v < .25 ? 'critique' : v < .5 ? 'bas' : '';
   const ratio = g => g?.max ? Math.max(0, Math.min(1, g.current / g.max)) : 0;
   const NOMS = { armor_helmet: 'Casque', armor_torso: 'Plastron', armor_arms: 'Bras', armor_legs: 'Jambes', armor_undersuit: 'Combinaison', backpack: 'Sac à dos' };

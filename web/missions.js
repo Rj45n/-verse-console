@@ -19,7 +19,7 @@ const Missions = (() => {
   function ligne(m) {
     const k = cle(m), la = choisies().includes(k), a = accessible(m);
     return el('article', { className: 'mission' + (a === false ? ' loin' : '') },
-      el('div', {}, el('h3', {}, m[0]), el('p', {}, [m[1] || 'Donneur inconnu', m[2], m[3].join(' et '), m[8] && 'Illégal'].filter(Boolean).join(', '))),
+      el('div', {}, el('h3', {}, m[0]), el('p', {}, [m[1] || 'Donneur inconnu', m[2], m[3].join(` ${tr('et')} `), m[8] && 'Illégal'].filter(Boolean).join(', '))),
       el('p', {}, m[5] ? `Rang requis : ${m[5]}${a === false ? ' (trop haut pour vous)' : ''}` : 'Rang requis non indiqué', el('br'), [m[4] ? num(m[4], 0, 'aUEC') : 'Prime calculée en jeu', ...m[7].map(([n, v]) => `${v > 0 ? '+' : ''}${num(v)} réputation${n === m[1] ? '' : ' ' + n}`)].join(', ')),
       el('button', { 'aria-pressed': la, onclick: () => { memoire.missions = la ? choisies().filter(x => x !== k) : [...choisies(), k]; garder(); catalogue(); } }, la ? 'Retirer' : 'À faire'));
   }

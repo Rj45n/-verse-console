@@ -2,13 +2,37 @@
 
 [English](README.md) | **Français** | [Deutsch](README.de.md) | [Español](README.es.md)
 
-Lit et pilote l'API locale officielle de Star Citizen (`GameTelemetryService`, 127.0.0.1:2942) et consulte starcitizen-api.com. Outil non officiel, à usage personnel et non commercial.
+**Le second écran de votre vaisseau.** Verse Console affiche votre cockpit Star Citizen sur un autre écran, une tablette ou un téléphone : boucliers, carburant et signes vitaux en direct, une carte qui vous suit, les missions autour de vous et de gros boutons qui agissent dans le jeu.
+
+**[Télécharger pour Windows](https://github.com/Rj45n/-verse-console/releases/latest)** (un seul fichier, rien à installer, gratuit)
+
+![Cockpit avec l'hologramme du vaisseau](captures/cockpit.png)
+
+| Pupitre | Pilote |
+|---|---|
+| ![Pupitre](captures/pupitre.png) | ![Pilote](captures/pilote.png) |
+| **Carte** | **Missions** |
+| ![Carte](captures/carte.png) | ![Missions](captures/missions.png) |
+
+<sub>Captures du mode démo, avec des données d'exemple et l'interface en anglais.</sub>
+
+## Pourquoi vous allez l'aimer
+- **Il suit ce que vous faites.** Posé, en quantum, en combat, au minage ou à pied : les chiffres et les boutons changent tout seuls.
+- **Il vous prévient à temps.** Missile, boucliers à terre, oxygène ou carburant bas : à l'écran, et à voix haute si vous voulez.
+- **Il prend les couleurs de votre vaisseau.** Ambre pour Drake, cyan pour Crusader, vert pour Anvil, avec l'hologramme du vaisseau piloté.
+- **Il parle votre langue.** Français, anglais, allemand ou espagnol, d'après les réglages du jeu.
+- **Vous gardez la main.** Il utilise l'API locale officielle du jeu, votre télémétrie reste chez vous, et rien ne part vers le jeu sans votre clic.
+
+Gratuit et non officiel, à usage personnel et non commercial. Il lit `GameTelemetryService` (127.0.0.1:2942) et peut consulter starcitizen-api.com.
+
+## Installation et fonctions
 
 - **Lancer** : téléchargez `ConsoleDeBord.exe` depuis la [dernière version](https://github.com/Rj45n/-verse-console/releases/latest) et double-cliquez dessus. L'interface s'ouvre toute seule ; le bouton **Quitter** l'arrête.
 - **Première fois** : dans le jeu, Options puis Comms, FOIP, VR & Head Tracking, mettez Game Telemetry (et Game Telemetry Actions pour les boutons) sur Oui, puis collez la phrase secrète dans la console.
 - **Données du jeu** : au premier lancement, cliquez sur *Télécharger les données* (environ 200 Mo, une seule fois) pour avoir la carte, les missions et les fiches.
 - **Avertissement de Windows** : l'exécutable n'est pas signé. SmartScreen peut afficher « Windows a protégé votre ordinateur ». Vous pouvez aussi lancer le code source, ou fabriquer l'exécutable vous-même.
 - **Démo sans le jeu** : `ConsoleDeBord.exe --demo --port 8643`
+- **Langue** : lue dans le `user.cfg` du jeu, jamais modifié. Vous pouvez aussi la choisir en bas de la page. Les noms de missions et de lieux restent en anglais.
 - **Pupitre** : chiffres et gros boutons selon la situation (posé, vol, saut, combat, minage, récupération, scan, à pied), contrôle avant décollage, gains de la session et minuteries. Un clic envoie une seule commande.
 - **Alertes** : missile, coque, boucliers, carburant, oxygène, armistice, arrivée. Affichées sur tous les écrans, dites à voix haute si vous activez la voix. Elles n'envoient jamais de commande.
 - **Téléphone ou tablette** : dans le Pupitre, *Téléphone ou tablette* ouvre un accès par Wi-Fi, protégé par un code à usage unique. Fermé par défaut, et refermé à chaque arrêt de la console. L'appareil ne voit ni la phrase secrète ni la clé, et ne peut ni s'éjecter ni lancer l'autodestruction. Les échanges ne sont pas chiffrés : réservez-le à votre réseau.

@@ -41,7 +41,7 @@ const Carte = (() => {
   const pos = o => ({ sys: o.sys, x: o.x, y: o.y, z: o.z });
   function maj() {
     if ($('carte').hidden) return;
-    const txt = !moi ? 'Position inconnue. Connectez le jeu et entrez dans l\u2019univers.' : moi.texte; if ($('ou').textContent !== txt) $('ou').textContent = txt;
+    const txt = !moi ? 'Position inconnue. Connectez le jeu et entrez dans l\u2019univers.' : moi.texte, vu = Langue.tr(txt); if ($('ou').textContent !== vu) $('ou').textContent = vu;
     if (suivi && moi && moi.sys && !moi.cache && !vol) { if (moi.sys !== systeme) changer(moi.sys); vue.x = moi.x; vue.y = moi.y; }
     majDistance(); redessiner();
   }
@@ -74,7 +74,7 @@ const Carte = (() => {
     }
     if (moi && !moi.cache && moi.sys === systeme) { const [x, y] = E(moi.x, moi.y); g.globalAlpha = 1; g.strokeStyle = clair; g.fillStyle = clair; g.lineWidth = 2; if (moi.flou) g.setLineDash([4, 5]); g.beginPath(); g.arc(x, y, 17, 0, 7); g.stroke(); g.setLineDash([]);
       if (moi.voyage && dest) { const a = Math.atan2(-(dest.y - moi.y), dest.x - moi.x); g.save(); g.translate(x, y); g.rotate(a); g.beginPath(); g.moveTo(11, 0); g.lineTo(-7, 7); g.lineTo(-3, 0); g.lineTo(-7, -7); g.fill(); g.restore(); }
-      g.lineWidth = 1; const s = 'Vous', w = g.measureText(s).width; g.fillText(s, x - w / 2, y - 28); }
+      g.lineWidth = 1; const s = Langue.tr('Vous'), w = g.measureText(s).width; g.fillText(s, x - w / 2, y - 28); }
     const brut = 120 * vue.e, p10 = 10 ** Math.floor(Math.log10(brut)), pas = [5, 2, 1].find(n => n * p10 <= brut) * p10; g.globalAlpha = .9; g.fillStyle = g.strokeStyle = clair; g.beginPath(); g.moveTo(18, H - 24); g.lineTo(18, H - 18); g.lineTo(18 + pas / vue.e, H - 18); g.lineTo(18 + pas / vue.e, H - 24); g.stroke(); g.fillText(dist(pas), 18, H - 36); g.globalAlpha = 1;
     if (vol) redessiner();
   }
