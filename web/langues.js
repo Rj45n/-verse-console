@@ -61,8 +61,6 @@ Raffinage|Refining|Raffinerie|Refinado
 Nom de la minuterie|Timer name|Name des Timers|Nombre del temporizador
 Durée en minutes|Duration in minutes|Dauer in Minuten|Duración en minutos
 Lancer|Start|Starten|Iniciar
-Choisir les alertes|Choose the alerts|Warnungen auswählen|Elegir las alertas
-Volume de la voix|Voice volume|Lautstärke der Stimme|Volumen de la voz
 Système stellaire|Star system|Sternensystem|Sistema estelar
 Chercher un lieu, par exemple Lorville|Search for a place, for example Lorville|Ort suchen, zum Beispiel Lorville|Buscar un lugar, por ejemplo Lorville
 Chercher un lieu|Search for a place|Ort suchen|Buscar un lugar
@@ -940,4 +938,29 @@ Plan reçu : {0}|Blueprint received: {0}|Bauplan erhalten: {0}|Plano recibido: {
 Le jeu se tait|Game is silent|Spiel sendet nichts|El juego no envía nada
 Le jeu n'envoie plus de données. Cliquez sur « Le jeu se tait » pour savoir quoi faire.|The game has stopped sending data. Click "Game is silent" to see what to do.|Das Spiel sendet keine Daten mehr. Klicken Sie auf „Spiel sendet nichts“, um zu sehen, was zu tun ist.|El juego ha dejado de enviar datos. Haga clic en «El juego no envía nada» para saber qué hacer.
 Le jeu accepte la liaison, mais n'envoie plus de données. Dans ses options, mettez Game Telemetry sur Non puis sur Oui. Si cela ne suffit pas, relancez le jeu.|The game accepts the connection but no longer sends data. In its options, set Game Telemetry to No, then Yes. If that is not enough, restart the game.|Das Spiel nimmt die Verbindung an, sendet aber keine Daten mehr. Stellen Sie Game Telemetry in den Spieloptionen auf Nein und dann auf Ja. Hilft das nicht, starten Sie das Spiel neu.|El juego acepta la conexión, pero ya no envía datos. En sus opciones, ponga Game Telemetry en No y luego en Sí. Si no basta, reinicie el juego.
+Régler les alertes|Set up alerts|Warnungen einstellen|Ajustar las alertas
+Alertes|Alerts|Warnungen|Alertas
+Voix|Voice|Stimme|Voz
+Son|Sound|Ton|Sonido
+Son et voix|Sound and voice|Ton und Stimme|Sonido y voz
+Écran seulement|Screen only|Nur Anzeige|Solo en pantalla
+Ne pas prévenir|Do not alert|Nicht warnen|No avisar
+Volume|Volume|Lautstärke|Volumen
+Répéter les alertes graves|Repeat serious alerts|Ernste Warnungen wiederholen|Repetir las alertas graves
+Jamais|Never|Nie|Nunca
+Toutes les 10 s|Every 10 s|Alle 10 s|Cada 10 s
+Toutes les 30 s|Every 30 s|Alle 30 s|Cada 30 s
+Toutes les minutes|Every minute|Jede Minute|Cada minuto
+Changer toutes les alertes|Change all alerts|Alle Warnungen ändern|Cambiar todas las alertas
+Alertes graves|Serious alerts|Ernste Warnungen|Alertas graves
+Alertes simples|Simple alerts|Einfache Warnungen|Alertas simples
+Avis|Notices|Hinweise|Avisos
+Comment prévenir|How to alert|Art der Warnung|Cómo avisar
+Niveau|Level|Schwelle|Nivel
+Essayer|Try|Testen|Probar
+sous|below|unter|por debajo de
+à|at|bei|a
+Cette alerte est coupée.|This alert is off.|Diese Warnung ist aus.|Esta alerta está desactivada.
+La voix est coupée. Activez-la dans cette fenêtre.|Voice is off. Turn it on in this window.|Die Stimme ist aus. Schalten Sie sie in diesem Fenster ein.|La voz está desactivada. Actívela en esta ventana.
+L'oxygène et l'hydrogène alertent aussi quand la console estime qu'il en reste pour peu de temps. Le navigateur n'autorise le son qu'après un premier appui dans la page. Ce réglage est gardé sur cet appareil.|Oxygen and hydrogen also alert when the console estimates that little time is left. The browser only allows sound after a first tap in the page. This setting is kept on this device.|Sauerstoff und Wasserstoff warnen auch, wenn die Konsole nur noch wenig Restzeit schätzt. Der Browser erlaubt Ton erst nach einem ersten Tippen auf der Seite. Diese Einstellung bleibt auf diesem Gerät.|El oxígeno y el hidrógeno también avisan cuando la consola calcula que queda poco tiempo. El navegador solo permite el sonido tras un primer toque en la página. Este ajuste se guarda en este dispositivo.
 `;

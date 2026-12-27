@@ -22,6 +22,8 @@
 
 ![Planos](captures/plans.png)
 
+![Alertas](captures/alertes.png)
+
 <sub>Capturas del modo demo, con datos de ejemplo e interfaz en inglés. Imágenes de Star Citizen Wiki, recortadas por la interfaz: nave de [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), equipo de [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) y Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Las capturas de la cabina y del piloto se comparten bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Por qué te gustará
@@ -35,6 +37,7 @@
 Gratuito y no oficial, para uso personal y no comercial. Lee `GameTelemetryService` (127.0.0.1:2942) y puede consultar starcitizen-api.com.
 
 ## Novedades
+- **1.6.0**: Alertas ajustables: voz, sonido, ambos, solo pantalla o nada para cada una, con tus propios niveles, un botón de prueba y repetición de las alertas graves. Los temporizadores terminados suenan ahora aunque la voz esté desactivada.
 - **1.5.0**: Planos de fabricación: materiales, tiempo y misiones que pueden dar cada uno, con la lista de materiales por reunir. Los planos nuevos se marcan en cuanto el juego los anuncia. La consola avisa ahora si el juego sigue conectado pero deja de enviar datos.
 - **1.4.0**: Minería: identifica un yacimiento por su firma de radar, minerales por lugar, precios en bruto y refinado, mejor refinería y temporizadores de refinado. Vehículos terrestres reconocidos por su asiento. Consejo sobre la visión nocturna, y modo de disparo oculto en navegación, donde no tiene efecto.
 - **1.3.1**: La página ya no se congela si se corta la conexión: lo indica y se reconecta sola. Puesto de piloto reconocido en cuanto te sientas.
@@ -59,7 +62,7 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
 ## Funciones
 - **Cabina**: estado de la nave, combustible, alertas y un holograma de la nave que pilotas. Las opciones con borde continuo se pueden pulsar y envían una orden por clic. Las de borde punteado son solo indicadores. Cortar la energía, los motores o el IFCS pide un segundo clic.
 - **Mandos**: cifras y botones grandes según la situación (aterrizado, vuelo, quantum, combate, minería, salvamento, escaneo, a pie), revisión antes del despegue, ganancias de la sesión y temporizadores.
-- **Alertas**: misil, casco, escudos, combustible, oxígeno, armisticio, llegada. Con voz si la activas. Nunca envían órdenes.
+- **Alertas**: misil, casco, escudos, combustible, oxígeno, armisticio, llegada. Con voz si la activas. Nunca envían órdenes. Elige para cada una: voz, sonido, solo pantalla o nada, y ajusta el nivel de diez de ellas. Las alertas graves pueden repetirse.
 - **Pedir ayuda**: en Mandos, copia un mensaje con tu lugar, tu salud y el estado de la nave. Lo pegas tú, por ejemplo en Discord: la consola no envía nada.
 - **Botones a tu gusto**: *Editar los botones* ordena, quita o añade cualquier orden del juego, según la situación. El ajuste se queda en el dispositivo.
 - **Cronología**: alertas, llegadas y aterrizajes, en orden.
