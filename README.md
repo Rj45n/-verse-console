@@ -17,6 +17,8 @@
 | ![Crew](captures/equipe.png) | ![Trading](captures/commerce.png) |
 | **Phone or tablet** | **OBS overlay** |
 | ![Phone or tablet](captures/tablette.png) | ![OBS overlay](captures/obs.png) |
+| **Mining** | **Selling and refining** |
+| ![Mining](captures/minage.png) | ![Selling and refining](captures/raffinage.png) |
 
 <sub>Screenshots taken in demo mode, with sample data. Pictures from the Star Citizen Wiki, cropped by the interface: ship by [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), equipment by [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) and Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The cockpit and pilot screenshots are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
@@ -42,6 +44,7 @@ The executable is not signed, so Windows SmartScreen may show "Windows protected
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## What's new
+- **1.4.0**: Mining: identify a deposit from its radar signature, ores by location, raw and refined prices, best refinery and refining timers. Ground vehicles recognised by their seat. Night vision hint, and gun mode hidden in navigation, where it has no effect.
 - **1.3.1**: The page no longer freezes when the connection drops: it says so and reconnects by itself. Pilot's seat recognised as soon as you sit down.
 - **1.3.0**: Crew screen; trading routes and prices; OBS overlay; QR code, optional kept access and connection hints for the tablet.
 - **1.2.0**: Technical log, flight log, your own buttons, reserves, discreet mode; full screen and screen kept on for tablets; Coupled and Navigation mode buttons corrected.
@@ -62,6 +65,8 @@ All downloads are on the [releases page](https://github.com/Rj45n/-verse-console
   - Messages are encrypted (AES-256) with the crew code and travel through the public relay [ntfy.sh](https://ntfy.sh), which sees your IP address but not the content, and keeps them for 12 hours. It is contacted only if you create or join a crew. `--relais https://…` uses your own ntfy server, the same for everyone.
   - Only what you type is sent, never the telemetry. Anyone with the code can read and write in the crew.
 - **Trading**: best routes for your cargo hold and budget, where to sell and where to buy. Prices recorded by the [UEX](https://uexcorp.space) community, downloaded as a whole when you click, then worked out on this PC.
+- **Mining** (in *Trading*): type the signature shown on your radar to get the ore and the number of rocks, see what can be mined where you are, where to sell raw or refined, and which refinery gives the best yield. Refining timers go to the control desk. Signatures and deposits come from the game files extracted by the [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data); the console never reads your scanner.
+- **Ground vehicles**: the game may send no speed, fuel or condition for them. The console then recognises the vehicle by its seat and adapts the buttons.
 - **OBS overlay**: speed, height, shields, hull and hydrogen for your streams, without handle, balance or location.
 - **Easier tablet access**: a QR code replaces the address and the code, and the access can be kept for the next start (off by default).
 - **Flight log**: on the Control desk, every flight with its route, duration and landing grade, exportable as CSV. A up to 1 m/s at touchdown, B up to 2.5, C up to 5, D beyond that, or if the hull is damaged or the gear is up. It stays in your browser.

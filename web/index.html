@@ -69,7 +69,7 @@
   <section id="pupitre" role="tabpanel" hidden>
     <div class="outils"><h2 id="pu-situation"></h2><span id="pu-lieu" class="info"></span><button id="pu-aide" title="Copie un message avec votre lieu et votre état. Rien n'est envoyé : vous le collez où vous voulez.">Appel à l'aide</button><button id="pu-mini">Ouvrir la mini-fenêtre</button><button id="pu-mobile">Téléphone ou tablette</button><button id="pu-editer">Modifier les boutons</button><button id="pu-voix" aria-pressed="false">Activer la voix</button></div>
     <div class="deux">
-      <div><div id="pu-panneau"></div>
+      <div><p id="pu-note" class="info" hidden>Le jeu n'envoie ni vitesse, ni carburant, ni état pour ce véhicule.</p><div id="pu-panneau"></div><button id="pu-minage" hidden>Minerais, vente et raffinage</button>
         <div id="vols"><div class="outils"><h2>Journal de vol</h2><button id="vo-export" hidden>Exporter en CSV</button><button id="vo-vider" hidden>Effacer</button></div><p id="vo-bilan" class="info"></p><div id="vo-liste"></div></div></div>
       <aside>
         <div id="pu-controle" hidden><h2>Avant le décollage</h2><p id="pu-pret"></p><ul id="pu-liste"></ul></div>
@@ -124,12 +124,22 @@
   </section>
 
   <section id="commerce" role="tabpanel" hidden>
-    <div class="outils"><h2>Commerce</h2><span id="co-age" class="info"></span><button id="co-maj">Télécharger les prix</button></div>
-    <p id="co-vide">Téléchargez les prix relevés par la communauté UEX pour trouver où acheter, où vendre et les meilleurs trajets.</p>
-    <div id="co-la" hidden>
+    <div class="outils"><h2>Commerce</h2><div id="co-vues" role="group" aria-label="Vue"><button data-vue="trajets" aria-pressed="true">Trajets</button><button data-vue="minage" aria-pressed="false">Minage</button></div><span id="co-age" class="info"></span><button id="co-maj">Télécharger les prix</button></div>
+    <p id="co-vide">Téléchargez les prix relevés par la communauté UEX pour trouver où acheter, où vendre, où miner et où raffiner.</p>
+    <div id="co-la" hidden><div id="co-vue">
       <form id="co-route" class="co-form"><label class="champ">Soute (SCU) <input name="soute" type="number" min="1" max="100000" value="46" inputmode="numeric"></label><label class="champ">Budget (aUEC) <input name="budget" type="number" min="0" inputmode="numeric" placeholder="Sans limite"></label><label class="champ">Départ dans <select name="sys"></select></label><label class="volume"><input name="meme" type="checkbox" checked> Rester dans le même système</label></form>
       <div class="deux"><div><h2>Meilleurs trajets</h2><div id="co-trajets"></div></div>
       <aside><label class="champ">Chercher un produit <input id="co-produit" list="co-produits" autocomplete="off" placeholder="Quartz"></label><datalist id="co-produits"></datalist><div id="co-resultat"></div></aside></div>
+      </div>
+      <div id="mn-vue" hidden><p id="mn-vide">Actualisez les prix pour recevoir aussi les données de minage.</p>
+      <div id="mn-la" hidden><div class="mn-trois">
+        <div><h2>Reconnaître un gisement</h2><label class="champ">Signature lue sur le radar <input id="mn-signature" type="number" min="1" max="200000" inputmode="numeric" placeholder="12810"></label><div id="mn-reponse" aria-live="polite"></div></div>
+        <div><h2>Que miner ici</h2><label class="champ">Lieu <select id="mn-lieu"></select></label><span id="mn-ici" class="info"></span><div id="mn-gisements"></div><p class="info">Part de chaque minerai parmi les gisements du même type.</p></div>
+        <div><h2>Commande de raffinage</h2><form id="mn-commande"><label class="champ">Minerai ou note <input name="nom" maxlength="40" placeholder="Quantainium"></label><label class="champ">Raffinerie <input name="lieu" maxlength="40" list="mn-raffinerie" autocomplete="off"></label><datalist id="mn-raffinerie"></datalist><div class="mn-duree"><label class="champ">Heures <input name="h" type="number" min="0" max="160" inputmode="numeric"></label><label class="champ">Minutes <input name="min" type="number" min="0" max="59" inputmode="numeric"></label></div><button>Lancer la minuterie</button></form>
+          <details><summary>Méthodes de raffinage</summary><table class="mn-table"><thead><tr><th scope="col">Méthode</th><th scope="col">Rendement</th><th scope="col">Coût</th><th scope="col">Vitesse</th></tr></thead><tbody id="mn-methodes"></tbody></table></details></div>
+      </div>
+      <div id="mn-vente"><h2>Vendre et raffiner</h2><div class="co-form"><label class="champ">Minerai <select id="mn-minerai"></select></label><label class="champ">Système <select id="mn-systeme"></select></label></div><p id="mn-ou"></p><div id="mn-ventes" class="mn-trois"></div></div>
+      <p class="info">Signatures et gisements : fichiers du jeu, extraits par le <a href="https://github.com/StarCitizenWiki/scunpacked-data" target="_blank" rel="noreferrer">wiki Star Citizen</a>. La console ne lit pas votre scanner : c'est vous qui tapez le nombre.</p></div></div>
     </div>
     <p class="info">Prix : <a href="https://uexcorp.space" target="_blank" rel="noreferrer">UEX</a>, relevés par des joueurs, donc indicatifs. La liste entière est téléchargée quand vous cliquez : UEX ne sait ni où vous êtes, ni ce que vous cherchez.</p>
   </section>
@@ -250,6 +260,7 @@
 <script src="qr.js"></script>
 <script src="jeu.js"></script>
 <script src="equipe.js"></script>
+<script src="minage.js"></script>
 <script src="commerce.js"></script>
 </body>
 </html>

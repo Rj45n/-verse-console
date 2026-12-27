@@ -66,7 +66,7 @@ def trame(t):
     cacher(acteur.get("player_name"), "[pseudo]")
     vol = v.get("flight", {})
     bout = lambda x, p: (x or "").replace(p, "")
-    etat = {"partie": bout(t.get("game", {}).get("state"), "GAME_STATE_"), "corps": bout(acteur.get("locomotion"), "ACTOR_LOCOMOTION_STATE_"), "vaisseau": v.get("class_name", ""),
+    etat = {"partie": bout(t.get("game", {}).get("state"), "GAME_STATE_"), "corps": bout(acteur.get("locomotion"), "ACTOR_LOCOMOTION_STATE_"), "siege": (acteur.get("seat_name") or "").rstrip("0123456789").rstrip("_"), "vaisseau": v.get("class_name", ""),
             "poste": bout(acteur.get("operator_mode"), "ACTOR_OPERATOR_MODE_"), "mode": bout(v.get("master_mode", {}).get("mode"), "VEHICLE_MASTER_MODE_"),
             "train": bout(vol.get("state", {}).get("gear"), "VEHICLE_COMPONENT_DEPLOYMENT_STATE_"), "pose": vol.get("state", {}).get("is_landed"),
             "couple": vol.get("settings", {}).get("ifcs_coupled", {}).get("active"), "quantum": bout(v.get("quantum_travel", {}).get("state"), "QUANTUM_TRAVEL_STATE_")}

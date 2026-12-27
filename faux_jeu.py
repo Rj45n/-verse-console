@@ -18,7 +18,7 @@ CONTRATS = [{"titre": "Fin de la prise de contrôle", "donneur": "Eckhart Securi
 # Commandes réelles du jeu -> champ simulé qu'elles inversent
 BASCULES = {"v_ifcs_vector_decoupling_toggle": "ifcs_coupled", "v_ifcs_toggle_esp": "ifcs_esp", "v_ifcs_stability_toggle": "ifcs_stability",
             "v_ifcs_gravity_compensation_toggle": "ifcs_gravity_compensation", "v_ifcs_core_toggle": "ifcs_core", "v_power_toggle_thrusters": "engines",
-            "v_power_toggle_shields": "shield_generators", "v_weapon_staggered_fire_toggle": "staggered_fire", "v_weapon_gimbals_state_toggle": "gimbals_locked"}
+            "v_power_toggle_shields": "shield_generators", "v_weapon_staggered_fire_toggle": "staggered_fire", "v_weapon_gimbals_state_toggle": "gimbals_locked", "v_light_amplification_toggle": "flight_light_amplification"}
 # Commandes explicites : (champ, valeur voulue)
 FIXES = {"v_ifcs_vector_decoupling_off": ("ifcs_coupled", True), "v_ifcs_vector_decoupling_on": ("ifcs_coupled", False),
          "v_ifcs_gravity_compensation_on": ("ifcs_gravity_compensation", True), "v_ifcs_gravity_compensation_off": ("ifcs_gravity_compensation", False)}
@@ -160,7 +160,7 @@ class FauxJeu(api_grpc.GameTelemetryServiceServicer):
         for champ in self.inverses:
             for bloc in (r, k.power, w.settings):
                 if champ in bloc.DESCRIPTOR.fields_by_name:
-                    cible, nom = (getattr(bloc, champ), "active") if bloc is r else (bloc, champ)
+                    cible, nom = (bloc, champ) if isinstance(getattr(bloc, champ), bool) else (getattr(bloc, champ), "active")
                     setattr(cible, nom, not getattr(cible, nom))
         if "ifcs_coupled" in self.inverses:  # comme le vrai jeu : une option coupée est déclarée indisponible
             for nom in ("ifcs_coupled", "ifcs_gravity_compensation", "ifcs_g_safe"):

@@ -5,10 +5,17 @@ const Jeu = (() => {
   const ratio = g => g?.max ? g.current / g.max : undefined, bas = (v, s) => v !== undefined && v < s;
   const voyant = (x, k) => fin(x.v?.annunciators?.[k], 'ANNUNCIATOR_STATE_'), alarme = (x, k) => /^M(IN|AJ)OR/.test(voyant(x, k)), majeure = (x, k) => voyant(x, k).startsWith('MAJOR');
   /* Lecture d'une trame sous des noms courts */
+  /* Véhicule terrestre : le jeu n'envoie pas toujours ses données, mais le nom du siège le trahit (GRIN_ROC_DS_Seat_Driver_123) */
+  const MARQUES_SOL = { GRIN: 'Greycat', TMBL: 'Tumbril', RSI: 'RSI', ANVL: 'Anvil', ARGO: 'Argo', DRAK: 'Drake' };
+  function terrestre(t) {
+    const v = t?.vehicle?.state, a = t?.actor?.state, n = a?.seat_name || ''; if (v) return v.type === 'VEHICLE_TYPE_GROUND' ? v.name : '';
+    if (a?.locomotion !== 'ACTOR_LOCOMOTION_STATE_SEATED' || !/_Driver(_|$)/i.test(n) && !/^(GRIN|TMBL|RSI_(Ursa|Lynx)|ANVL_(Ballista|Centurion|Spartan)|ARGO_CSV|DRAK_Mule)_/i.test(n)) return '';
+    const [m, ...r] = n.replace(/_(SCItem|Seat|Driver|Pilot|Co_?Pilot|Passenger|Turret|Gunner).*$/i, '').split('_'); return r.length ? `${MARQUES_SOL[m] || m} ${r.join(' ')}` : '';
+  }
   function vue(t) {
     const v = t?.vehicle?.state, a = t?.actor, q = v?.quantum_travel;
     return { t, v, i: v?.flight?.instruments, f: v?.flight?.state, r: v?.flight?.settings, w: t?.weapons, p: v?.power, e: a?.state, vit: a?.vitals, env: a?.environment, q, qt: fin(q?.state, 'QUANTUM_TRAVEL_STATE_'),
-      loco: fin(a?.state?.locomotion, 'ACTOR_LOCOMOTION_STATE_'), poste: fin(a?.state?.operator_mode, 'ACTOR_OPERATOR_MODE_'), mm: fin(v?.master_mode?.mode, 'VEHICLE_MASTER_MODE_'), train: fin(v?.flight?.state?.gear, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_'), sol: !!v?.flight?.state?.is_landed };
+      loco: fin(a?.state?.locomotion, 'ACTOR_LOCOMOTION_STATE_'), poste: fin(a?.state?.operator_mode, 'ACTOR_OPERATOR_MODE_'), mm: fin(v?.master_mode?.mode, 'VEHICLE_MASTER_MODE_'), train: fin(v?.flight?.state?.gear, 'VEHICLE_COMPONENT_DEPLOYMENT_STATE_'), sol: !!v?.flight?.state?.is_landed, terre: terrestre(t) };
   }
 
   /* ---------- Alertes : [clé, texte, phrase dite, grave, condition] ---------- */
@@ -84,6 +91,7 @@ const Jeu = (() => {
     if (m - sauve > 5000) { sauve = m; ecrire('session', session); }
   }
   let minuteries = lire('minuteries', []);
+  function minuterie(nom, min) { minuteries.push({ nom, fin: Date.now() + min * 6e4 }); minuteries.sort((a, b) => a.fin - b.fin); ecrire('minuteries', minuteries); lent(); }
   const sonner = () => { let c = false; for (const k of minuteries) if (!k.sonne && Date.now() >= k.fin) { k.sonne = c = true; annoncer('minuterie', `Terminé : ${k.nom}`); } if (c) { ecrire('minuteries', minuteries); aPeindre = ''; } };
 
   /* ---------- Commandes : [action, nom, état affiché, confirmation demandée] ---------- */
@@ -112,6 +120,7 @@ const Jeu = (() => {
     eva: ['En EVA', ['lampe', 'mobi', 'carte', 'visiere', 'casque']],
     pied: ['À pied', ['mobi', 'carte', 'lampe', 'visiere', 'casque', 'saluer']],
     pilote: ['Aux commandes', ['pret', 'portes', 'verrous', 'feux', 'tour', 'quantum', 'nuit', 'mobi', 'carte']],
+    route: ['Au volant', ['minage', 'laser', 'scan', 'scanner', 'ping', 'tir', 'feux', 'portes', 'nuit', 'mobi', 'carte']],
     siege: ['À un poste d\u2019équipage', ['tir', 'scan', 'minage', 'recup', 'cardans', 'alterne', 'ping', 'nuit', 'mobi', 'carte']],
     rien: ['En attente du jeu', []],
   };
@@ -119,10 +128,10 @@ const Jeu = (() => {
   const DANGER = /self_destruct|eject|emergency_exit|jettison/;
   const cmd = k => C[k] || (k.startsWith('a:') ? [k.slice(2), joli(k.slice(2)), null, DANGER.test(k) ? () => true : null] : null), offerte = k => { const c = cmd(k); return !!c && actions.some(a => a.action_name === c[0]); };
   const listeDe = s => memoire.pupitre?.[s] || SITUATIONS[s][1];
-  /* En SCM le jeu accepte « Mode vol » sans rien faire : inutile de le proposer */
-  const touchesDe = (s, x) => listeDe(s).filter(k => offerte(k) && (k !== 'vol' || x.mm === 'NAVIGATION' || !x.v));
+  /* Le jeu accepte sans rien faire « Mode vol » en SCM et « Mode tir » en navigation : inutile de les proposer */
+  const touchesDe = (s, x) => listeDe(s).filter(k => offerte(k) && (k !== 'vol' || x.mm === 'NAVIGATION' || !x.v) && (k !== 'tir' || x.mm !== 'NAVIGATION'));
   /* En SCM le poste est toujours COMBAT, même pour se poser : le train sorti fait foi */
-  const situation = x => !x.vit ? 'rien' : x.v ? (x.sol ? 'sol' : x.qt === 'TRAVELING' ? 'voyage' : x.poste === 'COMBAT' && x.train === 'DEPLOYED' ? 'vol' : { COMBAT: 'combat', TURRET: 'combat', MISSILE: 'combat', MINING: 'minage', SALVAGE: 'recup', SCANNING: 'scan' }[x.poste] || 'vol') : x.loco === 'EVA' ? 'eva' : x.loco === 'SEATED' ? (/PILOT$/.test(x.e?.crew_role) ? 'pilote' : 'siege') : /* assis, le jeu met plusieurs secondes à envoyer le vaisseau */ 'pied';
+  const situation = x => !x.vit ? 'rien' : x.terre && /PILOT$/.test(x.e?.crew_role) ? 'route' : x.v ? (x.sol ? 'sol' : x.qt === 'TRAVELING' ? 'voyage' : x.poste === 'COMBAT' && x.train === 'DEPLOYED' ? 'vol' : { COMBAT: 'combat', TURRET: 'combat', MISSILE: 'combat', MINING: 'minage', SALVAGE: 'recup', SCANNING: 'scan' }[x.poste] || 'vol') : x.loco === 'EVA' ? 'eva' : x.loco === 'SEATED' ? (/PILOT$/.test(x.e?.crew_role) ? 'pilote' : 'siege') : /* assis, le jeu met plusieurs secondes à envoyer le vaisseau */ 'pied';
   let derniere = vue(null);
   /* États qui changent aussitôt, à la différence du train ou des portes */
   const INSTANTANES = new Set(['feux', 'nuit', 'quantum', 'vol', 'tir', 'scan', 'minage', 'recup', 'decouple', 'limite', 'prox', 'cardans', 'alterne', 'armes', 'bouclier']);
@@ -132,7 +141,7 @@ const Jeu = (() => {
     const fixe = nom.startsWith('v_set_'), avant = !!cmd(k)[2]?.(derniere), voulu = fixe || !avant; b.dataset.sur = 0; const r = await tirer(a, b); if (r !== 'Envoyée') return dire(`${titre} : ${r}`, true);
     /* Le jeu peut accepter une commande sans l'appliquer : on le dit, et le clic suivant essaie l'autre commande */
     if (INSTANTANES.has(k) && avant !== voulu) setTimeout(() => {
-      const f = cmd(k)[2](derniere); if (f === undefined || !!f === voulu) return; tracer(`sans effet : ${a.action_name}`);
+      const f = cmd(k)[2](derniere); if (f !== undefined && !!f === voulu && voulu && k === 'nuit') dire('Vision nocturne activée. Elle ne se voit qu\u2019à travers la verrière, depuis le cockpit.'); if (f === undefined || !!f === voulu) return; tracer(`sans effet : ${a.action_name}`);
       sansEffet.has(nom) ? sansEffet.delete(nom) : sansEffet.add(nom); dire(`${titre} : le jeu n\u2019a rien changé. Réessayez, ou vérifiez le mode du vaisseau.`, true);
     }, 1500);
   }
@@ -168,7 +177,7 @@ const Jeu = (() => {
   }
   let aPeindre = '', seconde = 0;
   function pupitre(x, s) {
-    texte($('pu-situation'), SITUATIONS[s][0]); texte($('pu-lieu'), s === 'voyage' && x.q.destination ? `Vers ${x.q.destination.display_name}` : x.e?.location?.hierarchy?.at(-1)?.display_name || ''); peindre(grand, x, s);
+    texte($('pu-situation'), SITUATIONS[s][0]); texte($('pu-lieu'), s === 'voyage' && x.q.destination ? `Vers ${x.q.destination.display_name}` : x.e?.location?.hierarchy?.at(-1)?.display_name || ''); peindre(grand, x, s); $('pu-note').hidden = s !== 'route' || !!x.v; $('pu-minage').hidden = s !== 'route' && s !== 'minage';
     const l = s === 'sol' ? controle(x) : []; $('pu-controle').hidden = !l.length;
     if (l.length) { const n = l.filter(a => !a[1]).length, f = l.join('|'); texte($('pu-pret'), n ? `${n} point${n > 1 ? 's' : ''} à voir avant de décoller` : 'Prêt au décollage'); $('pu-pret').className = n ? 'garde' : 'bon'; if ($('pu-liste')._f !== f) { $('pu-liste')._f = f; $('pu-liste').replaceChildren(...l.map(([t, ok]) => el('li', { className: ok ? 'ok' : 'non' }, t, el('span', {}, ok ? 'Bon' : 'À voir')))); } }
     if (Date.now() - seconde > 900 || !aPeindre) { seconde = Date.now(); aPeindre = 'fait'; lent(); }
@@ -238,7 +247,8 @@ const Jeu = (() => {
   $('pu-volume').value = memoire.volume ?? 80; $('pu-volume').onchange = e => { memoire.volume = +e.target.value; garder(); parler('Volume réglé', true); };
   $('pu-choix').append(...[...ALERTES.map(a => [a[0], a[1]]), ...AVIS].map(([k, n]) => { const c = el('input', { type: 'checkbox', checked: entendu(k), onchange: () => { memoire.muets = c.checked ? muets().filter(m => m !== k) : [...muets(), k]; garder(); } }); return el('label', { className: 'case' }, c, ' ' + n); }));
   $('pu-raz').onclick = () => { session = neuve(); ecrire('session', session); lent(); };
-  $('pu-ajout').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), min = +f.get('min'); if (!(min > 0)) return; minuteries.push({ nom: f.get('nom').trim() || 'Minuterie', fin: Date.now() + min * 6e4 }); minuteries.sort((a, b) => a.fin - b.fin); ecrire('minuteries', minuteries); e.target.reset(); lent(); };
+  $('pu-ajout').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), min = +f.get('min'); if (!(min > 0)) return; minuterie(f.get('nom').trim() || 'Minuterie', min); e.target.reset(); };
+  $('pu-minage').onclick = () => { Minage.montrer('minage'); onglets.find(b => b.dataset.ecran === 'commerce').click(); };
   setInterval(() => { sonner(); if (ecran === 'pupitre') lent(); }, 1000); addEventListener('pagehide', () => ecrire('session', session));
   const onglet = document.querySelector('[data-ecran=pupitre]'); onglet.hidden = false;
   if (mobile) { $('pu-mini').hidden = $('pu-mobile').hidden = true; queueMicrotask(() => onglet.click()); /* une fois Jeu défini */
@@ -273,6 +283,6 @@ const Jeu = (() => {
     texte(m, r.ok ? 'Tablette reliée. Ouvrez l\u2019adresse ci-dessus sur la tablette.' : { ADB_ABSENT: `Il manque l\u2019outil adb de Google. Téléchargez « SDK Platform-Tools » sur developer.android.com et placez le dossier platform-tools ici : ${r.dossier}`, NON_AUTORISEE: 'Acceptez le débogage USB sur la tablette, puis cliquez à nouveau.', TABLETTE_ABSENTE: 'Tablette introuvable. Vérifiez le câble et le débogage USB.' }[r.erreur] || 'La liaison a échoué. Débranchez la tablette, rebranchez-la et réessayez.');
   };
   $('mo-ouvrir').onclick = () => demander({ ouvrir: true }); $('mo-couper').onclick = () => demander({ ouvrir: false }); $('mo-garder').onchange = e => demander({ garder: e.target.checked });
-  return { parler, copier, suivre, maj: () => pupitre(derniere, situation(derniere)), _session: () => session, _actives: () => [...actives.keys()], _vue: vue, _aide: () => appelAide(derniere) };
+  return { minuterie, parler, copier, terrestre, suivre, maj: () => pupitre(derniere, situation(derniere)), _session: () => session, _actives: () => [...actives.keys()], _vue: vue, _aide: () => appelAide(derniere) };
 })();
 window.suivreJeu = Jeu.suivre;

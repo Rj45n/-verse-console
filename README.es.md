@@ -17,6 +17,8 @@
 | ![Equipo](captures/equipe.png) | ![Comercio](captures/commerce.png) |
 | **Teléfono o tableta** | **Vista para OBS** |
 | ![Teléfono o tableta](captures/tablette.png) | ![Vista para OBS](captures/obs.png) |
+| **Minería** | **Vender y refinar** |
+| ![Minería](captures/minage.png) | ![Vender y refinar](captures/raffinage.png) |
 
 <sub>Capturas del modo demo, con datos de ejemplo e interfaz en inglés. Imágenes de Star Citizen Wiki, recortadas por la interfaz: nave de [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), equipo de [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) y Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Las capturas de la cabina y del piloto se comparten bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
@@ -31,6 +33,7 @@
 Gratuito y no oficial, para uso personal y no comercial. Lee `GameTelemetryService` (127.0.0.1:2942) y puede consultar starcitizen-api.com.
 
 ## Novedades
+- **1.4.0**: Minería: identifica un yacimiento por su firma de radar, minerales por lugar, precios en bruto y refinado, mejor refinería y temporizadores de refinado. Vehículos terrestres reconocidos por su asiento. Consejo sobre la visión nocturna, y modo de disparo oculto en navegación, donde no tiene efecto.
 - **1.3.1**: La página ya no se congela si se corta la conexión: lo indica y se reconecta sola. Puesto de piloto reconocido en cuanto te sientas.
 - **1.3.0**: Pantalla Equipo; rutas y precios de comercio; vista para OBS; código QR, acceso conservado opcional y ayuda de conexión para la tableta.
 - **1.2.0**: Registro técnico, diario de vuelo, botones a tu gusto, reservas, modo discreto; pantalla completa y siempre encendida en tabletas; botones de modo acoplado y navegación corregidos.
@@ -62,6 +65,8 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
   - Los mensajes se cifran (AES-256) con el código del equipo y pasan por el relé público [ntfy.sh](https://ntfy.sh), que ve tu dirección IP pero no el contenido, y los guarda 12 horas. Solo se contacta si creas un equipo o te unes a uno. `--relais https://…` usa tu propio servidor ntfy, el mismo para todos.
   - Solo se envía lo que escribes, nunca la telemetría. Quien tenga el código puede leer y escribir en el equipo.
 - **Comercio**: mejores rutas según tu bodega y presupuesto, dónde vender y dónde comprar. Precios de la comunidad [UEX](https://uexcorp.space), descargados enteros al hacer clic y calculados en este PC.
+- **Minería** (en *Comercio*): escribe la firma que muestra tu radar para saber el mineral y el número de rocas, mira qué se puede minar donde estás, dónde vender en bruto o refinado y qué refinería rinde más. Los temporizadores de refinado van a los mandos. Las firmas y los yacimientos vienen de los archivos del juego extraídos por la [wiki de Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data); la consola nunca lee tu escáner.
+- **Vehículos terrestres**: el juego puede no enviar velocidad, combustible ni estado. La consola reconoce entonces el vehículo por su asiento y adapta los botones.
 - **Vista para OBS**: velocidad, altura, escudos, casco e hidrógeno para tus directos, sin alias, saldo ni ubicación.
 - **Tableta más fácil**: un código QR sustituye a la dirección y al código, y el acceso puede conservarse para el próximo arranque (desactivado por defecto).
 - **Diario de vuelo**: en Mandos, cada vuelo con su trayecto, duración y nota de aterrizaje, exportable en CSV. A hasta 1 m/s en el contacto, B hasta 2,5, C hasta 5, D por encima, o si el casco sufre daños o el tren está recogido. Se queda en tu navegador.

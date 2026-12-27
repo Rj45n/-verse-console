@@ -9,7 +9,7 @@ const Commerce = (() => {
     if (r.t) d = r; if (r.erreur) dire('UEX ne répond pas. Réessayez plus tard.', true); peindre();
   }
   function peindre() {
-    const la = !!d?.t; $('co-vide').hidden = la; $('co-la').hidden = !la; $('co-maj').textContent = la ? 'Actualiser les prix' : 'Télécharger les prix'; $('co-age').textContent = la ? `Prix téléchargés ${age(d.t)}` : ''; if (!la) return;
+    const la = !!d?.t; if (la) Minage.mettre(d); $('co-vide').hidden = la; $('co-la').hidden = !la; $('co-maj').textContent = la ? 'Actualiser les prix' : 'Télécharger les prix'; $('co-age').textContent = la ? `Prix téléchargés ${age(d.t)}` : ''; if (!la) return;
     const s = F.sys.value; F.sys.replaceChildren(el('option', { value: '' }, 'Tous les systèmes'), ...[...new Set(d.lieux.map(l => l[1]))].sort().map(x => el('option', { value: x, 'data-brut': '' }, x))); F.sys.value = s;
     $('co-produits').replaceChildren(...[...d.produits].sort().map(p => el('option', { value: p, 'data-brut': '' }))); trajets(); chercher();
   }
@@ -36,5 +36,5 @@ const Commerce = (() => {
   }
   if (memoire.commerce) { F.soute.value = memoire.commerce.soute; F.budget.value = memoire.commerce.budget || ''; }
   F.onsubmit = ev => ev.preventDefault(); F.oninput = () => { trajets(); chercher(); garder(); }; $('co-produit').oninput = chercher; $('co-maj').onclick = () => charger({});
-  return { ouvrir: () => { if (!demande) { demande = true; charger(); } }, _calculer: calculer, _mettre: x => { d = x; peindre(); } };
+  return { lieu, age, ouvrir: () => { if (!demande) { demande = true; charger(); } }, _calculer: calculer, _mettre: x => { d = x; peindre(); } };
 })();

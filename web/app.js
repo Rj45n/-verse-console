@@ -132,8 +132,8 @@ $('alarmes').append(...Object.entries(VOYANTS).map(([k, n]) => el('span', { id: 
 function entete(t) {
   const v = t?.vehicle?.state, e = t?.actor?.state;
   document.documentElement.style.setProperty('--t', TEINTES[(v?.class_name || '').split('_')[0].toUpperCase()] || TEINTES.RSI);
-  $('titre').textContent = v?.name || (e ? e.player_name || 'Pilote' : 'Console de bord');
-  $('soustitre').textContent = !t ? 'En attente du jeu' : v ? [v.manufacturer, e?.player_name].filter(Boolean).join(', ') : e ? LOCO[fin(e.locomotion, 'ACTOR_LOCOMOTION_STATE_')] || 'Hors véhicule' : PARTIE[fin(t.game?.state, 'GAME_STATE_')] || 'Connecté';
+  const terre = !v && Jeu.terrestre(t); $('titre').textContent = v?.name || terre || (e ? e.player_name || 'Pilote' : 'Console de bord');
+  $('soustitre').textContent = !t ? 'En attente du jeu' : v ? [v.manufacturer, e?.player_name].filter(Boolean).join(', ') : terre ? 'Au volant' : e ? LOCO[fin(e.locomotion, 'ACTOR_LOCOMOTION_STATE_')] || 'Hors véhicule' : PARTIE[fin(t.game?.state, 'GAME_STATE_')] || 'Connecté';
 }
 /* Réglages d'armes et contre-mesures, disposés comme dans le viseur du jeu */
 const VISEUR = [[236, 86, 'start'], [236, 102, 'start'], [364, 86, 'end'], [364, 102, 'end'], [232, 470, 'middle'], [368, 470, 'middle']].map(([x, y, a]) => { const e = document.createElementNS('http://www.w3.org/2000/svg', 'text'); for (const [k, z] of Object.entries({ x, y, 'text-anchor': a, 'font-size': 14, fill: '#e6f2ff' })) e.setAttribute(k, z); $('anneau').append(e); return e; });
@@ -325,7 +325,7 @@ function dessiner() {
   const b = $('liaison'); b.dataset.phase = etat.phase;
   b.lastElementChild.textContent = { arret: 'Connecter le jeu', connexion: 'Connexion…', direct: demo ? 'Démonstration' : 'En direct', attente: 'Jeu injoignable', refus: 'Phrase refusée', console: mobile ? 'Liaison perdue' : 'Console arrêtée' }[etat.phase];
   entete(etat.trame);
-  if (ecran === 'donnees') { if (performance.now() - dernierBrut > 200) { dernierBrut = performance.now(); donnees(etat.trame); } } else if (ecran === 'cockpit') cockpit(etat.trame, etat.evenements); else if (ecran === 'carte') Carte.ouvrir(); else if (ecran === 'pilote') Bio.maj(etat.trame, etat.equipement || []); else if (ecran === 'missions') Missions.maj(etat); else if (ecran === 'pupitre') Jeu.maj(); else if (ecran === 'commerce') Commerce.ouvrir();
+  if (ecran === 'donnees') { if (performance.now() - dernierBrut > 200) { dernierBrut = performance.now(); donnees(etat.trame); } } else if (ecran === 'cockpit') cockpit(etat.trame, etat.evenements); else if (ecran === 'carte') Carte.ouvrir(); else if (ecran === 'pilote') Bio.maj(etat.trame, etat.equipement || []); else if (ecran === 'missions') Missions.maj(etat); else if (ecran === 'pupitre') Jeu.maj(); else if (ecran === 'commerce') { Commerce.ouvrir(); Minage.maj(etat.trame); }
 }
 /* Bascule entre vaisseau et personnage, une fois le changement stable. Un autre écran ouvert n'est jamais quitté. */
 let dernier = null, aBord = null, essai = null, depuis = 0;

@@ -281,12 +281,22 @@ class Tests(unittest.TestCase):
         import prix; from unittest import mock
         T = [{"id": 1, "name": "A", "star_system_name": "Stanton", "city_name": "Lorville", "is_available_live": 1}, {"id": 2, "name": "B", "star_system_name": "Pyro", "is_available_live": 0}]
         P = [{"id_terminal": i, "commodity_name": "Or", "price_buy": 0, "price_sell": 5, "date_modified": 9} for i in (1, 2, 3)]
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(donnees, "DOSSIER", Path(d)), mock.patch.object(prix, "ouvrir", side_effect=lambda c: P if "prices" in c else T) as o:
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(donnees, "DOSSIER", Path(d)), mock.patch.object(prix, "ouvrir", side_effect=lambda c: P if "prices" in c else [] if "refineries" in c else T) as o, mock.patch.object(prix, "gisements", return_value={"minerais": {}, "ou": []}):
             r = prix.actualiser(); self.assertEqual((r["lieux"], r["prix"]), ([["A", "Stanton", "", "Lorville"]], [[0, 0, 0, 5, 0, 0, 9]]))
-            prix.actualiser(); self.assertEqual(o.call_count, 2)  # pas de nouvelle demande avant 30 minutes
-            self.assertEqual({c.args[0] for c in o.call_args_list}, {"commodities_prices_all", "terminals?type=commodity"})  # jamais un lieu ni un produit
+            prix.actualiser(); self.assertEqual(o.call_count, 5)  # pas de nouvelle demande avant 30 minutes
+            self.assertEqual({c.args[0] for c in o.call_args_list}, {"commodities_prices_all", "terminals", "commodities_raw_prices_all", "refineries_yields", "refineries_methods"})  # jamais un lieu ni un produit
             with mock.patch.object(prix, "DELAI", -1): o.side_effect = OSError; r = prix.actualiser()
             self.assertEqual((r["erreur"], len(r["prix"])), ("UEX_INJOIGNABLE", 1))  # la liste précédente reste
+
+    def test_gisements(self):
+        import prix
+        roche = lambda u, k, s: {"UUID": u, "Key": "MineableRock_" + k, "Kind": "mineable", "Signature": s}
+        R = [roche("a", "AsteroidRare_Gold", 3585), roche("b", "SurfaceRare_Gold_small", 1782), roche("c", "GroundVehicle_Beradom", 4000), roche("d", "Asteroid_test_Gold", 4000), roche("e", "FPS_TEMPLATE", 3000)]
+        lieu = lambda nom, *d: {"Provider": {"Name": nom}, "Groups": [{"Deposits": [{"ResourceUUID": u, "RelativeProbability": p} for u, p in d]}], "Locations": [{"Name": "Daymar", "System": "Stanton"}]}
+        g = prix.preparer_gisements(R, [lieu("HPP_Stanton2b", ("a", 1), ("c", 3)), lieu("Loot_Caves_X", ("c", 1)), lieu("HPP_ShipGraveyard", ("a", 1))])
+        self.assertEqual(g, {"minerais": {"Gold": ["vaisseau", "rare", 3585, 1782, 0], "Beradom": ["roc", "", 4000, 0, 1]}, "ou": [["Daymar", "Stanton", [["Beradom", "roc", 75.0], ["Gold", "vaisseau", 25.0]]]]})
+        p = prix.preparer([{"id_terminal": 1, "commodity_name": "Gold", "price_sell": 9}], [{"id": 1, "name": "R", "type": "refinery", "star_system_name": "Stanton", "is_available_live": 1}], [{"id_terminal": 1, "commodity_name": "Gold (Ore)", "price_sell": 4}], [{"id_terminal": 1, "commodity_name": "Gold (Ore)", "value": -3}], [{"name": "Cormack", "rating_yield": 1, "rating_cost": 2, "rating_speed": 3}])
+        self.assertEqual((p["bruts"], p["rendements"], p["methodes"]), ([["Gold", 0, 4, 0]], [["Gold", 0, -3, 0]], [["Cormack", 1, 2, 3]]))
 
     def test_obs_discret(self):
         self.assertEqual(self.req("GET", "/obs", X_Console=None)[0], 200); js = self.req("GET", "/obs.js", X_Console=None)[1].decode()

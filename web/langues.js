@@ -842,4 +842,54 @@ Un appareil a atteint ce PC {0}, sans ouvrir la page.|A device reached this PC {
 L'appareil a essayé en https. Tapez l'adresse en entier, avec http:// au début.|The device tried https. Type the full address, starting with http://.|Das Gerät hat https versucht. Gib die ganze Adresse ein, mit http:// am Anfang.|El dispositivo probó con https. Escribe la dirección completa, empezando por http://.
 Liaison perdue|Connection lost|Verbindung verloren|Conexión perdida
 Aux commandes|At the controls|Am Steuer|A los mandos
+Vision nocturne activée. Elle ne se voit qu'à travers la verrière, depuis le cockpit.|Night vision on. It only shows through the canopy, from the cockpit.|Nachtsicht an. Sie ist nur durch die Kanzel zu sehen, aus dem Cockpit.|Visión nocturna activada. Solo se ve a través de la cubierta, desde la cabina.
+Au volant|Driving|Am Lenkrad|Al volante
+Le jeu n'envoie ni vitesse, ni carburant, ni état pour ce véhicule.|The game sends no speed, fuel or condition for this vehicle.|Das Spiel sendet für dieses Fahrzeug weder Tempo, Treibstoff noch Zustand.|El juego no envía velocidad, combustible ni estado para este vehículo.
+Trajets|Routes|Routen|Rutas
+Vue|View|Ansicht|Vista
+Téléchargez les prix relevés par la communauté UEX pour trouver où acheter, où vendre, où miner et où raffiner.|Download the prices reported by the UEX community to find where to buy, sell, mine and refine.|Laden Sie die Preise der UEX-Community herunter, um zu sehen, wo Sie kaufen, verkaufen, abbauen und raffinieren können.|Descargue los precios de la comunidad UEX para saber dónde comprar, vender, minar y refinar.
+Actualisez les prix pour recevoir aussi les données de minage.|Refresh the prices to get the mining data as well.|Aktualisieren Sie die Preise, um auch die Bergbaudaten zu erhalten.|Actualice los precios para recibir también los datos de minería.
+Minerais, vente et raffinage|Ores, selling and refining|Erze, Verkauf und Raffinerie|Minerales, venta y refinado
+Reconnaître un gisement|Identify a deposit|Vorkommen erkennen|Identificar un yacimiento
+Signature lue sur le radar|Signature shown on the radar|Signatur auf dem Radar|Firma leída en el radar
+Que miner ici|What to mine here|Was es hier abzubauen gibt|Qué minar aquí
+Choisir un lieu|Choose a location|Ort wählen|Elegir un lugar
+Vous y êtes.|You are here.|Sie sind hier.|Está aquí.
+Part de chaque minerai parmi les gisements du même type.|Share of each ore among deposits of the same type.|Anteil jedes Erzes an den Vorkommen derselben Art.|Proporción de cada mineral entre los yacimientos del mismo tipo.
+Commande de raffinage|Refinery order|Raffinerieauftrag|Pedido de refinado
+Minerai ou note|Ore or note|Erz oder Notiz|Mineral o nota
+Raffinerie|Refinery|Raffinerie|Refinería
+Heures|Hours|Stunden|Horas
+Minutes|Minutes|Minuten|Minutos
+Lancer la minuterie|Start the timer|Timer starten|Iniciar el temporizador
+Méthodes de raffinage|Refining methods|Raffinerieverfahren|Métodos de refinado
+Méthode|Method|Verfahren|Método
+Rendement|Yield|Ausbeute|Rendimiento
+Coût|Cost|Kosten|Coste
+Vendre et raffiner|Sell and refine|Verkaufen und raffinieren|Vender y refinar
+Minerai|Ore|Erz|Mineral
+Système|System|System|Sistema
+Choisir un minerai|Choose an ore|Erz wählen|Elegir un mineral
+Signatures et gisements : fichiers du jeu, extraits par le|Signatures and deposits: game files, extracted by the|Signaturen und Vorkommen: Spieldateien, extrahiert vom|Firmas y yacimientos: archivos del juego, extraídos por la
+wiki Star Citizen|Star Citizen Wiki|Star Citizen Wiki|wiki de Star Citizen
+. La console ne lit pas votre scanner : c'est vous qui tapez le nombre.|. The console does not read your scanner: you type the number yourself.|. Die Konsole liest Ihren Scanner nicht: Sie tippen die Zahl selbst ein.|. La consola no lee su escáner: usted escribe el número.
+Au vaisseau|By ship|Mit dem Schiff|Con nave
+Au vaisseau, petites roches|By ship, small rocks|Mit dem Schiff, kleine Felsen|Con nave, rocas pequeñas
+Au ROC|With a ROC|Mit dem ROC|Con el ROC
+À la main|By hand|Von Hand|A mano
+Commun|Common|Gewöhnlich|Común
+Peu commun|Uncommon|Ungewöhnlich|Poco común
+Épique|Epic|Episch|Épico
+Légendaire|Legendary|Legendär|Legendario
+Voir où vendre et raffiner|See where to sell and refine|Verkaufs- und Raffinerieorte anzeigen|Ver dónde vender y refinar
+Aucun minerai ne correspond. Vérifiez le nombre, ou visez un seul groupe de roches.|No ore matches. Check the number, or aim at a single group of rocks.|Kein Erz passt. Prüfen Sie die Zahl oder zielen Sie auf eine einzelne Felsgruppe.|Ningún mineral coincide. Compruebe el número o apunte a un solo grupo de rocas.
+Vendre, prix par SCU|Sell, price per SCU|Verkaufen, Preis pro SCU|Vender, precio por SCU
+Vendre brut, prix par SCU|Sell raw, price per SCU|Roh verkaufen, Preis pro SCU|Vender en bruto, precio por SCU
+Raffiner, bonus de rendement|Refine, yield bonus|Raffinieren, Ausbeutebonus|Refinar, bonificación de rendimiento
+Vendre raffiné, prix par SCU|Sell refined, price per SCU|Raffiniert verkaufen, Preis pro SCU|Vender refinado, precio por SCU
+Où en trouver :|Where to find it:|Fundorte:|Dónde encontrarlo:
+Présent aussi dans des grottes.|Also found in caves.|Auch in Höhlen zu finden.|También se encuentra en cuevas.
+Indiquez la durée affichée par la raffinerie.|Enter the time shown by the refinery.|Geben Sie die von der Raffinerie angezeigte Dauer ein.|Indique el tiempo que muestra la refinería.
+Minuterie lancée. Elle est dans le Pupitre et sonnera à la fin.|Timer started. It is on the control desk and will alert you when it ends.|Timer gestartet. Er steht im Bedienpult und meldet sich am Ende.|Temporizador iniciado. Está en los mandos y avisará al terminar.
+Aucun gisement connu à votre position. Choisissez un autre lieu.|No known deposit at your position. Choose another location.|Keine bekannten Vorkommen an Ihrer Position. Wählen Sie einen anderen Ort.|Ningún yacimiento conocido en su posición. Elija otro lugar.
 `;

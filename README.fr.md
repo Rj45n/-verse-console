@@ -17,6 +17,8 @@
 | ![Équipe](captures/equipe.png) | ![Commerce](captures/commerce.png) |
 | **Téléphone ou tablette** | **Affichage pour OBS** |
 | ![Téléphone ou tablette](captures/tablette.png) | ![Affichage pour OBS](captures/obs.png) |
+| **Minage** | **Vendre et raffiner** |
+| ![Minage](captures/minage.png) | ![Vendre et raffiner](captures/raffinage.png) |
 
 <sub>Captures du mode démo, avec des données d'exemple et l'interface en anglais. Photos du Star Citizen Wiki, recadrées par l'interface : vaisseau par [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), équipement par [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) et Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Les captures du cockpit et du pilote sont partagées sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
@@ -31,6 +33,7 @@
 Gratuit et non officiel, à usage personnel et non commercial. Il lit `GameTelemetryService` (127.0.0.1:2942) et peut consulter starcitizen-api.com.
 
 ## Nouveautés
+- **1.4.0** : Minage : reconnaître un gisement à sa signature radar, minerais par lieu, prix du brut et du raffiné, meilleure raffinerie et minuteries de raffinage. Véhicules terrestres reconnus à leur siège. Astuce pour la vision nocturne, et mode tir masqué en navigation, où il n'a pas d'effet.
 - **1.3.1** : La page ne se fige plus quand la liaison coupe : elle le signale et se reconnecte seule. Poste de pilotage reconnu dès que vous vous asseyez.
 - **1.3.0** : Écran Équipe ; trajets et prix du commerce ; affichage pour OBS ; QR code, accès gardé au choix et aide à la connexion pour la tablette.
 - **1.2.0** : Journal technique, journal de vol, boutons au choix, réserves, mode discret ; plein écran et écran toujours allumé sur tablette ; boutons Couplé et Mode navigation corrigés.
@@ -57,6 +60,8 @@ Tous les téléchargements sont sur la [page des versions](https://github.com/Rj
   - Les messages sont chiffrés (AES-256) avec le code d'équipe et passent par le relais public [ntfy.sh](https://ntfy.sh), qui voit votre adresse IP mais pas le contenu, et les garde 12 heures. Il n'est contacté que si vous créez ou rejoignez une équipe. `--relais https://…` utilise votre propre serveur ntfy, le même pour tous.
   - Seul ce que vous saisissez est envoyé, jamais la télémétrie. Toute personne qui a le code peut lire et écrire dans l'équipe.
 - **Commerce** : meilleurs trajets selon votre soute et votre budget, où vendre et où acheter. Prix relevés par la communauté [UEX](https://uexcorp.space), téléchargés en entier quand vous cliquez, puis calculés sur ce PC.
+- **Minage** (dans *Commerce*) : tapez la signature affichée par votre radar pour connaître le minerai et le nombre de roches, voyez quoi miner là où vous êtes, où vendre brut ou raffiné, et quelle raffinerie a le meilleur rendement. Les minuteries de raffinage vont dans le Pupitre. Signatures et gisements viennent des fichiers du jeu extraits par le [wiki Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data) ; la console ne lit jamais votre scanner.
+- **Véhicules terrestres** : le jeu peut n'envoyer ni vitesse, ni carburant, ni état. La console reconnaît alors le véhicule à son siège et adapte les boutons.
 - **Affichage pour OBS** : vitesse, hauteur, boucliers, coque et hydrogène pour vos directs, sans pseudo, solde ni lieu.
 - **Tablette plus simple** : un QR code remplace l'adresse et le code, et l'accès peut être gardé au prochain démarrage (désactivé par défaut).
 - **Journal de vol** : dans le Pupitre, chaque vol avec son trajet, sa durée et la note de l'atterrissage, exportable en CSV. A jusqu'à 1 m/s au contact, B jusqu'à 2,5, C jusqu'à 5, D au-delà, ou si la coque est touchée ou le train rentré. Il reste dans votre navigateur.
