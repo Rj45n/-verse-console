@@ -128,5 +128,19 @@ const Carte = (() => {
   const chercher = q => { const n = norme(q); return n.length < 2 ? [] : L.filter(o => o.n.includes(n)).sort((a, b) => a.n.indexOf(n) - b.n.indexOf(n) || RANG[a.type] - RANG[b.type]).slice(0, 25); };
   const trouverLieu = (nom, sys) => { const n = norme(nom); return n ? L.find(o => o.n === n && (!sys || o.sys === sys)) : undefined; };
   const montrer = (nom, sys) => { const o = trouverLieu(nom, sys); if (!o) return false; if (!ouverte) { ouverte = true; changer(o.sys); } suivreMoi(false); requestAnimationFrame(() => choisir(o)); return true; };
-  return { chercher, trouverLieu, montrer, pret: () => L.length > 0, suivre, ouvrir, ici: () => present, _etat: () => ({ systeme, moi, dest: dest?.nom, vue: { ...vue }, choix: choix?.nom, suivi, trace: trace.map(o => o.nom) }) };
+  /* Pour les missions : le lieu le plus proche parmi plusieurs, en passant par les portails si besoin. Système d'abord, distance ensuite. */
+  const portail = (de, vers) => { const v = L.find(o => o.type === 'etoile' && o.sys === vers); return v && L.find(o => o.sys === de && o.n === norme(v.nom) + 'gateway'); };
+  function route(a, b) {
+    if (a.sys === b.sys) return { d: ecart(a, b), sauts: 0 };
+    let file = [[a, 0, 0]]; const vus = new Set([a.sys]), systemes = [...new Set(L.map(o => o.sys))];
+    while (file.length) { const suite = []; for (const [p, d, n] of file) for (const s of systemes) { if (vus.has(s)) continue; const e = portail(p.sys, s), r = portail(s, p.sys); if (!e || !r) continue; vus.add(s); const x = d + ecart(p, e); if (s === b.sys) return { d: x + ecart(r, b), sauts: n + 1 }; suite.push([r, x, n + 1]); } file = suite; }
+    return null;
+  }
+  function proche(rangs) {
+    if (!moi?.sys) return null; let m = null;
+    for (const i of rangs) { const o = L[i], r = o && route(moi, o); if (r && (!m || r.sauts < m.sauts || r.sauts === m.sauts && r.d < m.d)) m = { ...r, o }; }
+    return m;
+  }
+  const dedans = rangs => { for (let n = present; n; n = n.parent) if (rangs.includes(n.i)) return n; return null; };
+  return { proche, dedans, lieu: i => L[i], sauts: s => { const e = L.find(o => o.type === 'etoile' && o.nom === s); return e && moi?.sys ? route(moi, e)?.sauts ?? null : null; }, situation: () => moi?.sys ? { cle: moi.sys + (moi.lieu?.i ?? '') + !!moi.cache, texte: moi.texte, vague: !!moi.cache, sys: moi.sys } : null, chercher, trouverLieu, montrer, pret: () => L.length > 0, suivre, ouvrir, ici: () => present, _etat: () => ({ systeme, moi, dest: dest?.nom, vue: { ...vue }, choix: choix?.nom, suivi, trace: trace.map(o => o.nom) }) };
 })();

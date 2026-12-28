@@ -904,7 +904,7 @@ Manquants, donnés en mission|Missing, given by missions|Fehlende aus Missionen|
 À fabriquer|To craft|Herzustellen|Por fabricar
 Les nouveaux plans se cochent seuls quand le jeu les annonce. Le jeu ne transmet pas ceux que vous aviez déjà : cochez-les une fois. Votre liste reste sur ce PC.|New blueprints are ticked automatically when the game announces them. The game does not send the ones you already had: tick them once. Your list stays on this PC.|Neue Baupläne werden automatisch markiert, wenn das Spiel sie meldet. Bereits vorhandene überträgt das Spiel nicht: Markieren Sie sie einmal. Ihre Liste bleibt auf diesem PC.|Los planos nuevos se marcan solos cuando el juego los anuncia. El juego no transmite los que ya tenía: márquelos una vez. Su lista se queda en este PC.
 Plans et missions : fichiers du jeu, extraits par le|Blueprints and missions: game files, extracted by the|Baupläne und Missionen: Spieldateien, extrahiert vom|Planos y misiones: archivos del juego, extraídos por la
-. Une mission peut donner un plan de sa liste, sans garantie.|. A mission can give a blueprint from its list, with no guarantee.|. Eine Mission kann einen Bauplan aus ihrer Liste geben, ohne Garantie.|. Una misión puede dar un plano de su lista, sin garantía.
+. Une mission peut donner un plan de sa liste, sans garantie. Les distances vont de votre dernier lieu connu au lieu le plus proche où la mission peut se dérouler.|. A mission can give a blueprint from its list, with no guarantee. Distances go from your last known place to the nearest place where the mission can happen.|. Eine Mission kann einen Bauplan aus ihrer Liste geben, ohne Garantie. Die Entfernungen gelten von deinem letzten bekannten Ort bis zum nächsten möglichen Ort der Mission.|. Una misión puede dar un plano de su lista, sin garantía. Las distancias van de tu último lugar conocido al lugar más cercano donde puede desarrollarse la misión.
 Armures et vêtements|Armour and clothing|Rüstung und Kleidung|Armaduras y ropa
 Armes personnelles|Personal weapons|Handwaffen|Armas personales
 Chargeurs et accessoires|Magazines and attachments|Magazine und Aufsätze|Cargadores y accesorios
@@ -1103,4 +1103,29 @@ Ma photo|My photo|Mein Foto|Mi foto
 Photo enregistrée sur ce PC. La tablette la montrera aussi.|Photo saved on this PC. The tablet will show it too.|Foto auf diesem PC gespeichert. Das Tablet zeigt es ebenfalls.|Foto guardada en este PC. La tableta también la mostrará.
 Cette image est illisible.|This image cannot be read.|Dieses Bild ist nicht lesbar.|No se puede leer esta imagen.
 La photo n'a pas pu être retirée.|The photo could not be removed.|Das Foto konnte nicht entfernt werden.|No se ha podido quitar la foto.
+Fabrication|Crafting|Herstellung|Fabricación
+Mission la plus proche|Nearest mission|Nächste Mission|Misión más cercana
+Télécharger les lieux|Download the locations|Orte herunterladen|Descargar los lugares
+Ici|Here|Hier|Aquí
+Ce système|This system|Dieses System|Este sistema
+1 saut|1 jump|1 Sprung|1 salto
+{0} sauts|{0} jumps|{0} Sprünge|{0} saltos
+Au plus près :|Nearest:|Am nächsten:|Más cercano:
+Proposée près de :|Offered near:|Angeboten nahe:|Ofrecida cerca de:
+parmi {0} lieux possibles|out of {0} possible places|von {0} möglichen Orten|entre {0} lugares posibles
+Proposée là où vous êtes, lieu exact donné en jeu.|Offered where you are, exact place given in game.|Wird an deinem Standort angeboten, genauer Ort im Spiel.|Ofrecida donde estás, el lugar exacto se indica en el juego.
+Lieu exact inconnu. Système :|Exact place unknown. System:|Genauer Ort unbekannt. System:|Lugar exacto desconocido. Sistema:
+Proposée dans tout le système, lieu exact donné en jeu.|Offered across the whole system, exact place given in game.|Wird im ganzen System angeboten, genauer Ort im Spiel.|Ofrecida en todo el sistema, el lugar exacto se indica en el juego.
+Lieu inconnu.|Place unknown.|Ort unbekannt.|Lugar desconocido.
+À prendre depuis :|Pick it up from:|Annehmbar in:|Se acepta desde:
+Une autre mission est à faire avant.|Another mission must be done first.|Vorher ist eine andere Mission nötig.|Antes hay que hacer otra misión.
+Donne un plan parmi {0} possibles.|Gives one blueprint out of {0} possible.|Gibt einen von {0} möglichen Bauplänen.|Da un plano entre {0} posibles.
+dont une ici|one of them here|eine davon hier|una de ellas aquí
+dont une dans ce système|one of them in this system|eine davon in diesem System|una de ellas en este sistema
+la plus proche à {0}|nearest {0} away|nächste in {0} Entfernung|la más cercana a {0}
+Position inconnue : les missions ne sont pas classées. Connectez le jeu et entrez dans l'univers.|Position unknown: missions are not sorted. Connect the game and enter the universe.|Position unbekannt: Missionen sind nicht sortiert. Verbinde das Spiel und betritt das Universum.|Posición desconocida: las misiones no están ordenadas. Conecta el juego y entra en el universo.
+Pour classer les missions par distance, ouvrez cet écran sur le PC et téléchargez les lieux.|To sort missions by distance, open this screen on the PC and download the locations.|Um Missionen nach Entfernung zu sortieren, öffne diese Ansicht am PC und lade die Orte herunter.|Para ordenar las misiones por distancia, abre esta pantalla en el PC y descarga los lugares.
+Pour classer les missions par distance, téléchargez leurs lieux (environ 200 Mo, une à deux minutes, depuis le wiki Star Citizen).|To sort missions by distance, download their locations (about 200 MB, one to two minutes, from the Star Citizen wiki).|Um Missionen nach Entfernung zu sortieren, lade ihre Orte herunter (etwa 200 MB, ein bis zwei Minuten, vom Star-Citizen-Wiki).|Para ordenar las misiones por distancia, descarga sus lugares (unos 200 MB, uno o dos minutos, desde el wiki de Star Citizen).
+Téléchargement : {0} Mo reçus|Downloading: {0} MB received|Download: {0} MB empfangen|Descarga: {0} MB recibidos
+Le téléchargement a échoué. Réessayez plus tard.|The download failed. Try again later.|Der Download ist fehlgeschlagen. Versuche es später erneut.|La descarga ha fallado. Inténtalo más tarde.
 `;

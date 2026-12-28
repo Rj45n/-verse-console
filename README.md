@@ -54,6 +54,7 @@ The executable is not signed, so Windows SmartScreen may show "Windows protected
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## What's new
+- **1.10.0**: New Crafting screen. Search for a blueprint and see the missions that can give it, from nearest to farthest, with the place, the distance and the jumps. Mission titles follow the language of your game.
 - **1.9.4**: Pictures for 10 more models: Constellation Taurus, Vanguard Harbinger and Sentinel, Idris-M, M50, Lynx, MTC, Cyclone MT, Storm and Storm AA. Use the button at the bottom of the page to download them.
 - **1.9.3**: Ground vehicles: the Cockpit opens by itself and shows your vehicle, even when the game only sends its name. No picture of your ship? Add your own photo, the tablet shows it too.
 - **1.9.2**: Turrets, after trying them in game: sight settings are greyed out in navigation mode, where the game ignores them. The Control desk opens by itself when you enter a turret. "Single pip" button renamed. An open page reloads itself after an update.
@@ -90,7 +91,7 @@ All downloads are on the [releases page](https://github.com/Rj45n/-verse-console
   - Only what you type is sent, never the telemetry. Anyone with the code can read and write in the crew.
 - **Trading**: best routes for your cargo hold and budget, where to sell and where to buy. Prices recorded by the [UEX](https://uexcorp.space) community, downloaded as a whole when you click, then worked out on this PC.
 - **Mining** (in *Trading*): type the signature shown on your radar to get the ore and the number of rocks, see what can be mined where you are, where to sell raw or refined, and which refinery gives the best yield. Refining timers go to the control desk. Signatures and deposits come from the game files extracted by the [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data); the console never reads your scanner.
-- **Blueprints** (in *Trading*): search over 1,700 crafting blueprints, see the materials, the crafting time and the missions that can give them. Pick what you want to craft and the console adds up the materials; click an ore to see where to find it. New blueprints are ticked automatically from the game log; tick the ones you already had once. Data extracted from the game files by the [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data).
+- **Crafting**: search over 1,700 crafting blueprints, see the materials, the crafting time and the missions that can give them, sorted from nearest to farthest from where you are. Pick what you want to craft and the console adds up the materials; click an ore to see where to find it. New blueprints are ticked automatically from the game log; tick the ones you already had once. Data extracted from the game files by the [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data).
 - **Ground vehicles**: the game may send no speed, fuel or condition for them. The console then recognises the vehicle by its seat and adapts the buttons.
 - **OBS overlay**: speed, height, shields, hull and hydrogen for your streams, without handle, balance or location.
 - **Easier tablet access**: a QR code replaces the address and the code, and the access can be kept for the next start (off by default).

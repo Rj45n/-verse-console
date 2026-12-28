@@ -382,6 +382,24 @@ class Tests(unittest.TestCase):
             with mock.patch.object(R, "phrase", return_value="bonne phrase"): r = self.req("POST", "/api/connecter", {"du_jeu": True}); self.assertEqual(r[0], 200); self.assertNotIn(b"bonne", r[1]); self.phase("direct")
             self.assertEqual(self.req("POST", "/api/connecter", {"du_jeu": True})[0], 400)
 
+    def test_lieux_des_missions(self):
+        import os, plans
+        e = lambda u, nom, genre, parent=None, cache=False: {"uuid": u, "name": nom, "type": genre, "system": "pyro", "parent_uuid": parent, "hidden": cache, "x": 0, "y": 0, "z": 0}
+        E = [e("s", "Pyro", "Star"), e("p", "Bloom", "Planet", "s"), e("c", "Entrepôt", "Outpost", "p", True), e("x", "Épave", "Outpost", "s", True), e("a", "Base", "Outpost", "p")]
+        r = donnees.faire_ou({"m1": ({"c", "x", "a", "inconnu"}, "prime_title"), "m2": (set(), "")}, {"m1": {"s"}, "m2": {"p"}}, E, {})
+        lire = lambda u: [r["listes"][i] for i in r["ou"][u][:2]]
+        self.assertEqual(lire("m1"), [[1, 2], [0]]); self.assertEqual(lire("m2"), [[], [1]])  # lieu masqué : sa planète ; l'étoile n'est pas un lieu précis
+        jeu = Path(self.tmp.name) / "JEU2"; (jeu / "data/Localization/french_(france)").mkdir(parents=True); (jeu / "user.cfg").write_text("g_language = french_(france)")
+        (jeu / "data/Localization/french_(france)/global.ini").write_text("prime_title,P=Cible à ~mission(Lieu) <EM4>[SP]*</EM4> <EM3>[200 xp]</EM3>\n", "utf-8")
+        garde, donnees.DOSSIER = donnees.DOSSIER, Path(self.tmp.name) / "ou"; donnees.DOSSIER.mkdir()
+        try:
+            ligne = ["Prime", "Guilde", ["Pyro"], "", 0]; ecrire = lambda n, d: (donnees.DOSSIER / n).write_text(json.dumps(d), "utf-8")
+            ecrire("plans.json", {"t": 1, "plans": [], "missions": [ligne]}); c = plans.Carnet(None, jeu / "Game.log")
+            self.assertIsNone(c.etat()["ou"]); self.assertEqual(c.etat()["missions"], [ligne + [0, 0]])  # ancienne liste, sans lieux
+            ecrire("plans.json", {"t": 1, "plans": [], "missions": [ligne + [["m1", "m2"], 1, 4]]}); ecrire("missions.json", {"plans": r}); os.utime(donnees.DOSSIER / "missions.json", (5, 5))
+            x = c.etat(); self.assertEqual((x["ou"], x["titres"], x["missions"]), ([[[1, 2], [0, 1]]], {0: "Cible à …"}, [ligne + [1, 4]]))
+        finally: donnees.DOSSIER = garde
+
     def test_plans(self):
         import plans
         from unittest import mock
@@ -389,9 +407,9 @@ class Tests(unittest.TestCase):
         groupe = lambda *e, n=1: {"Kind": "group", "RequiredCount": n, "Children": list(e)}
         bp = lambda u, nom, classe, *g: {"UUID": u, "Key": "BP_" + u, "Kind": "creation", "Output": {"Class": classe, "Type": "Char_Armor_Arms", "Name": nom}, "Availability": {"Default": u == "z"}, "Tiers": [{"CraftTimeSeconds": 60, "Requirements": {"Kind": "root", "Children": list(g)}}]}
         L = [bp("a", 'Bras "Nuit"', "x_arms_01", groupe(res("Gold", .5)), groupe(res("Tin", 1), {"Kind": "item", "Name": "Saldynium (Ore)", "Quantity": 4})), bp("b", "Double", "d_01", groupe(res("Tin", 1))), bp("c", "Double", "d_02", groupe(res("Tin", 1))), bp("z", "Office", "o_01", groupe(res("Tin", 1))), bp("e", "<= PLACEHOLDER =>", "p", groupe(res("Tin", 1)))]
-        M = [{"title": "Prime", "released": True, "faction": {"name": "Guilde"}, "star_systems": ["Pyro"], "version": "5.0.0-LIVE.1", "blueprints": [{"link": "https://w/api/blueprints/a"}]}, {"title": "Cachée", "released": False, "blueprints": [{"link": "https://w/api/blueprints/b"}]}]
+        M = [{"uuid": "m1", "variants": [{"uuid": "m2"}], "title": "Prime", "released": True, "faction": {"name": "Guilde"}, "star_systems": ["Pyro"], "version": "5.0.0-LIVE.1", "blueprints": [{"link": "https://w/api/blueprints/a"}]}, {"title": "Cachée", "released": False, "blueprints": [{"link": "https://w/api/blueprints/b"}]}]
         d = plans.preparer(L, M)
-        self.assertEqual([p[0] for p in d["plans"]], ["BP_a", "BP_b", "BP_c", "BP_z"]); self.assertEqual((d["version"], d["missions"]), ("5.0.0", [["Prime", "Guilde", ["Pyro"], "", 0]]))
+        self.assertEqual([p[0] for p in d["plans"]], ["BP_a", "BP_b", "BP_c", "BP_z"]); self.assertEqual((d["version"], d["missions"]), ("5.0.0", [["Prime", "Guilde", ["Pyro"], "", 0, ["m1", "m2"], 0, 1]]))
         self.assertEqual(d["plans"][0][3:], ["armure", 60, 0, [["Gold", .5, 1, 0], ["Tin", 1, 1, 1], ["Saldynium", 4, 0, 1]], [0]])
         jeu = Path(self.tmp.name) / "JEU"; (jeu / "data/Localization/french_(france)").mkdir(parents=True); (jeu / "logbackups").mkdir()
         (jeu / "user.cfg").write_text("g_language = french_(france)")

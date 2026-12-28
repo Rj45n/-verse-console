@@ -44,7 +44,7 @@ def ingredients(noeud, choix=0):
 
 
 def preparer(liste, brutes):
-    """plans : [clé, classe, nom, genre, secondes, connu d'office, ingrédients, missions] ; missions : [titre, donneur, systèmes, rang, illégale]"""
+    """plans : [clé, classe, nom, genre, secondes, connu d'office, ingrédients, missions] ; missions : [titre, donneur, systèmes, rang, illégale, identifiants, mission préalable, nombre de plans possibles]"""
     rang, lignes, par = {}, [], {}
     for m in brutes:
         titre = donnees.propre(m.get("title") or "")
@@ -55,7 +55,10 @@ def preparer(liste, brutes):
         cle = json.dumps(ligne)
         if cle not in rang:
             rang[cle] = len(lignes)
-            lignes.append(ligne)
+            lignes.append([*ligne, [], 1, 0])
+        l = lignes[rang[cle]]
+        l[5] += [u for u in [m.get("uuid"), *(v.get("uuid") for v in m.get("variants") or [])] if u and u not in l[5]]
+        l[6], l[7] = l[6] & int(bool(m.get("has_prerequisites"))), max(l[7], len(m.get("blueprints") or []))
         for b in m.get("blueprints") or []:
             par.setdefault(b["link"].rsplit("/", 1)[-1], set()).add(rang[cle])
     plans = []
@@ -78,7 +81,7 @@ def publics():
 def actualiser():
     with verrou:
         d = publics()
-        if 0 <= time.time() - d["t"] < DELAI:
+        if 0 <= time.time() - d["t"] < DELAI and all(len(m) > 7 for m in d["missions"][:1]):
             return None
         try:
             with ThreadPoolExecutor(2) as groupe:
@@ -105,8 +108,8 @@ def traduction(log):
 
 
 def textes(fichier):
-    """({classe d'objet: nom traduit}, annonce d'un plan reçu)"""
-    noms, annonce = {}, None
+    """({classe d'objet: nom traduit}, annonce d'un plan reçu, {clé: titre de mission})"""
+    noms, annonce, titres = {}, None, {}
     try:
         with open(fichier, encoding="utf-8-sig", errors="replace") as f:
             for l in f:
@@ -116,9 +119,11 @@ def textes(fichier):
                     noms.setdefault(simple(cle), v.strip()[:120])
                 elif cle == "crafting_hud_notification_received_blueprint" and v.count("%s") == 1:
                     annonce = v.strip()
+                elif egal and "title" in cle:
+                    titres[cle] = v.strip()[:300]
     except (OSError, TypeError):
         pass
-    return noms, annonce
+    return noms, annonce, titres
 
 
 # ---------- Carnet du joueur ----------
@@ -134,7 +139,8 @@ class Carnet:
         except (OSError, ValueError, AttributeError):
             pass
         self.ini = traduction(log)
-        self.noms, annonce = textes(self.ini) if self.ini else ({}, None)
+        self.noms, annonce, self.titres = textes(self.ini) if self.ini else ({}, None, {})
+        self.places = (None, {})
         self.annonces = [re.compile(re.escape(a.split("%s")[0].strip()).replace("\\ ", r"\s*") + r"\s*(.+)" + re.escape(a.split("%s")[1].strip()), re.S) for a in dict.fromkeys((*ANNONCES, annonce)) if a]
 
     def garder(self):
@@ -178,8 +184,34 @@ class Carnet:
             self.d["journaux"] = [n for n in self.d["journaux"] if n in {f.name for f in fichiers}]
             self.garder()
 
+    def ou(self):
+        """Lieux des missions, préparés avec la carte ; relus seulement quand le fichier change."""
+        try:
+            date = (donnees.DOSSIER / "missions.json").stat().st_mtime_ns
+        except OSError:
+            return {}
+        if self.places[0] != date:
+            self.places = date, donnees.lire("missions.json", {}).get("plans") or {}
+        return self.places[1]
+
+    def titre(self, ids, ou):
+        """Titre de la mission dans la langue du jeu, sans les étiquettes ajoutées par la traduction."""
+        for u in ids:
+            t = self.titres.get(ou.get(u, ("", "", ""))[2])
+            t = t and donnees.propre(re.sub(r"<EM\d>[^<]*</EM\d>", "", t)).strip(" -*")
+            if t and len(t.replace("…", "").strip()) > 2 and donnees.montrable(t):
+                return t[:120]
+
     def etat(self):
-        d = publics()
+        d, places = publics(), self.ou()
+        ou, listes, situees, titres = places.get("ou") or {}, places.get("listes") or [], [], {}
+        for i, m in enumerate(d["missions"]):
+            ids = [u for u in (m[5] if len(m) > 7 else ()) if u in ou]
+            situees.append([sorted({x for u in ids for x in listes[ou[u][k]]}) for k in (0, 1)])
+            t = self.titre(ids, ou)
+            if t and t != m[0]:
+                titres[i] = t
+        d = {**d, "missions": [m[:5] + (m[6:8] if len(m) > 7 else [0, 0]) for m in d["missions"]]}
         local, par = {}, {}
         for cle, classe, nom, *_ in d["plans"]:
             traduit = self.noms.get(simple(classe))
@@ -197,7 +229,7 @@ class Carnet:
                     inconnus.append(n)
             for cle, oui in self.d["main"].items():
                 (miens.add if oui else miens.discard)(cle)
-        return {**d, "noms": local, "miens": sorted(miens), "inconnus": inconnus if d["t"] else [], "recus": len(self.d["recus"])}
+        return {**d, "ou": situees if ou and any(a or b for a, b in situees) else None, "titres": titres, "noms": local, "miens": sorted(miens), "inconnus": inconnus if d["t"] else [], "recus": len(self.d["recus"])}
 
     def cocher(self, cle, oui):
         if cle not in {p[0] for p in publics()["plans"]}:

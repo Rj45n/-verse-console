@@ -66,7 +66,7 @@ class Compteur:
 
 def source():
     """Lit l'archive au fil de l'eau, sans l'écrire sur le disque, et n'en garde que l'utile."""
-    s, contrats, factions = {}, {}, []
+    s, contrats, factions, buts = {}, {}, [], {}
     voulus = {"starmap.json", "starmap_positions.json", "ships.json", "fps-items.json"}
     with ouvrir(ARCHIVE) as r, tarfile.open(fileobj=Compteur(r), mode="r|gz") as archive:
         for f in archive:
@@ -81,10 +81,14 @@ def source():
                 d = json.load(archive.extractfile(f))
                 if isinstance(d, dict):
                     contrats[chemin[10:-5]] = {q["UUID"] for a in d.get("AvailabilityLocations") or [] for q in a["ResolvedLocations"]}
+                    if d.get("Blueprints"):  # où la mission peut envoyer, et la clé de son titre dans les textes du jeu
+                        reserve = d.get("LocationPools")
+                        buts[chemin[10:-5]] = ({q["StarmapUUID"] for p in (reserve.values() if isinstance(reserve, dict) else ()) for q in p.get("ResolvedLocations") or [] if q.get("StarmapUUID")},
+                                               str(d.get("TitleKey") or "").lstrip("@").lower())
     manque = voulus - set(s)
     if manque or not contrats or not factions:
         raise ValueError(f"Source incomplète : {sorted(manque)}")
-    return s, contrats, [d for _, d in sorted(factions, key=lambda x: x[0])]
+    return s, contrats, [d for _, d in sorted(factions, key=lambda x: x[0])], buts
 
 
 # ---------- Mise en forme ----------
@@ -94,13 +98,19 @@ TYPES = {"Assassination": "Élimination", "Hauling": "Transport", "Other": "Autr
          "Salvage": "Récupération d’épaves", "Mining": "Minage", "Recovery": "Récupération"}
 
 
-def faire_carte(entites, lieux, version):
-    par, vus, gardes = {e["uuid"]: e for e in entites}, set(), []
+def visibles(entites, lieux):
+    """Lieux montrés sur la carte, dans l'ordre du fichier."""
+    vus, gardes = set(), []
     for e in entites:
         if e["hidden"] or e["uuid"] in vus or "<=" in e["name"] or "_" in e["name"] or e["name"].startswith("jumppoint") or lieux.get(e["uuid"], {}).get("HideInStarmap"):
             continue
         vus.add(e["uuid"])
         gardes.append(e)
+    return gardes
+
+
+def faire_carte(entites, lieux, version):
+    par, gardes = {e["uuid"]: e for e in entites}, visibles(entites, lieux)
     rang = {e["uuid"]: i for i, e in enumerate(gardes)}
 
     def parent(e):
@@ -112,6 +122,25 @@ def faire_carte(entites, lieux, version):
     taille = lambda e: round(lieux.get(e["uuid"], {}).get("Size") or 0) if e["type"] in ("Star", "Planet", "Moon") else 0
     return {"source": "StarCitizenWiki/scunpacked-data", "version": version,
             "lieux": [[e["name"], e["system"], GENRES.get(e["type"], "autre"), parent(e), round(e["x"]), round(e["y"]), round(e["z"]), taille(e)] for e in gardes]}
+
+
+def faire_ou(buts, contrats, entites, lieux):
+    """Pour chaque mission qui donne un plan : [lieux possibles, lieux où elle est proposée, clé du titre], en rangs de la carte."""
+    parents, rang, listes = {e["uuid"]: e.get("parent_uuid") for e in entites}, {e["uuid"]: i for i, e in enumerate(visibles(entites, lieux))}, {}
+    etoiles = {e["uuid"] for e in entites if e["type"] == "Star"}
+
+    def rangs(uuids, precis):
+        r = set()
+        for u in uuids:
+            n = 0
+            while u and u not in rang and n < 12:  # un lieu masqué est ramené à celui qui le contient
+                u, n = parents.get(u) or (lieux.get(u) or {}).get("ParentUUID"), n + 1
+            if u in rang and not (precis and u in etoiles):
+                r.add(rang[u])
+        return listes.setdefault(tuple(sorted(r)), len(listes))
+
+    ou = {u: [rangs(vers, True), rangs(contrats.get(u, ()), False), titre] for u, (vers, titre) in sorted(buts.items())}
+    return {"listes": [list(l) for l in listes], "ou": ou}
 
 
 def faire_vaisseaux(navires):
@@ -203,11 +232,11 @@ def main():
     global generation
     with ThreadPoolExecutor(1) as groupe:
         attente = groupe.submit(missions_brutes)
-        s, contrats, factions = source()
+        s, contrats, factions, buts = source()
         brutes = attente.result()
     entites, lieux = s["starmap_positions.json"]["entities"], {x["UUID"]: x for x in s["starmap.json"]}
     carte = faire_carte(entites, lieux, brutes[0]["version"].split("-")[0])
-    faits = {"carte.json": carte, "missions.json": faire_missions(brutes, factions, contrats, entites, lieux, carte),
+    faits = {"carte.json": carte, "missions.json": {**faire_missions(brutes, factions, contrats, entites, lieux, carte), "plans": faire_ou(buts, contrats, entites, lieux)},
              "vaisseaux.json": faire_vaisseaux(s["ships.json"]), "equipement.json": faire_equipement(s["fps-items.json"])}
     if not all((carte["lieux"], faits["missions.json"]["missions"], faits["vaisseaux.json"], faits["equipement.json"])):
         raise ValueError("Données vides")

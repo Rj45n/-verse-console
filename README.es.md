@@ -43,6 +43,7 @@
 Gratuito y no oficial, para uso personal y no comercial. Lee `GameTelemetryService` (127.0.0.1:2942) y puede consultar starcitizen-api.com.
 
 ## Novedades
+- **1.10.0**: Nueva pantalla Fabricación. Busca un plano y mira las misiones que pueden darlo, de la más cercana a la más lejana, con el lugar, la distancia y los saltos. Los títulos de las misiones siguen el idioma de tu juego.
 - **1.9.4**: Fotos de 10 modelos más: Constellation Taurus, Vanguard Harbinger y Sentinel, Idris-M, M50, Lynx, MTC, Cyclone MT, Storm y Storm AA. El botón al final de la página las descarga.
 - **1.9.3**: Vehículos terrestres: la Cabina se abre sola y muestra tu vehículo, aunque el juego solo envíe su nombre. ¿No hay imagen de tu nave? Añade tu propia foto, la tableta también la muestra.
 - **1.9.2**: Torretas, tras probarlas en el juego: los ajustes de la mira aparecen en gris en modo navegación, donde el juego los ignora. Los Mandos se abren solos al entrar en una torreta. Botón «Mira única» renombrado. Una página abierta se recarga sola tras una actualización.
@@ -90,7 +91,7 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
   - Solo se envía lo que escribes, nunca la telemetría. Quien tenga el código puede leer y escribir en el equipo.
 - **Comercio**: mejores rutas según tu bodega y presupuesto, dónde vender y dónde comprar. Precios de la comunidad [UEX](https://uexcorp.space), descargados enteros al hacer clic y calculados en este PC.
 - **Minería** (en *Comercio*): escribe la firma que muestra tu radar para saber el mineral y el número de rocas, mira qué se puede minar donde estás, dónde vender en bruto o refinado y qué refinería rinde más. Los temporizadores de refinado van a los mandos. Las firmas y los yacimientos vienen de los archivos del juego extraídos por la [wiki de Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data); la consola nunca lee tu escáner.
-- **Planos** (en *Comercio*): busca entre más de 1700 planos de fabricación y mira los materiales, el tiempo y las misiones que pueden darlos. Elige lo que quieres fabricar y la consola suma los materiales; haz clic en un mineral para ver dónde encontrarlo. Los planos nuevos se marcan solos gracias al registro del juego; marca una vez los que ya tenías. Datos extraídos de los archivos del juego por la [wiki de Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data).
+- **Fabricación**: busca entre más de 1700 planos de fabricación y mira los materiales, el tiempo y las misiones que pueden darlos, ordenadas de la más cercana a la más lejana. Elige lo que quieres fabricar y la consola suma los materiales; haz clic en un mineral para ver dónde encontrarlo. Los planos nuevos se marcan solos gracias al registro del juego; marca una vez los que ya tenías. Datos extraídos de los archivos del juego por la [wiki de Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data).
 - **Vehículos terrestres**: el juego puede no enviar velocidad, combustible ni estado. La consola reconoce entonces el vehículo por su asiento y adapta los botones.
 - **Vista para OBS**: velocidad, altura, escudos, casco e hidrógeno para tus directos, sin alias, saldo ni ubicación.
 - **Tableta más fácil**: un código QR sustituye a la dirección y al código, y el acceso puede conservarse para el próximo arranque (desactivado por defecto).
