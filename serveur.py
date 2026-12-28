@@ -389,6 +389,34 @@ def interroger_base(cible, cle):
 
 
 # ---------- Images libres téléchargées par visuels.py ----------
+MIENNES = DONNEES / "mes_photos"  # photos choisies par le joueur, jamais envoyées ailleurs
+CLASSE = re.compile(r"[A-Za-z0-9_]{1,80}")
+
+
+def mes_photos():
+    """Classe du vaisseau et date de sa photo, pour que la page sache quand la relire."""
+    try:
+        return {f.name: int(f.stat().st_mtime * 1000) for f in MIENNES.iterdir() if CLASSE.fullmatch(f.name)}
+    except OSError:
+        return {}
+
+
+def ranger_photo(classe, image):
+    """Garde la photo d'un vaisseau, ou la retire si l'image est vide."""
+    if not isinstance(classe, str) or not CLASSE.fullmatch(classe) or not isinstance(image, str):
+        raise ValueError
+    if not image:
+        (MIENNES / classe).unlink(missing_ok=True)
+        return
+    octets = base64.b64decode(image, validate=True)
+    if not genre_image(octets):
+        raise ValueError
+    MIENNES.mkdir(exist_ok=True)
+    provisoire = MIENNES / (classe + ".part")
+    provisoire.write_bytes(octets)
+    provisoire.replace(MIENNES / classe)
+
+
 def bibliotheque():
     """Index limité aux images présentes sur ce PC, sans les adresses distantes."""
     try:
@@ -459,6 +487,15 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                     self.envoyer(404, {"erreur": "A_TELECHARGER"})
             elif u.path == "/visuels.json":
                 self.envoyer(200, bibliotheque())
+            elif u.path == "/mes-photos.json":
+                self.envoyer(200, mes_photos())
+            elif re.fullmatch(r"/visuel/moi/[A-Za-z0-9_]{1,80}", u.path):
+                try:
+                    corps = (MIENNES / u.path[12:]).read_bytes()
+                except OSError:
+                    corps = b""
+                type_image = genre_image(corps)
+                self.envoyer(200, corps, type_image) if type_image else self.envoyer(404, {"erreur": "INCONNU"})
             elif re.fullmatch(r"/visuel/[0-9a-f]{16}", u.path):
                 try:
                     corps = (DONNEES / "visuels" / u.path[8:]).read_bytes()
@@ -522,7 +559,7 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
             """Corps JSON de la requête, ou None s'il est invalide."""
             try:
                 n = int(self.headers.get("Content-Length") or 0)
-                if 0 <= n <= 10000:
+                if 0 <= n <= (4_000_000 if self.path == "/api/photo" else 10000):
                     return json.loads(self.rfile.read(n) or b"{}")
             except ValueError:
                 pass
@@ -595,6 +632,9 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                         raise ValueError("demande inconnue")
                     liaison.historique.effacer()
                     return self.envoyer(200, liaison.historique.etat())
+                elif self.path == "/api/photo":
+                    ranger_photo(d.get("classe"), d.get("image"))
+                    return self.envoyer(200, mes_photos())
                 elif self.path == "/api/photos":
                     return self.envoyer(200, visuels.lancer())
                 elif self.path == "/api/trace":

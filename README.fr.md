@@ -43,6 +43,7 @@
 Gratuit et non officiel, à usage personnel et non commercial. Il lit `GameTelemetryService` (127.0.0.1:2942) et peut consulter starcitizen-api.com.
 
 ## Nouveautés
+- **1.9.3** : Véhicules terrestres : le Cockpit s'ouvre tout seul et montre votre véhicule, même quand le jeu n'envoie que son nom. Pas d'image pour votre vaisseau ? Mettez votre propre photo, la tablette la montre aussi.
 - **1.9.2** : Tourelles, après essai en jeu : les réglages du viseur sont grisés en navigation, où le jeu les ignore. Le Pupitre s'ouvre tout seul quand vous entrez en tourelle. Bouton « Viseur unique » renommé. Une page ouverte se recharge seule après une mise à jour.
 - **1.9.1** : Tourelles : le Pupitre reconnaît votre tourelle et affiche boucliers, coque, armes prêtes et réglages du viseur. La fausse alerte d'hydrogène bas en tourelle a disparu.
 - **1.9.0** : Panneaux déplaçables et masquables, annonce facultative des nouvelles versions, et aide pour activer Game Telemetry.

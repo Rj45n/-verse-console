@@ -43,6 +43,7 @@
 Kostenlos und inoffiziell, nur für den persönlichen und nicht kommerziellen Gebrauch. Liest `GameTelemetryService` (127.0.0.1:2942) und kann starcitizen-api.com abfragen.
 
 ## Neuigkeiten
+- **1.9.3**: Bodenfahrzeuge: Das Cockpit öffnet sich von selbst und zeigt dein Fahrzeug, auch wenn das Spiel nur dessen Namen sendet. Kein Bild deines Schiffs? Füge ein eigenes Foto hinzu, das Tablet zeigt es ebenfalls.
 - **1.9.2**: Geschütztürme, nach dem Test im Spiel: Visiereinstellungen sind im Navigationsmodus ausgegraut, weil das Spiel sie dort ignoriert. Das Bedienpult öffnet sich von selbst, wenn du einen Turm betrittst. Taste „Einzelnes Visier“ umbenannt. Eine offene Seite lädt sich nach einem Update selbst neu.
 - **1.9.1**: Geschütztürme: Das Bedienpult erkennt deinen Turm und zeigt Schilde, Hülle, bereite Waffen und Visiereinstellungen. Der falsche Alarm wegen wenig Wasserstoff im Turm ist weg.
 - **1.9.0**: Verschiebbare und ausblendbare Felder, optionaler Hinweis auf neue Versionen und Hilfe beim Einschalten von Game Telemetry.

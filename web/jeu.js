@@ -7,10 +7,14 @@ const Jeu = (() => {
   /* Lecture d'une trame sous des noms courts */
   /* Véhicule terrestre : le jeu n'envoie pas toujours ses données, mais le nom du siège le trahit (GRIN_ROC_DS_Seat_Driver_123) */
   const MARQUES_SOL = { GRIN: 'Greycat', TMBL: 'Tumbril', RSI: 'RSI', ANVL: 'Anvil', ARGO: 'Argo', DRAK: 'Drake' };
-  function terrestre(t) {
-    const v = t?.vehicle?.state, a = t?.actor?.state, n = a?.seat_name || ''; if (v) return v.type === 'VEHICLE_TYPE_GROUND' ? v.name : '';
+  function classeSol(t) {
+    const a = t?.actor?.state, n = a?.seat_name || ''; if (t?.vehicle?.state) return '';
     if (a?.locomotion !== 'ACTOR_LOCOMOTION_STATE_SEATED' || !/_Driver(_|$)/i.test(n) && !/^(GRIN|TMBL|RSI_(Ursa|Lynx)|ANVL_(Ballista|Centurion|Spartan)|ARGO_CSV|DRAK_Mule)_/i.test(n)) return '';
-    const [m, ...r] = n.replace(/_(SCItem|Seat|Driver|Pilot|Co_?Pilot|Passenger|Turret|Gunner).*$/i, '').split('_'); return r.length ? `${MARQUES_SOL[m] || m} ${r.join(' ')}` : '';
+    const c = n.replace(/_(SCItem|Seat|Driver|Pilot|Co_?Pilot|Passenger|Turret|Gunner).*$/i, ''); return c.includes('_') ? c : '';
+  }
+  function terrestre(t) {
+    const v = t?.vehicle?.state; if (v) return v.type === 'VEHICLE_TYPE_GROUND' ? v.name : '';
+    const [m, ...r] = classeSol(t).split('_'); return r.length ? `${MARQUES_SOL[m] || m} ${r.join(' ')}` : '';
   }
   function vue(t) {
     const v = t?.vehicle?.state, a = t?.actor, q = v?.quantum_travel;
@@ -324,6 +328,6 @@ const Jeu = (() => {
     texte(m, r.ok ? 'Tablette reliée. Ouvrez l\u2019adresse ci-dessus sur la tablette.' : { ADB_ABSENT: `Il manque l\u2019outil adb de Google. Téléchargez « SDK Platform-Tools » sur developer.android.com et placez le dossier platform-tools ici : ${r.dossier}`, NON_AUTORISEE: 'Acceptez le débogage USB sur la tablette, puis cliquez à nouveau.', TABLETTE_ABSENTE: 'Tablette introuvable. Vérifiez le câble et le débogage USB.' }[r.erreur] || 'La liaison a échoué. Débranchez la tablette, rebranchez-la et réessayez.');
   };
   $('mo-ouvrir').onclick = () => demander({ ouvrir: true }); $('mo-couper').onclick = () => demander({ ouvrir: false }); $('mo-garder').onchange = e => demander({ garder: e.target.checked });
-  return { minuterie, parler, copier, terrestre, suivre, maj: () => pupitre(derniere, situation(derniere)), _session: () => session, _actives: () => [...actives.keys()], _biper: biper, _sortie: () => sortie, _vue: vue, _aide: () => appelAide(derniere) };
+  return { minuterie, parler, copier, terrestre, classeSol, suivre, maj: () => pupitre(derniere, situation(derniere)), _session: () => session, _actives: () => [...actives.keys()], _biper: biper, _sortie: () => sortie, _vue: vue, _aide: () => appelAide(derniere) };
 })();
 window.suivreJeu = Jeu.suivre;

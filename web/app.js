@@ -148,14 +148,17 @@ function cockpit(t, evenements) {
   if (an) for (const k in VOYANTS) { const st = fin(an[k], 'ANNUNCIATOR_STATE_'); $('a-' + k).className = st === 'NOMINAL' ? 'ok' : st.startsWith('MINOR') ? 'mineur' : st.startsWith('MAJOR') ? 'majeur' : 'off'; if (st.endsWith('FLASHING')) $('a-' + k).classList.add('clignote'); }
 
   compas.style.visibility = curseur.style.visibility = i ? '' : 'hidden';
-  coque.style.display = 'none'; Vaisseau.maj(v, w);
+  const sol = !v && Jeu.classeSol(t); /* véhicule terrestre : le jeu ne donne que son nom, sa photo suffit à l'afficher */
+  coque.style.display = 'none'; Vaisseau.maj(v || (sol ? { class_name: sol, name: Jeu.terrestre(t), type: 'VEHICLE_TYPE_GROUND' } : null), w);
   viseur(w);
   if (i) compas.setAttribute('transform', `rotate(${-(i.heading || 0)} 300 300)`);
-  gros.setAttribute('y', v ? 526 : 304); gros.setAttribute('font-size', v ? 17 : 54); petit.setAttribute('y', v ? 543 : 334);
+  gros.setAttribute('y', v || sol ? 526 : 304); gros.setAttribute('font-size', v || sol ? 17 : 54); petit.setAttribute('y', v || sol ? 543 : 334);
   if (v) {
     dessinerArcs([]);
     coque.setAttribute('stroke', v.health === undefined ? 'var(--t)' : couleur(v.health));
     gros.textContent = [v.health !== undefined && 'Coque ' + pct(v.health), i && mesure(i.heading) && 'Cap ' + num(i.heading, 0) + '°'].filter(Boolean).join('\u2003'); petit.textContent = '';
+  } else if (sol) {
+    dessinerArcs([]); gros.textContent = 'Au volant'; petit.textContent = 'État du véhicule non transmis par le jeu';
   } else if (vit) {
     dessinerArcs([['Santé', vit.health], ['Oxygène', vit.oxygen], ['Satiété', vit.hunger], ['Hydratation', vit.thirst]].map(([nom, g]) => ({ nom, v: g?.max ? g.current / g.max : 0, txt: nom })));
     gros.textContent = num(vit.heart_rate); petit.textContent = 'battements par minute';
@@ -335,7 +338,7 @@ let dernier = null, aBord = null, essai = null, depuis = 0;
 const tireur = t => !!t?.turret || /GUNNER$/.test(t?.actor?.state?.crew_role || '');
 
 function basculer(t) {
-  const b = tireur(t) ? 'pupitre' : t?.vehicle?.state ? 'cockpit' : t?.actor?.vitals ? 'pilote' : null;
+  const b = tireur(t) ? 'pupitre' : t?.vehicle?.state || Jeu.classeSol(t) ? 'cockpit' : t?.actor?.vitals ? 'pilote' : null;
   if (b === null || b === aBord) { essai = null; return; } if (b !== essai) { essai = b; depuis = performance.now(); return; } if (performance.now() - depuis < 700) return;
   aBord = b; essai = null; if (document.body.classList.contains('widget')) return;
   if (ecran !== b && (['cockpit', 'pilote'].includes(ecran) || ecran === 'pupitre' && amene)) { onglets.find(o => o.dataset.ecran === b).click(); amene = b === 'pupitre'; }

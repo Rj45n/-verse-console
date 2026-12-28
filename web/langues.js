@@ -1095,4 +1095,12 @@ Tourelle à distance 2|Remote turret 2|Fernturm 2|Torreta remota 2
 Tourelle à distance 3|Remote turret 3|Fernturm 3|Torreta remota 3
 {0} : le jeu n'a rien changé, car le vaisseau est sans doute en navigation. Réessayez en mode SCM.|{0}: the game changed nothing, probably because the ship is in navigation mode. Try again in SCM mode.|{0}: Das Spiel hat nichts geändert, wahrscheinlich weil das Schiff im Navigationsmodus ist. Versuchen Sie es im SCM-Modus erneut.|{0}: el juego no cambió nada, probablemente porque la nave está en navegación. Inténtelo de nuevo en modo SCM.
 En mode SCM seulement|SCM mode only|Nur im SCM-Modus|Solo en modo SCM
+État du véhicule non transmis par le jeu|The game does not send this vehicle's condition|Das Spiel übermittelt den Zustand dieses Fahrzeugs nicht|El juego no transmite el estado de este vehículo
+Mettre ma photo|Use my own photo|Eigenes Foto verwenden|Usar mi foto
+Changer ma photo|Change my photo|Mein Foto ändern|Cambiar mi foto
+Retirer ma photo|Remove my photo|Mein Foto entfernen|Quitar mi foto
+Ma photo|My photo|Mein Foto|Mi foto
+Photo enregistrée sur ce PC. La tablette la montrera aussi.|Photo saved on this PC. The tablet will show it too.|Foto auf diesem PC gespeichert. Das Tablet zeigt es ebenfalls.|Foto guardada en este PC. La tableta también la mostrará.
+Cette image est illisible.|This image cannot be read.|Dieses Bild ist nicht lesbar.|No se puede leer esta imagen.
+La photo n'a pas pu être retirée.|The photo could not be removed.|Das Foto konnte nicht entfernt werden.|No se ha podido quitar la foto.
 `;

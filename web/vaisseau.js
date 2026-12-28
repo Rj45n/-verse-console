@@ -107,13 +107,13 @@ const Vaisseau = (() => {
   const txt = panneaux.map(() => { const e = document.createElementNS(NS, 'text'); e.setAttribute('text-anchor', 'middle'); e.setAttribute('font-size', 15); e.setAttribute('fill', '#fff'); $('anneau').append(e); return e; });
 
   /* Vraies photos : un angle de caméra par vue, pour que les boucliers suivent l'image */
-  const VUES = { Above: ['Dessus', 0, 1.02], Isometric: ['Trois quarts', -2.36, .5], Front: ['Avant', -Math.PI, .15], Port: ['Côté', -Math.PI / 2, .15], Rear: ['Arrière', 0, .15], Below: ['Dessous', -Math.PI, -1.02] }, cadres = [...$('photo').querySelectorAll('img')]; let dessus = 0;
+  const VUES = { Perso: ['Ma photo', -2.36, .5], Above: ['Dessus', 0, 1.02], Isometric: ['Trois quarts', -2.36, .5], Front: ['Avant', -Math.PI, .15], Port: ['Côté', -Math.PI / 2, .15], Rear: ['Arrière', 0, .15], Below: ['Dessous', -Math.PI, -1.02] }, cadres = [...$('photo').querySelectorAll('img')]; let dessus = 0;
   const reel = () => photos && !perso, ecart = (a, b) => Math.atan2(Math.sin(a - b), Math.cos(a - b));
   /* Photo prise dans un hangar : le bord de l'image est clair. Son décor est alors fondu dans le noir. */
   const mini = el('canvas'); mini.width = 48; mini.height = 27; const vue2d = mini.getContext('2d', { willReadFrequently: true });
   function decor(img) { vue2d.clearRect(0, 0, 48, 27); vue2d.drawImage(img, 0, 0, 48, 27); const d = vue2d.getImageData(0, 0, 48, 27).data, b = []; for (let y = 0; y < 27; y++) for (let x = 0; x < 48; x++) if (x < 3 || x > 44 || y < 2 || y > 24) { const o = (y * 48 + x) * 4; b.push(d[o] * .3 + d[o + 1] * .59 + d[o + 2] * .11); } return b.sort((m, n) => m - n)[b.length >> 1] > 40; }
   function montre(n) {
-    if (!reel()) { $('photo').hidden = true; vue = ''; $('m-credit').hidden = true; return; } if (!photos[n]) n = photos.Above ? 'Above' : photos.Isometric ? 'Isometric' : Object.keys(photos)[0];
+    if (!reel()) { $('photo').hidden = true; vue = ''; $('m-credit').hidden = true; return; } if (!photos[n]) n = photos.Perso ? 'Perso' : photos.Above ? 'Above' : photos.Isometric ? 'Isometric' : Object.keys(photos)[0];
     $('photo').hidden = false; if (n === vue) return; vue = n; const f = cadres[dessus ^= 1], ancien = cadres[dessus ^ 1]; f.onload = () => { f.classList.toggle('clair', decor(f)); f.classList.add('la'); ancien.classList.remove('la'); }; f.className = n === 'Above' || n === 'Below' ? 'plan' : ''; f.src = Visuels.adresse(photos[n]); f.alt = `${v?.name || 'Vaisseau'}, vue ${VUES[n][0].toLowerCase()}`;
     Visuels.crediter($('m-credit'), photos[n]); [...$('m-vues').children].forEach(b => b.setAttribute('aria-pressed', b.dataset.vue === n));
   }
@@ -121,8 +121,9 @@ const Vaisseau = (() => {
   let santeVue = null;
   function impact() { const s = v?.health ?? 1; if (santeVue !== null && s < santeVue - .002) { $('photo').classList.remove('touche'); void $('photo').offsetWidth; $('photo').classList.add('touche'); } santeVue = s; }
   const viser = n => { montre(n); };
-  const proche = () => { if (haut > .8 && photos.Above) return 'Above'; if (haut < -.6 && photos.Below) return 'Below'; return Object.keys(photos).filter(n => n !== 'Above' && n !== 'Below').sort((a, b) => Math.abs(ecart(cap, VUES[a][1])) - Math.abs(ecart(cap, VUES[b][1])))[0] || vue; };
-  function album() { photos = Visuels.vaisseau(classe); vue = ''; santeVue = null; cadres.forEach(c => c.classList.remove('la')); $('m-vues').replaceChildren(...(reel() ? Object.keys(VUES).filter(n => photos[n]) : []).map(n => { const b = el('button', { onclick: () => viser(n) }, VUES[n][0]); b.dataset.vue = n; return b; })); montre('Above'); if (vue) { cap = VUES[vue][1]; haut = VUES[vue][2]; } }
+  const proche = () => { if (haut > .8 && photos.Above) return 'Above'; if (vue === 'Perso' && !photos.Isometric && !photos.Front) return vue; if (haut < -.6 && photos.Below) return 'Below'; return Object.keys(photos).filter(n => n !== 'Above' && n !== 'Below').sort((a, b) => Math.abs(ecart(cap, VUES[a][1])) - Math.abs(ecart(cap, VUES[b][1])))[0] || vue; };
+  function album() { photos = Visuels.vaisseau(classe); vue = ''; santeVue = null; cadres.forEach(c => c.classList.remove('la')); $('m-vues').replaceChildren(...(reel() ? Object.keys(VUES).filter(n => photos[n]) : []).map(n => { const b = el('button', { onclick: () => viser(n) }, VUES[n][0]); b.dataset.vue = n; return b; })); montre(''); if (vue) { cap = VUES[vue][1]; haut = VUES[vue][2]; } etatPhoto(); }
+  const etatPhoto = () => { const a = Visuels.sienne(classe); $('m-photo').textContent = a ? 'Changer ma photo' : 'Mettre ma photo'; $('m-photo-retirer').hidden = !a; };
   Visuels.pret(() => { if (classe) album(); });
 
   const ZOOM = .67;
@@ -168,8 +169,18 @@ const Vaisseau = (() => {
   $('m-sens').onclick = async () => { if (!perso) return; perso.sens = perso.brut.sens = (perso.sens + 1) % 4; construire(classe); await Modeles3D.garder(classe, perso.brut); };
   $('m-retirer').onclick = async () => { await Modeles3D.retirer(classe); perso = null; dit(''); construire(classe); album(); etatBarre(); };
 
+  /* Photo choisie par le joueur : réduite ici, puis rangée par la console sur ce PC. La tablette la reçoit aussi. */
+  async function poser(pour, image) { const r = await fetch('/api/photo', { method: 'POST', headers: { 'X-Console': '1', 'Content-Type': 'application/json' }, body: JSON.stringify({ classe: pour, image }) }); if (!r.ok) throw 0; await Visuels.relire(); }
+  $('m-photo').onclick = () => $('m-image').click();
+  $('m-image').onchange = async e => {
+    const f = e.target.files[0], pour = classe; e.target.value = ''; if (!f || !pour) return;
+    try { const b = await createImageBitmap(f), k = Math.min(1, 1600 / Math.max(b.width, b.height)), c = el('canvas'); c.width = Math.round(b.width * k); c.height = Math.round(b.height * k); c.getContext('2d').drawImage(b, 0, 0, c.width, c.height); await poser(pour, c.toDataURL('image/jpeg', .88).split(',')[1]); dit('Photo enregistrée sur ce PC. La tablette la montrera aussi.'); }
+    catch { dit('Cette image est illisible.', true); }
+  };
+  $('m-photo-retirer').onclick = async () => { try { await poser(classe, ''); dit(''); } catch { dit('La photo n\u2019a pas pu être retirée.', true); } };
+
   fetch('/vaisseaux.json').then(r => r.ok ? r.json() : Promise.reject()).then(d => { dims = d; classe = ''; }).catch(() => {});
-  function maj(etatV, armes) { v = etatV || null; w = armes || null; toile.style.pointerEvents = v ? '' : 'none'; barre.hidden = !v || !gl; if (v && v.class_name !== classe) { classe = v.class_name; perso = null; dit(''); etatBarre(); construire(classe); album(); charge(classe); }
+  function maj(etatV, armes) { v = etatV || null; w = armes || null; toile.style.pointerEvents = v ? '' : 'none'; barre.hidden = !v || !gl; if (v && v.class_name !== classe) { classe = v.class_name; perso = null; dit(''); etatBarre(); construire(classe); album(); charge(classe); Visuels.relire(); }
     if (!v) { $('photo').hidden = true; vue = ''; classe = ''; } if (v && !tourne) { tourne = true; requestAnimationFrame(boucle); } }
   return { maj, dims: n => dims[n], _tout: () => { const r = Object.keys(dims).filter(k => construire(k).some(l => !l.length || l.some(x => !Number.isFinite(x)))); classe = ''; return [Object.keys(dims).length, r]; }, _rendu: (n, s) => { const o = v; perso = null; v = s; construire(n); dessine(1, 0); v = o; classe = ''; return toile; } };
 })();

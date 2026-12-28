@@ -115,6 +115,26 @@ class Tests(unittest.TestCase):
         self.assertEqual({l[0] for l in lieux if l[2] == "etoile"}, {"Stanton", "Pyro", "Nyx"})
         self.assertTrue(all(-1 <= l[3] < len(lieux) and l[3] != i for i, l in enumerate(lieux)))
 
+    def test_ma_photo(self):
+        import base64
+        garde, serveur.MIENNES = serveur.MIENNES, Path(self.tmp.name) / "miennes"
+        image = b"\xff\xd8\xff" + b"x" * 200_000
+        poser = lambda c, i: self.req("POST", "/api/photo", {"classe": c, "image": i})[0]
+        try:
+            self.assertEqual(poser("RSI_Galaxy", base64.b64encode(image).decode()), 200)
+            self.assertEqual(self.req("GET", "/visuel/moi/RSI_Galaxy", X_Console=None)[1], image)
+            self.assertEqual(list(json.loads(self.req("GET", "/mes-photos.json", X_Console=None)[1])), ["RSI_Galaxy"])
+            self.assertNotEqual(self.mob("GET", "/visuel/moi/RSI_Galaxy")[0] if self.ouvrir() else 200, 200)  # tablette sans code
+            self.mob("POST", "/api/code", {"code": self.ouvrir()}); jeton = self.cookie.split(";")[0]
+            self.assertEqual(self.mob("GET", "/visuel/moi/RSI_Galaxy", Cookie=jeton)[1], image)
+            self.assertIn(b"RSI_Galaxy", self.mob("GET", "/mes-photos.json", Cookie=jeton)[1])
+            self.assertEqual(self.mob("POST", "/api/photo", {"classe": "RSI_Galaxy", "image": ""}, Cookie=jeton)[0], 403)
+            for c, i in (("../secrets", "/9j/"), ("RSI_Galaxy", base64.b64encode(b"<html>").decode()), ("RSI_Galaxy", "pas du base64"), (None, "")):
+                self.assertEqual(poser(c, i), 400, c)
+            self.assertEqual(poser("RSI_Galaxy", ""), 200)
+            self.assertEqual(self.req("GET", "/visuel/moi/RSI_Galaxy", X_Console=None)[0], 404)
+        finally: serveur.MIENNES = garde
+
     def test_visuels(self):
         code, corps = self.req("GET", "/visuels.json", X_Console=None); index = json.loads(corps)
         self.assertEqual(code, 200)
