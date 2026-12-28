@@ -144,6 +144,8 @@ class Tests(unittest.TestCase):
         for chemin in ("/visuel/0000000000000000", "/visuel/../secrets.dat", "/visuel/..%2fsecrets.dat", "/visuel/visuels.py"):
             self.assertEqual(self.req("GET", chemin, X_Console=None)[0], 404)
         self.assertIsNone(serveur.genre_image(b"<html>"))
+        tout = json.loads((serveur.ICI / "web" / "visuels.json").read_text("utf-8"))
+        self.assertFalse({i for v in tout["vaisseaux"].values() for i in v.values()} - set(tout["images"]))
 
     @besoin
     def test_equipement(self):
