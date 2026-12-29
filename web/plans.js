@@ -89,6 +89,7 @@ const Plans = (() => {
   }
   F.genre.replaceChildren(el('option', { value: '' }, 'Tous les types'), ...Object.entries(GENRE).map(([k, v]) => el('option', { value: k }, v)));
   F.onsubmit = e => e.preventDefault(); F.oninput = () => { max = PAS; liste(); };
+  avecRecherche(F.matiere);
   $('pl-maj').onclick = async e => { e.target.disabled = true; await appeler({}); e.target.disabled = false; };
   return {
     /* Matières à miner pour ce qui est prévu */

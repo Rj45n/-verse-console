@@ -18,6 +18,28 @@ addEventListener('error', e => { if (e.message) tracer(`erreur page : ${e.messag
 addEventListener('unhandledrejection', e => tracer(`erreur page : ${e.reason?.message || e.reason}`));
 let memoire = {}; try { memoire = JSON.parse(localStorage.console || '{}'); } catch {}
 const garder = () => { try { localStorage.console = JSON.stringify(memoire); } catch {} };
+/* Longue liste déroulante : un appui ouvre une barre de recherche au-dessus des choix. Le <select> reste la source, tout le code qui le lit ne change pas.
+   ranger(valeur) peut donner [ordre, détail] pour trier les choix, par exemple du plus proche au plus loin. */
+function avecRecherche(liste, ranger) {
+  const simple = t => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(), bouton = el('button', { type: 'button', className: 'ch-ouvrir', 'aria-haspopup': 'listbox', 'aria-expanded': 'false' }), boite = el('span', { className: 'cherche' });
+  liste.replaceWith(boite); boite.append(liste, bouton); liste.tabIndex = -1; bouton.setAttribute('aria-label', liste.getAttribute('aria-label') || liste.closest('label')?.firstChild.textContent.trim() || 'Choisir…'); let panneau = null;
+  const fermer = rendre => { if (!panneau) return; panneau.remove(); panneau = null; bouton.setAttribute('aria-expanded', 'false'); removeEventListener('pointerdown', dehors, true); if (rendre) bouton.focus(); }, dehors = e => { if (!boite.contains(e.target)) fermer(); };
+  function ouvrir() {
+    const choix = [...liste.options].map(o => { const r = o.value !== '' && ranger?.(o.value); return { v: o.value, t: o.textContent, brut: o.hasAttribute('data-brut'), ordre: o.value === '' ? -1 : r ? r[0] : 0, detail: r ? r[1] : '' }; }).sort((a, b) => a.ordre < b.ordre ? -1 : a.ordre > b.ordre ? 1 : 0);
+    const champ = el('input', { type: 'search', autocomplete: 'off', placeholder: 'Rechercher', 'aria-label': 'Rechercher' }), corps = el('div', { className: 'ch-liste', role: 'listbox' }); let vus = [];
+    const prendre = v => { liste.value = v; fermer(true); for (const n of ['input', 'change']) liste.dispatchEvent(new Event(n, { bubbles: true })); };
+    const viser = k => { corps.querySelector('.vise')?.classList.remove('vise'); const b = vus[Math.max(0, Math.min(vus.length - 1, k))]; b?.classList.add('vise'); b?.scrollIntoView({ block: 'nearest' }); };
+    const montrer = () => {
+      const q = simple(champ.value.trim()); vus = choix.filter(c => q ? c.v !== '' && simple(c.t).includes(q) : true).map(c => el('button', { type: 'button', role: 'option', 'aria-selected': c.v === liste.value, onclick: () => prendre(c.v) }, el('span', c.brut ? { 'data-brut': '' } : {}, c.t), el('small', {}, c.detail)));
+      corps.replaceChildren(...(vus.length ? vus : [el('p', { className: 'info' }, 'Aucun résultat.')])); viser(q ? 0 : vus.findIndex(b => b.getAttribute('aria-selected') === 'true'));
+    };
+    champ.oninput = e => { e.stopPropagation(); montrer(); };
+    champ.onkeydown = e => { const k = vus.findIndex(b => b.classList.contains('vise')); if (e.key === 'ArrowDown') viser(k + 1); else if (e.key === 'ArrowUp') viser(k - 1); else if (e.key === 'Enter') vus[k]?.click(); else if (e.key === 'Escape') fermer(true); else return; e.preventDefault(); e.stopPropagation(); };
+    /* La boîte vit souvent dans un <label> : sans cela, un appui dans le panneau rouvrirait la liste */
+    panneau = el('span', { className: 'ch-panneau', onclick: e => { e.preventDefault(); e.stopPropagation(); }, onchange: e => e.stopPropagation() }, champ, corps); boite.append(panneau); bouton.setAttribute('aria-expanded', 'true'); montrer(); champ.focus({ preventScroll: true }); panneau.scrollIntoView({ block: 'nearest' }); addEventListener('pointerdown', dehors, true);
+  }
+  bouton.onclick = e => { e.preventDefault(); e.stopPropagation(); panneau ? fermer(true) : ouvrir(); }; return boite;
+}
 
 /* Teinte selon le constructeur du vaisseau piloté */
 const TEINTES = { RSI: '#5cc8ff', DRAK: '#ffad33', ANVL: '#a5d86e', AEGS: '#66e0bd', ORIG: '#f0e3c4', CRUS: '#4fdde8', MISC: '#d3dc62', ARGO: '#ffd23f', CNOU: '#ff8b66', ESPR: '#ff7676', XIAN: '#74e8a0', XNAA: '#74e8a0', BANU: '#e89bff', VNCL: '#ff8a5c', MRAI: '#7fb5ff', TMBL: '#d8c08c', GAMA: '#c7a6ff', KRIG: '#e6a07a', GRIN: '#f2b04b' };

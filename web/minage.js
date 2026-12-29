@@ -1,7 +1,7 @@
 'use strict';
 /* Minage : reconnaître un gisement, savoir quoi miner ici, où vendre et où raffiner. Tout est calculé ici, rien n'est demandé au jeu. */
 const Minage = (() => {
-  let d = null, choix = memoire.minerai || '', auto = true, ici = '', vu = ''; const n = v => Math.round(v).toLocaleString(Langue.region), brut = (t, tag = 'span') => el(tag, { 'data-brut': '' }, t), sol = () => d?.gisements;
+  let d = null, choix = memoire.minerai || '', auto = true, ici = '', exact = false, ouVu = '', vu = ''; const n = v => Math.round(v).toLocaleString(Langue.region), brut = (t, tag = 'span') => el(tag, { 'data-brut': '' }, t), sol = () => d?.gisements;
   const GENRE = { vaisseau: 'Au vaisseau', roc: 'Au ROC', main: 'À la main' }, RARETE = { common: 'Commun', uncommon: 'Peu commun', rare: 'Rare', epic: 'Épique', legendary: 'Légendaire' };
   const bouton = nom => el('button', { className: 'lien', title: 'Voir où vendre et raffiner', onclick: () => choisir(nom) }, brut(nom)), info = t => el('p', { className: 'info' }, t);
   function prendre(nom) { choix = memoire.minerai = nom; garder(); $('mn-minerai').value = nom; vendre(); }
@@ -15,8 +15,13 @@ const Minage = (() => {
   const reconnaitre = () => $('mn-reponse').replaceChildren(...reponse(+$('mn-signature').value));
   const simple = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   function position(t) { const h = (t?.actor?.state?.location?.hierarchy || []).map(x => simple(x.display_name)).filter(Boolean); const i = sol()?.ou.findIndex(([nom]) => h.some(x => x === simple(nom) || /L\d$/.test(nom) && x.startsWith(simple(nom)))) ?? -1; return i < 0 ? h.length ? null : '' : String(i); }
+  /* Le lieu où l'on est, sinon le gisement le plus proche dans le même système */
+  function ouSuisJe(t) {
+    const p = position(t); if (p) return [p, true]; let m = null;
+    sol().ou.forEach(([nom, s], i) => { const g = Carte.versGisement(nom, s); if (g.sauts === 0 && g.d !== null && (!m || g.d < m.d)) m = { d: g.d, i }; }); return [m ? String(m.i) : '', false];
+  }
   function lieu() {
-    const o = sol().ou[+$('mn-lieu').value]; $('mn-ici').textContent = ici && $('mn-lieu').value === ici ? 'Vous y êtes.' : ici === null && !$('mn-lieu').value ? 'Aucun gisement connu à votre position. Choisissez un autre lieu.' : '';
+    const v = $('mn-lieu').value, o = v && sol().ou[+v]; $('mn-ici').textContent = v && v === ici ? exact ? 'Vous y êtes.' : 'Le lieu de minage le plus proche de vous.' : !ici && !v ? 'Position inconnue.' : '';
     $('mn-gisements').replaceChildren(...Object.keys(GENRE).flatMap(g => { const l = (o?.[2] || []).filter(p => p[1] === g); return l.length ? [el('h3', {}, GENRE[g]), ...l.map(([nom, , part]) => el('div', { className: 'mn-ligne' }, bouton(nom), el('b', {}, brut(num(part, part < 10 ? 1 : 0, '%'))), el('small', {}, RARETE[sol().minerais[nom][1]] || '')))] : []; }));
   }
   /* Où trouver un minerai, vu d'ici : le moins de sauts, puis les endroits riches (au moins deux tiers de la meilleure part de leur système), du plus proche au plus loin */
@@ -46,15 +51,18 @@ const Minage = (() => {
     $('mn-minerai').replaceChildren(el('option', { value: '' }, 'Choisir un minerai'), ...Object.keys(sol().minerais).sort().map(v => el('option', { value: v, 'data-brut': '' }, v))); if (!sol().minerais[choix]) choix = ''; $('mn-minerai').value = choix;
     $('mn-raffinerie').replaceChildren(...[...new Set(d.rendements.map(x => d.lieux[x[1]][3]))].sort().map(v => el('option', { value: v, 'data-brut': '' })));
     const note = v => brut('●'.repeat(v) + '○'.repeat(Math.max(0, 3 - v))); $('mn-methodes').replaceChildren(...[...d.methodes].sort((a, b) => b[1] - a[1] || a[2] - b[2]).map(m => el('tr', {}, el('th', { scope: 'row' }, brut(m[0])), ...m.slice(1).map(v => el('td', { 'aria-label': `${v} / 3` }, note(v))))));
-    ici = ''; maj(etat.trame); reconnaitre(); lieu(); vendre();
+    ici = ouVu = ''; maj(etat.trame); reconnaitre(); lieu(); vendre();
   }
   /* Le lieu suit le joueur tant qu'il n'en a pas choisi un autre */
   const cle = () => (Carte.situation()?.cle || '') + Carte.pret();
-  function maj(t) { if (!sol() || $('mn-la').hidden) return; if (cle() !== vu) { vu = cle(); vendre(); } const p = position(t); if (p === ici) return; ici = p; if (auto) $('mn-lieu').value = p || ''; lieu(); }
+  function maj(t) { if (!sol() || $('mn-la').hidden) return; if (cle() !== vu) { vu = cle(); vendre(); } const k = vu + (t?.actor?.state?.location?.hierarchy || []).map(h => h.display_name); if (k === ouVu) return; ouVu = k; [ici, exact] = ouSuisJe(t); if (auto) $('mn-lieu').value = ici; lieu(); }
+  /* Dans les listes de lieux : le plus proche d'abord */
+  const parDistance = i => { const [nom, s] = sol().ou[i], g = Carte.versGisement(nom, s); return [(g.sauts ?? 9) * 1e15 + (g.d ?? 9e14), loin(g)]; };
+  avecRecherche($('mn-lieu'), parDistance); avecRecherche($('mn-minerai'));
   function montrer(quoi) { for (const b of $('co-vues').children) b.setAttribute('aria-pressed', b.dataset.vue === quoi); $('co-vue').hidden = quoi !== 'trajets'; $('mn-vue').hidden = quoi !== 'minage'; $('ac-vue').hidden = quoi !== 'achats'; $('commerce').classList.toggle('achats', quoi === 'achats'); if (quoi === 'achats' && !$('commerce').hidden) Achats.ouvrir(); memoire.vueCommerce = quoi; garder(); }
   for (const b of $('co-vues').children) b.onclick = () => montrer(b.dataset.vue);
   $('mn-signature').oninput = reconnaitre; $('mn-lieu').onchange = () => { auto = !$('mn-lieu').value || $('mn-lieu').value === ici; lieu(); }; $('mn-minerai').onchange = e => { choix = memoire.minerai = e.target.value; garder(); vendre(); }; $('mn-systeme').onchange = vendre;
   $('mn-commande').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), min = (+f.get('h') || 0) * 60 + (+f.get('min') || 0); if (!(min > 0)) { dire('Indiquez la durée affichée par la raffinerie.', true); return; } Jeu.minuterie([f.get('nom').trim() || Langue.tr('Raffinage'), f.get('lieu').trim()].filter(Boolean).join(', '), min); e.target.reset(); dire('Minuterie lancée. Elle est dans le Pupitre et sonnera à la fin.'); };
   montrer(['minage', 'achats'].includes(memoire.vueCommerce) ? memoire.vueCommerce : 'trajets');
-  return { reponse, prendre, choix: () => choix, noms: () => Object.keys(sol()?.minerais || {}).sort(), ici: () => sol()?.ou[ici]?.[2] || [], ou, but, part, loin, pret: () => !!sol(), mettre, maj, montrer, connait: nom => !!sol()?.minerais[nom], aller: nom => { montrer('minage'); choisir(nom); }, _decoder: decoder };
+  return { reponse, prendre, choix: () => choix, noms: () => Object.keys(sol()?.minerais || {}).sort(), ici: () => { const o = ici && sol()?.ou[ici]; return o ? { exact, lieu: o[0], sys: o[1], ...Carte.versGisement(o[0], o[1]), l: o[2] } : null; }, ou, but, part, loin, pret: () => !!sol(), mettre, maj, montrer, connait: nom => !!sol()?.minerais[nom], aller: nom => { montrer('minage'); choisir(nom); }, _decoder: decoder };
 })();

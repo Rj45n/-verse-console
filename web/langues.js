@@ -887,7 +887,6 @@ Vendre raffiné, prix par SCU|Sell refined, price per SCU|Raffiniert verkaufen, 
 Présent aussi dans des grottes.|Also found in caves.|Auch in Höhlen zu finden.|También se encuentra en cuevas.
 Indiquez la durée affichée par la raffinerie.|Enter the time shown by the refinery.|Geben Sie die von der Raffinerie angezeigte Dauer ein.|Indique el tiempo que muestra la refinería.
 Minuterie lancée. Elle est dans le Pupitre et sonnera à la fin.|Timer started. It is on the control desk and will alert you when it ends.|Timer gestartet. Er steht im Bedienpult und meldet sich am Ende.|Temporizador iniciado. Está en los mandos y avisará al terminar.
-Aucun gisement connu à votre position. Choisissez un autre lieu.|No known deposit at your position. Choose another location.|Keine bekannten Vorkommen an Ihrer Position. Wählen Sie einen anderen Ort.|Ningún yacimiento conocido en su posición. Elija otro lugar.
 Plans|Blueprints|Baupläne|Planos
 Télécharger les plans|Download the blueprints|Baupläne herunterladen|Descargar los planos
 Actualiser les plans|Update the blueprints|Baupläne aktualisieren|Actualizar los planos
@@ -1179,7 +1178,6 @@ Il faut d'abord télécharger les prix et les gisements.|Download the prices and
 Choisissez un minerai.|Choose an ore.|Wähle ein Erz.|Elige un mineral.
 Pour vos fabrications|For your crafting|Für deine Fertigung|Para tus fabricaciones
 À miner ici|To mine here|Hier abbaubar|Para minar aquí
-Aucun gisement connu à votre position.|No known deposit at your position.|Kein bekanntes Vorkommen an deiner Position.|Ningún yacimiento conocido en tu posición.
 Aucune donnée de bouclier.|No shield data.|Keine Schilddaten.|Sin datos de escudos.
 Aucune arme annoncée par le jeu.|The game reports no weapon.|Das Spiel meldet keine Waffe.|El juego no indica ningún arma.
 Armes portées|Weapons carried|Getragene Waffen|Armas que llevas
@@ -1195,4 +1193,8 @@ Aucun relevé dans ce système.|No report in this system.|Keine Meldung in diese
 Meilleurs prix de vente par SCU, dans votre système.|Best selling prices per SCU, in your system.|Beste Verkaufspreise pro SCU in deinem System.|Mejores precios de venta por SCU, en tu sistema.
 Stations les plus proches|Closest stations|Nächste Stationen|Estaciones más cercanas
 Position inconnue.|Unknown position.|Position unbekannt.|Posición desconocida.
-Ouvrir la carte|Open the map|Karte öffnen|Abrir el mapa`;
+Ouvrir la carte|Open the map|Karte öffnen|Abrir el mapa
+Aucun résultat.|No result.|Kein Ergebnis.|Ningún resultado.
+Le lieu de minage le plus proche de vous.|The mining spot closest to you.|Der nächste Abbauort in deiner Nähe.|El lugar de minería más cercano a ti.
+À miner au plus près|To mine nearby|In der Nähe abbaubar|Para minar cerca
+Dernier lieu connu : {0}|Last known place: {0}|Letzter bekannter Ort: {0}|Último lugar conocido: {0}`;

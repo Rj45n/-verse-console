@@ -18,11 +18,14 @@ const Carte = (() => {
     const r = c.find(o => parent && descend(o, parent)) || c[0] || null; cache.set(cle, r); return r;
   }
 
+  /* Au menu du jeu, ou jeu fermé : le dernier lieu connu, gardé dans ce navigateur */
+  function souvenir() { const [nom, sys] = memoire.lieu || [], o = nom && L.find(o => o.sys === sys && o.nom === nom); return o ? { ...pos(o), lieu: o, passe: true, texte: `Dernier lieu connu : ${o.nom}` } : null; }
+
   /* Appelée à chaque trame, même si l'onglet est fermé, pour garder le trajet */
   function suivre(t) {
     if (!L.length) return;
     const lieu = t?.actor?.state?.location, q = t?.vehicle?.state?.quantum_travel, h = lieu?.hierarchy || [];
-    if (!h.length) { present = null; if (!t) { moi = dest = null; } maj(); return; }
+    if (!h.length) { present = null; if (!t?.actor) moi = dest = null; moi ||= souvenir(); maj(); return; }
     const etoile = trouver(h[0]), sys = etoile?.sys; let o = etoile, exact = !!etoile;
     for (const x of h.slice(1)) { const r = trouver(x, sys, o); if (r) { o = r; exact = true; } else exact = false; }
     present = o;
@@ -32,6 +35,7 @@ const Carte = (() => {
       const d = dernier && dernier.sys === dest.sys && dernier !== dest ? dernier : null, total = d ? ecart(d, dest) : 0, r = total ? Math.min(1, q.remaining_distance_m / total) : 0;
       moi = d && total ? { sys, x: dest.x + (d.x - dest.x) * r, y: dest.y + (d.y - dest.y) * r, z: dest.z + (d.z - dest.z) * r, texte: `En quantum vers ${dest.nom}, encore ${dist(q.remaining_distance_m)}`, voyage: true, depuis: d } : { ...pos(dest), texte: `En quantum vers ${dest.nom}, départ inconnu`, flou: true };
     } else if (o && o.type !== 'etoile') {
+      if (o.nom !== memoire.lieu?.[0] || o.sys !== memoire.lieu[1]) { memoire.lieu = [o.nom, o.sys]; garder(); }
       if (o !== dernier) { dernier = o; trace = [...trace, o].slice(-30); }
       moi = { ...pos(o), lieu: o, texte: exact ? `Vous êtes à ${o.nom}` : `Vous êtes à ${nom}, près de ${o.nom}` };
     } else if (sys) moi = dernier?.sys === sys ? { ...pos(dernier), texte: `Dans l\u2019espace, dernier lieu connu : ${dernier.nom}`, flou: true } : { sys, x: 0, y: 0, z: 0, texte: `Dans le système ${etoile.nom}, position précise inconnue`, cache: true };
@@ -150,8 +154,8 @@ const Carte = (() => {
     const sys = systeme.toLowerCase(), n = norme(nom), rayon = CEINTURES[n], ici = L.filter(o => o.sys === sys), etoile = ici.find(o => o.type === 'etoile'); if (!etoile) return { d: null, sauts: null };
     const o = rayon ? null : ici.find(x => x.n === n) || ici.find(x => x.n === VOISINS[n]) || (/l\d$/.test(n) ? ici.find(x => x.n.startsWith(n)) : n.endsWith('belt') ? ici.find(x => x.n === n.slice(0, -4)) : null) || null;
     const r = moi?.sys ? route(moi, rayon ? { ...pos(etoile), rayon } : o || etoile) : null;
-    return { o, sauts: r?.sauts ?? null, d: r && (o || rayon) && !moi.cache ? r.d : null, dedans: !!o && !!moi?.lieu && ['planete', 'lune'].includes(o.type) && descend(moi.lieu, o) };
+    return { o, sauts: r?.sauts ?? null, d: r && (o || rayon) && !moi.cache ? r.d : null, dedans: !!o && !!moi?.lieu && !moi.passe && ['planete', 'lune'].includes(o.type) && descend(moi.lieu, o) };
   }
   const dedans = rangs => { for (let n = present; n; n = n.parent) if (rangs.includes(n.i)) return n; return null; };
-  return { proche, dedans, versGisement, stations: n => !moi?.sys || moi.cache ? [] : L.filter(o => o.sys === moi.sys && ['station', 'ville'].includes(o.type) && !o.n.startsWith('commarray') && o !== moi.lieu).map(o => ({ o, d: ecart(moi, o) })).sort((a, b) => a.d - b.d).slice(0, n), lieu: i => L[i], sauts: s => { const e = L.find(o => o.type === 'etoile' && o.nom === s); return e && moi?.sys ? route(moi, e)?.sauts ?? null : null; }, situation: () => moi?.sys ? { cle: moi.sys + (moi.lieu?.i ?? '') + !!moi.cache, texte: moi.texte, vague: !!moi.cache, sys: moi.sys } : null, chercher, trouverLieu, montrer, pret: () => L.length > 0, suivre, ouvrir, ici: () => present, _etat: () => ({ systeme, moi, dest: dest?.nom, vue: { ...vue }, choix: choix?.nom, suivi, trace: trace.map(o => o.nom) }) };
+  return { proche, dedans, versGisement, stations: n => !moi?.sys || moi.cache ? [] : L.filter(o => o.sys === moi.sys && ['station', 'ville'].includes(o.type) && !o.n.startsWith('commarray') && o !== moi.lieu).map(o => ({ o, d: ecart(moi, o) })).sort((a, b) => a.d - b.d).slice(0, n), lieu: i => L[i], sauts: s => { const e = L.find(o => o.type === 'etoile' && o.nom === s); return e && moi?.sys ? route(moi, e)?.sauts ?? null : null; }, situation: () => moi?.sys ? { cle: moi.sys + (moi.lieu?.i ?? '') + !!moi.cache + !!moi.passe, texte: moi.texte, vague: !!moi.cache, sys: moi.sys } : null, chercher, trouverLieu, montrer, pret: () => L.length > 0, suivre, ouvrir, ici: () => present, _etat: () => ({ systeme, moi, dest: dest?.nom, vue: { ...vue }, choix: choix?.nom, suivi, trace: trace.map(o => o.nom) }) };
 })();

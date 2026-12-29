@@ -47,5 +47,6 @@ const Missions = (() => {
   }
   for (const i of ['mi-texte', 'mi-faction', 'mi-type', 'mi-systeme', 'mi-choisies', 'mi-portee']) $(i).oninput = () => { max = PAS; catalogue(); };
   $('mi-mobiglas').onclick = async e => { const a = actions.find(x => x.action_name === 'mobiglas'); if (!a) return dire('Connectez le jeu pour ouvrir le mobiGlas.', true); const t = await tirer(a, e.currentTarget); dire(t === 'Envoyée' ? 'mobiGlas : commande envoyée' : `mobiGlas : ${t}`, t !== 'Envoyée'); };
+  avecRecherche($('mi-faction'));
   return { maj: e => { if (!demande) charger(); const p = Carte.ici(); if (p !== place) { place = p; max = PAS; catalogue(); } contrats(e.contrats || [], e.trame?.actor?.state?.tracked_contract?.details); } };
 })();

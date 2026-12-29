@@ -253,11 +253,11 @@ const Jeu = (() => {
   const OUTILS = {
     minage: x => {
       if (!Minage.pret()) return [sansPrix()]; Minage.maj(x.t);
-      const lieux = nom => Minage.ou(nom).slice(0, 4).map(g => rang(Minage.but(g), Minage.part(g.part), [Minage.loin(g), ...(g.sauts ? [', ', nu(g.sys)] : [])])), c = Minage.choix(), prevus = Plans.aMiner(), ici = Minage.ici();
+      const lieux = nom => Minage.ou(nom).slice(0, 4).map(g => rang(Minage.but(g), Minage.part(g.part), [Minage.loin(g), ...(g.sauts ? [', ', nu(g.sys)] : [])])), c = Minage.choix(), prevus = Plans.aMiner(), ici = Minage.ici(), etSys = g => [...(Minage.loin(g) ? [', ', el('span', {}, Minage.loin(g))] : []), ...(g.sauts ? [', ', nu(g.sys)] : [])];
       const nom = n => el('button', { className: 'lien', title: 'Voir où le trouver', onclick: () => { Minage.prendre(n); $('ou-minerai').value = n; outils(derniere, true); } }, nu(n));
       return [el('div', { className: 'mn-trois' }, bloc('Où en trouver', c ? lieux(c) : [], 'Choisissez un minerai.'),
-        ...(prevus.length ? [bloc('Pour vos fabrications', prevus.map(n => { const g = Minage.ou(n)[0]; return rang(nom(n), g ? Minage.part(g.part) : '', g ? [Minage.but(g), ', ', el('span', {}, Minage.loin(g)), ...(g.sauts ? [', ', nu(g.sys)] : [])] : []); }))] : []),
-        bloc('À miner ici', ici.slice(0, 8).map(([n, genre, p]) => rang(nom(n), Minage.part(p), { vaisseau: 'Au vaisseau', roc: 'Au ROC', main: 'À la main' }[genre])), 'Aucun gisement connu à votre position.')), el('button', { onclick: () => aller('commerce', 'minage') }, 'Minerais, vente et raffinage')];
+        ...(prevus.length ? [bloc('Pour vos fabrications', prevus.map(n => { const g = Minage.ou(n)[0]; return rang(nom(n), g ? Minage.part(g.part) : '', g ? [Minage.but(g), ...etSys(g)] : []); }))] : []),
+        bloc(!ici || ici.exact ? 'À miner ici' : 'À miner au plus près', [...(ici && !ici.exact ? [el('p', { className: 'ou-pres' }, Minage.but(ici), ...etSys(ici))] : []), ...(ici?.l || []).slice(0, 8).map(([n, genre, p]) => rang(nom(n), Minage.part(p), { vaisseau: 'Au vaisseau', roc: 'Au ROC', main: 'À la main' }[genre]))], 'Position inconnue.')), el('button', { onclick: () => aller('commerce', 'minage') }, 'Minerais, vente et raffinage')];
     },
     combat: x => {
       const f = x.v?.shields?.faces || [], noms = FACES[f.length] || f.map((_, i) => `Face ${i + 1}`), w = x.w?.weapons || [], porte = !x.v && etat.equipement || [], arme = porte.filter(p => /^wep_/.test(p.port || p[0])), soin = porte.filter(p => /^medpen/.test(p.port || p[0]));
@@ -281,8 +281,8 @@ const Jeu = (() => {
     texte($('ou-titre'), MODES_JEU[a]);
     refaire($('ou-saisie'), a + (a === 'minage' && Minage.pret()), () => a !== 'minage' || !Minage.pret() ? [] : (() => {
       const rep = el('div', { 'aria-live': 'polite' }), radar = el('input', { type: 'number', min: 1, max: 200000, inputMode: 'numeric', placeholder: '12810', value: signature, oninput: e => { signature = e.target.value; rep.replaceChildren(...Minage.reponse(+signature)); } });
-      const choix = el('select', { id: 'ou-minerai', onchange: e => { Minage.prendre(e.target.value); outils(derniere, true); } }, el('option', { value: '' }, 'Choisir un minerai'), ...Minage.noms().map(v => el('option', { value: v, 'data-brut': '' }, v))); choix.value = Minage.choix(); rep.replaceChildren(...Minage.reponse(+signature));
-      return [el('div', { className: 'co-form' }, el('label', { className: 'champ' }, 'Signature lue sur le radar', ' ', radar), el('label', { className: 'champ' }, 'Minerai', ' ', choix)), rep];
+      const choix = el('select', { id: 'ou-minerai', 'aria-label': 'Minerai', onchange: e => { Minage.prendre(e.target.value); outils(derniere, true); } }, el('option', { value: '' }, 'Choisir un minerai'), ...Minage.noms().map(v => el('option', { value: v, 'data-brut': '' }, v))); choix.value = Minage.choix(); rep.replaceChildren(...Minage.reponse(+signature));
+      avecRecherche(choix); return [el('div', { className: 'co-form' }, el('label', { className: 'champ' }, 'Signature lue sur le radar', ' ', radar), el('label', { className: 'champ' }, 'Minerai', ' ', choix.parentElement)), rep];
     })());
     /* Ne redessine que si le contenu change : un clic ne doit pas viser un bouton remplacé entre-temps */
     const neuf = el('div', {}, ...OUTILS[a](x)), corps = $('ou-corps'), f = a + neuf.textContent; if (corps._f !== f) { corps._f = f; corps.replaceChildren(...neuf.childNodes); }
@@ -352,7 +352,7 @@ const Jeu = (() => {
     $('bo-ajout').replaceChildren(el('option', { value: '' }, 'Choisir…'), ...nommes.map(k => el('option', { value: k }, C[k][1])), ...actions.filter(a => !connus.has(a.action_name) && !pris.has(a.action_name)).map(a => el('option', { value: 'a:' + a.action_name }, joli(a.action_name))));
     $('bo-ajout').onchange = e => { if (e.target.value) poser([...l, e.target.value]); }; $('bo-defaut').disabled = !memoire.pupitre?.[s];
   }
-  $('bo-situation').append(...Object.entries(SITUATIONS).filter(([k]) => k !== 'rien').map(([k, v]) => el('option', { value: k }, v[0]))); $('bo-situation').onchange = editeur;
+  $('bo-situation').append(...Object.entries(SITUATIONS).filter(([k]) => k !== 'rien').map(([k, v]) => el('option', { value: k }, v[0]))); $('bo-situation').onchange = editeur; avecRecherche($('bo-ajout'));
   $('bo-defaut').onclick = () => { delete memoire.pupitre?.[$('bo-situation').value]; garder(); editeur(); };
   $('pu-editer').onclick = () => { const s = situation(derniere); $('bo-situation').value = s === 'rien' ? cadre('vol') : cadre(s); editeur(); $('dlg-boutons').showModal(); };
 
