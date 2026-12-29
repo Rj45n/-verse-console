@@ -192,7 +192,11 @@ class Tests(unittest.TestCase):
         s, corps = self.req("GET", "/jeu.js", X_Console=None)[:2]; js = corps.decode() if isinstance(corps, bytes) else corps
         self.assertEqual(s, 200)
         # Les alertes informent seulement : l'envoi de commandes n'existe que dans le clic d'un bouton
-        self.assertEqual(js.count("tirer("), 1); self.assertNotIn("/api/action", js); self.assertEqual(js.count("presser(k"), 2)
+        import re
+        self.assertNotIn("/api/action", js); self.assertEqual((js.count("tirer("), js.count("presser(k")), (2, 3))
+        clic = r"onclick: (?:async )?\w+ => (?:\{ (?:const r = await |if \(performance\.now\(\) - p\.change > 400\) ))?"
+        self.assertEqual(len(re.findall(clic + r"tirer\(", js)), 1)  # l'autre envoi est dans presser()
+        self.assertEqual(len(re.findall(clic + r"presser\(k", js)), 2); self.assertEqual(js.count("async function presser(k"), 1)
 
     def mob(self, methode, chemin, corps=None, **e): return self.req(methode, chemin, corps, _port=self.port_mobile, **e)
 
@@ -362,11 +366,33 @@ class Tests(unittest.TestCase):
     def test_nouveautes(self):
         import nouveautes; from unittest import mock
         self.assertGreater(nouveautes.rang("v1.10.0"), nouveautes.rang("1.9.9")); self.assertEqual(nouveautes.rang("<b>9.9.9"), (0, 0, 0))
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(donnees, "DOSSIER", Path(d)), mock.patch.object(nouveautes, "VERSION", "1.8.0"), mock.patch.object(nouveautes, "demander", return_value="v1.9.0") as f:
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(donnees, "DOSSIER", Path(d)), mock.patch.object(nouveautes, "VERSION", "1.8.0"), mock.patch.object(nouveautes, "demander", return_value={"tag_name": "v1.9.0"}) as f:
             self.assertIsNone(json.loads(self.req("GET", "/api/version")[1])["choix"]); nouveautes.etat(False); f.assert_not_called()  # rien sans accord
             self.assertEqual(json.loads(self.req("POST", "/api/version", {"prevenir": True})[1])["neuve"], "1.9.0"); nouveautes.etat(); self.assertEqual(f.call_count, 1)
-            with mock.patch.object(nouveautes, "JOUR", -1): f.side_effect = OSError; self.assertEqual(nouveautes.etat()["neuve"], "1.9.0"); f.side_effect = None; f.return_value = "v1.8.0"; self.assertEqual(nouveautes.etat()["neuve"], "")
+            with mock.patch.object(nouveautes, "JOUR", -1): f.side_effect = OSError; self.assertEqual(nouveautes.etat()["neuve"], "1.9.0"); f.side_effect = None; f.return_value = {"tag_name": "v1.8.0"}; self.assertEqual(nouveautes.etat()["neuve"], "")
             self.assertEqual(nouveautes.etat(False)["choix"], False); self.assertEqual(self.req("POST", "/api/version", {})[0], 400)
+
+    def test_mise_a_jour(self):
+        import hashlib, io, nouveautes as N; from unittest import mock
+        corps, neuf = b"MZ" + b"n" * 5000, "9.0.0"; bon = hashlib.sha256(corps).hexdigest(); arret = mock.Mock()
+        r = lambda **k: {"tag_name": "v" + neuf, "assets": [{"name": "ConsoleDeBord.exe", "size": len(corps), "digest": "sha256:" + bon, "browser_download_url": N.DEPOT + "v9.0.0/ConsoleDeBord.exe", **k}]}
+        for faux in ({"digest": None}, {"digest": "md5:" + bon}, {"browser_download_url": "https://github.com/autre/x/ConsoleDeBord.exe"}, {"size": 0}, {"size": 10**9}, {"name": "autre.exe"}):
+            with self.assertRaises(N.Echec): N.paquet(r(**faux))
+        with self.assertRaises(N.Echec): N.paquet({**r(), "tag_name": "v0.0.1"})
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(donnees, "DOSSIER", Path(d) / "donnees"), mock.patch.object(N, "PROGRAMME", Path(d) / "Console.exe"), mock.patch.object(N, "FIGE", True), mock.patch.object(N.time, "sleep"), mock.patch.object(N, "relance", []), \
+             mock.patch.object(N, "suivi", {"etape": "", "part": 0, "erreur": ""}), mock.patch.object(N, "demander", side_effect=lambda: r()), mock.patch.object(N.urllib.request, "urlopen") as net, mock.patch.object(N, "essayer") as essai:
+            exe = N.PROGRAMME; exe.write_bytes(b"MZ ancien")
+            def recevoir(octets, adresse="https://objects.githubusercontent.com/x"):
+                f = io.BytesIO(octets); f.geturl = lambda: adresse; net.return_value = f; N._installer(arret); return N.suivi["erreur"]
+            self.assertEqual(recevoir(corps[:-1] + b"X"), "FICHIER"); self.assertEqual(recevoir(corps[:-1]), "FICHIER"); self.assertEqual(recevoir(corps + b"n"), "FICHIER")
+            for a in ("http://objects.githubusercontent.com/x", "https://githubusercontent.com.pirate.fr/x"): self.assertEqual(recevoir(corps, a), "FICHIER")
+            essai.assert_not_called(); essai.side_effect = N.Echec("ESSAI"); self.assertEqual(recevoir(corps), "ESSAI")
+            self.assertEqual([p.name for p in Path(d).glob("*.exe")], ["Console.exe"]); self.assertEqual(exe.read_bytes(), b"MZ ancien"); arret.assert_not_called()  # un échec ne change rien
+            N.etat(auto=True, delai=0)
+            with mock.patch.object(N, "installer") as i: N.au_lancement(arret); i.assert_not_called(); N.garder({**N.lire(), "refusee": ""}); N.au_lancement(arret); i.assert_called_once(); N.etat(auto=False); N.au_lancement(arret); i.assert_called_once(); self.assertEqual([N.automatique(x) for x in ({}, {"choix": True}, {"choix": True, "auto": False}, {"choix": False})], [None, True, False, None])
+            essai.side_effect = None; N.suivi["erreur"] = ""; self.assertEqual(recevoir(corps), ""); arret.assert_called_once(); self.assertEqual(exe.read_bytes(), corps); self.assertEqual(N.a_cote("ancien").read_bytes(), b"MZ ancien"); self.assertEqual(N.relance[-1], "--apres-maj")
+            with mock.patch.object(N, "lancer", side_effect=[OSError, None]) as l: N.relancer(); self.assertEqual(l.call_count, 2)
+            self.assertEqual(exe.read_bytes(), b"MZ ancien"); N.a_cote("nouveau").write_bytes(b"reste"); N.nettoyer(); self.assertEqual([p.name for p in Path(d).glob("*.exe")], ["Console.exe"])
 
     def test_reglages_du_jeu(self):
         import reglages_jeu as R; from unittest import mock

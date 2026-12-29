@@ -9,7 +9,10 @@ const Plans = (() => {
     let r; try { r = await appel('/api/plans', corps); } catch { r = { erreur: 1 }; } if (r.plans) { d = r; pres.clear(); miens = new Set(d.miens); } if (r.erreur) dire('La liste des plans ne répond pas. Réessayez plus tard.', true); peindre();
   }
   /* Un ingrédient qui se mine mène à l'écran Minage */
-  function matiere(n) { const m = n === 'Pressurized Ice' ? 'Ice' : n; return Minage.connait(m) ? el('button', { className: 'lien', title: 'Voir où le trouver', onclick: () => Minage.aller(m) }, brut(n)) : brut(n); }
+  const minerai = n => n === 'Pressurized Ice' ? 'Ice' : n;
+  /* Le meilleur endroit d'ici pour une matière à réunir */
+  function gisement(n) { const x = Minage.pret() && Minage.ou(minerai(n))[0]; return x ? [el('small', { className: 'pl-ou' }, Minage.but(x), ' ', Minage.part(x.part), ' ', el('span', {}, Minage.loin(x)))] : []; }
+  function matiere(n) { const m = minerai(n); return Minage.connait(m) ? el('button', { className: 'lien', title: 'Voir où le trouver', onclick: () => Minage.aller(m) }, brut(n)) : brut(n); }
   /* Où se passe la mission, vu d'ici. rang : 0 lieu connu, 1 même système sans lieu précis, 2 et plus : un saut ou davantage, 9 inconnu */
   function situer(i) {
     if (pres.has(i)) return pres.get(i); const [buts, partout] = d.ou?.[i] || [[], []], entiers = new Set(partout.map(x => Carte.lieu(x)).filter(o => o?.type === 'etoile').map(o => o.sys)), dispo = partout.filter(x => { const o = Carte.lieu(x); return o && (o.type === 'etoile' || !entiers.has(o.sys)); }), m = d.missions[i], s = Carte.situation(); let r = { rang: 9, d: 0 };
@@ -55,9 +58,9 @@ const Plans = (() => {
   }
   /* Position : la liste se reclasse quand vous changez de lieu, pas à chaque trame */
   function placer() {
-    const s = Carte.situation(), k = (s?.cle || '') + Carte.pret(); if (k === ici && $('pl-place').textContent) return; ici = k; pres.clear();
+    const s = Carte.situation(), k = (s?.cle || '') + Carte.pret() + Minage.pret(); if (k === ici && $('pl-place').textContent) return; ici = k; pres.clear();
     $('pl-place').replaceChildren(s ? s.texte : 'Position inconnue : les missions ne sont pas classées. Connectez le jeu et entrez dans l\u2019univers.');
-    if (d?.t) liste();
+    if (d?.t) { liste(); atelier(); }
   }
   function lieux() {
     const manque = !!d?.t && !d.ou; $('pl-lieux').hidden = !manque; if (!manque) return;
@@ -77,7 +80,7 @@ const Plans = (() => {
   function atelier() {
     const l = Object.entries(fab()).map(([id, q]) => [d.plans.find(p => p[0] === id), q]).filter(x => x[0]), temps = l.reduce((s, [p, q]) => s + p[4] * q, 0);
     $('pl-atelier').replaceChildren(...(l.length ? [...l.map(([p, q]) => el('div', { className: 'pl-prevu' }, el('span', {}, brut(nom(p)), ...(miens.has(p[0]) ? [] : [el('small', {}, 'Plan à obtenir')])), el('button', { 'aria-label': 'Un de moins', onclick: () => planifier(p[0], q - 1) }, '−'), brut(String(q), 'b'), el('button', { 'aria-label': 'Un de plus', onclick: () => planifier(p[0], q + 1) }, '+'))),
-      el('h3', {}, 'Matières à réunir'), ...total(l).map(([n, v, scu]) => el('div', { className: 'mn-ligne' }, matiere(n), brut(qte(v, scu), 'b'))), el('p', { className: 'info' }, el('span', {}, 'Temps de fabrication :'), ' ', brut(court(temps)))] : [info('Cliquez sur « À fabriquer » : la console additionne les matières nécessaires.')]));
+      el('h3', {}, 'Matières à réunir'), ...total(l).map(([n, v, scu]) => el('div', { className: 'mn-ligne' }, matiere(n), brut(qte(v, scu), 'b'), ...gisement(n))), info(Minage.pret() ? 'Sous chaque matière à miner : le meilleur endroit proche de vous, et la part de ce minerai parmi les gisements.' : 'Pour savoir où miner ces matières, téléchargez les prix et les gisements.'), ...(Minage.pret() ? [] : [el('button', { onclick: async e => { e.target.disabled = true; await Commerce.telecharger(); placer(); atelier(); } }, 'Télécharger les gisements')]), el('p', { className: 'info' }, el('span', {}, 'Temps de fabrication :'), ' ', brut(court(temps)))] : [info('Cliquez sur « À fabriquer » : la console additionne les matières nécessaires.')]));
     $('pl-inconnus').replaceChildren(...(d.inconnus.length ? [el('h2', {}, 'Plans reçus à cocher vous-même'), info('Le jeu a annoncé ces plans, mais leur nom ne correspond pas à un seul plan de la liste.'), ...d.inconnus.map(n => el('div', { className: 'ligne' }, brut(n), el('button', { onclick: () => appeler({ retirer: n }) }, 'C\u2019est fait')))] : []));
   }
   function peindre() {
@@ -88,7 +91,9 @@ const Plans = (() => {
   F.onsubmit = e => e.preventDefault(); F.oninput = () => { max = PAS; liste(); };
   $('pl-maj').onclick = async e => { e.target.disabled = true; await appeler({}); e.target.disabled = false; };
   return {
-    ouvrir: () => { if (!demande) { demande = true; appeler(); } else if (d) placer(); }, _total: total, _classees: p => p[7].map(situer).sort(ordre), _donnees: () => d,
+    /* Matières à miner pour ce qui est prévu */
+    aMiner: () => { if (!demande && Object.keys(fab()).length) { demande = true; appeler(); Commerce.ouvrir().then(placer); } return d?.t ? [...new Set(total(Object.entries(fab()).map(([id, q]) => [d.plans.find(p => p[0] === id), q]).filter(x => x[0])).map(x => minerai(x[0])))].filter(Minage.connait) : []; },
+    ouvrir: () => { if (!demande) { demande = true; appeler(); Commerce.ouvrir().then(placer); } else if (d) placer(); }, _total: total, _classees: p => p[7].map(situer).sort(ordre), _donnees: () => d,
     /* Le jeu vient d'annoncer un plan : [numéro, nom] */
     maj: p => { if (!p) return; if (vu !== null && p[0] > vu) { dire(`Plan reçu : ${p[1]}`); if (demande) appeler(); } vu = p[0]; }
   };

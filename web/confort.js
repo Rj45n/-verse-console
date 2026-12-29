@@ -3,8 +3,8 @@
 const Rangement = (() => {
   const ECRANS = {
     cockpit: [['À gauche', ['Propulsion', 'Pilote']], ['À droite', ['Dégâts', 'Dernier vaisseau', 'Vaisseau', 'Quantum', 'Position à pied']], ['En bas', ['Position à bord', 'Assistances de vol', 'Énergie', 'Armement', 'Contrat suivi', 'Performances', 'Derniers événements']]],
-    pupitre: [['Au centre', ['Mesures et commandes', 'Journal et historique']], ['Sur le côté', ['Avant le décollage', 'Session', 'Minuteries', 'Fil de la partie']]] };
-  const HOTES = ['gauche', 'droite', 'soute'], PUPITRE = { 'Mesures et commandes': 'pu-bord', 'Journal et historique': 'vols', 'Avant le décollage': 'pu-controle', 'Session': 'pu-bloc-session', 'Minuteries': 'pu-bloc-minuteries', 'Fil de la partie': 'pu-fil' };
+    pupitre: [['Au centre', ['Énergie du vaisseau', 'Mesures et commandes', 'Outils du mode de jeu', 'Journal et historique']], ['Sur le côté', ['Avant le décollage', 'Session', 'Minuteries', 'Fil de la partie']]] };
+  const HOTES = ['gauche', 'droite', 'soute'], PUPITRE = { 'Énergie du vaisseau': 'pu-energie', 'Mesures et commandes': 'pu-bord', 'Outils du mode de jeu': 'pu-outil', 'Journal et historique': 'vols', 'Avant le décollage': 'pu-controle', 'Session': 'pu-bloc-session', 'Minuteries': 'pu-bloc-minuteries', 'Fil de la partie': 'pu-fil' };
   const nomDe = b => b.id || b.titre.split(',')[0], garde = e => memoire.rangement?.[e];
   /* Ordre complet : celui de l'appareil, puis les panneaux qu'il ne connaît pas encore, à leur place d'origine */
   function ordre(e) {
@@ -58,15 +58,27 @@ const Rangement = (() => {
 
 /* Nouvelles versions : rien n'est demandé à GitHub sans l'accord du joueur */
 if (!mobile && !document.body.classList.contains('widget')) (() => {
-  const B = $('maj-bandeau'), PAGE = 'https://github.com/Rj45n/-verse-console/releases/latest'; let d = null;
-  const bouton = (t, f) => el('button', { type: 'button', onclick: f }, t);
-  async function voir(prevenir) { try { d = await appel('/api/version', prevenir === undefined ? undefined : { prevenir }); } catch { return; } if ('version' in d) peindre(); }
-  function peindre() {
-    $('maj-choix').checked = !!d.choix; const neuve = d.neuve && memoire.versionVue !== d.neuve, question = d.choix === null; B.hidden = !neuve && !question; if (B.hidden) return;
-    B.replaceChildren(...(neuve ? [el('span', {}, `La version ${d.neuve} est disponible, vous avez la ${d.version}.`), el('a', { href: PAGE, target: '_blank', rel: 'noreferrer', className: 'bouton' }, 'Voir et télécharger'), bouton('Plus tard', () => { memoire.versionVue = d.neuve; garder(); peindre(); })]
-      : [el('span', {}, 'Être prévenu des nouvelles versions ? La console demandera une fois par jour le dernier numéro à GitHub, sans rien envoyer de votre partie.'), bouton('Oui', () => voir(true)), bouton('Non', () => voir(false))]));
+  const B = $('maj-bandeau'), PAGE = 'https://github.com/Rj45n/-verse-console/releases/latest', debut = Date.now(); let d = null, attente = 0;
+  const FAUTES = { RESEAU: 'Le téléchargement de la mise à jour a échoué. Réessayez plus tard.', FICHIER: 'Le fichier reçu n\u2019est pas celui publié : rien n\u2019a été installé.', ESSAI: 'La nouvelle version n\u2019a pas démarré à l\u2019essai : rien n\u2019a été installé.', ECRITURE: 'Windows empêche de remplacer le programme. Installez la nouvelle version à la main.' };
+  const bouton = (t, f) => el('button', { type: 'button', onclick: f }, t), lien = () => el('a', { href: PAGE, target: '_blank', rel: 'noreferrer', className: 'bouton' }, 'Voir et télécharger');
+  const plusTard = () => bouton('Plus tard', () => { memoire.versionVue = d.neuve; garder(); peindre(); });
+  async function voir(corps) {
+    clearTimeout(attente); const avant = d?.version, enCours = !!d?.maj?.etape; let r = null;
+    try { r = await appel('/api/version', corps); } catch { if (!enCours) return; } /* pendant le redémarrage, la console ne répond pas : on attend */
+    if (r && !('version' in r)) return; if (r && avant && r.version !== avant) return location.reload(); if (r) { d = r; peindre(); }
+    if (enCours || d.maj?.etape || d.auto && Date.now() - debut < 15e3) attente = setTimeout(voir, 1000);
   }
-  $('maj-choix').onchange = e => voir(e.target.checked); voir(); setInterval(() => { if (d?.choix) voir(); }, 36e5);
+  async function installer() { try { await appel('/api/version', { installer: true }); } catch { return; } d.maj = { etape: 'recherche', part: 0 }; peindre(); attente = setTimeout(voir, 1000); }
+  const etape = m => m.etape === 'telechargement' ? `Mise à jour : téléchargement, ${Math.round(m.part * 100)} %` : m.etape === 'essai' ? 'Mise à jour : vérification du programme…' : m.etape === 'redemarrage' ? 'Mise à jour : la console redémarre…' : 'Mise à jour : recherche…';
+  function peindre() {
+    $('maj-choix').checked = !!d.choix; $('maj-auto').checked = !!d.auto; $('maj-auto-zone').hidden = !d.possible; const m = d.maj || {}, vue = memoire.versionVue === d.neuve;
+    const quoi = m.etape ? [el('span', {}, etape(m))] : m.erreur && !vue ? [el('span', {}, FAUTES[m.erreur] || FAUTES.RESEAU), lien(), plusTard()]
+      : d.neuve && !vue ? [el('span', {}, `La version ${d.neuve} est disponible, vous avez la ${d.version}.`), ...(d.possible ? [bouton('Installer et redémarrer la console', installer)] : []), lien(), plusTard()]
+      : d.choix === null && d.possible ? [el('span', {}, 'Tenir la console à jour ? À son lancement, elle demandera le dernier numéro de version à GitHub et installera la nouvelle version, sans rien envoyer de votre partie.'), bouton('Oui, l\u2019installer seule', () => voir({ auto: true })), bouton('Me prévenir seulement', () => voir({ prevenir: true, auto: false })), bouton('Non', () => voir({ prevenir: false }))]
+      : d.choix === null ? [el('span', {}, 'Être prévenu des nouvelles versions ? La console demandera une fois par jour le dernier numéro à GitHub, sans rien envoyer de votre partie.'), bouton('Oui', () => voir({ prevenir: true })), bouton('Non', () => voir({ prevenir: false }))] : [];
+    B.hidden = !quoi.length; const f = quoi.map(n => n.textContent).join('|'); if (B._f !== f) { B._f = f; B.replaceChildren(...quoi); }
+  }
+  $('maj-choix').onchange = e => voir({ prevenir: e.target.checked }); $('maj-auto').onchange = e => voir({ auto: e.target.checked }); voir(); setInterval(() => { if (d?.choix && !d.maj?.etape) voir(); }, 36e5);
 })();
 
 /* Réglage « Game Telemetry » du jeu */

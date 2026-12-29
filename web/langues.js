@@ -864,7 +864,6 @@ Méthodes de raffinage|Refining methods|Raffinerieverfahren|Métodos de refinado
 Méthode|Method|Verfahren|Método
 Rendement|Yield|Ausbeute|Rendimiento
 Coût|Cost|Kosten|Coste
-Vendre et raffiner|Sell and refine|Verkaufen und raffinieren|Vender y refinar
 Minerai|Ore|Erz|Mineral
 Système|System|System|Sistema
 Choisir un minerai|Choose an ore|Erz wählen|Elegir un mineral
@@ -885,7 +884,6 @@ Vendre, prix par SCU|Sell, price per SCU|Verkaufen, Preis pro SCU|Vender, precio
 Vendre brut, prix par SCU|Sell raw, price per SCU|Roh verkaufen, Preis pro SCU|Vender en bruto, precio por SCU
 Raffiner, bonus de rendement|Refine, yield bonus|Raffinieren, Ausbeutebonus|Refinar, bonificación de rendimiento
 Vendre raffiné, prix par SCU|Sell refined, price per SCU|Raffiniert verkaufen, Preis pro SCU|Vender refinado, precio por SCU
-Où en trouver :|Where to find it:|Fundorte:|Dónde encontrarlo:
 Présent aussi dans des grottes.|Also found in caves.|Auch in Höhlen zu finden.|También se encuentra en cuevas.
 Indiquez la durée affichée par la raffinerie.|Enter the time shown by the refinery.|Geben Sie die von der Raffinerie angezeigte Dauer ein.|Indique el tiempo que muestra la refinería.
 Minuterie lancée. Elle est dans le Pupitre et sonnera à la fin.|Timer started. It is on the control desk and will alert you when it ends.|Timer gestartet. Er steht im Bedienpult und meldet sich am Ende.|Temporizador iniciado. Está en los mandos y avisará al terminar.
@@ -1128,4 +1126,73 @@ Pour classer les missions par distance, ouvrez cet écran sur le PC et télécha
 Pour classer les missions par distance, téléchargez leurs lieux (environ 200 Mo, une à deux minutes, depuis le wiki Star Citizen).|To sort missions by distance, download their locations (about 200 MB, one to two minutes, from the Star Citizen wiki).|Um Missionen nach Entfernung zu sortieren, lade ihre Orte herunter (etwa 200 MB, ein bis zwei Minuten, vom Star-Citizen-Wiki).|Para ordenar las misiones por distancia, descarga sus lugares (unos 200 MB, uno o dos minutos, desde el wiki de Star Citizen).
 Téléchargement : {0} Mo reçus|Downloading: {0} MB received|Download: {0} MB empfangen|Descarga: {0} MB recibidos
 Le téléchargement a échoué. Réessayez plus tard.|The download failed. Try again later.|Der Download ist fehlgeschlagen. Versuche es später erneut.|La descarga ha fallado. Inténtalo más tarde.
-`;
+Mode expert|Expert mode|Expertenmodus|Modo experto
+Affiche l'énergie du vaisseau, ses boucliers face par face et ses armes.|Shows the ship's power, its shields face by face and its weapons.|Zeigt die Energie des Schiffs, seine Schilde Seite für Seite und seine Waffen.|Muestra la energía de la nave, sus escudos cara por cara y sus armas.
+Énergie du vaisseau|Ship power|Schiffsenergie|Energía de la nave
+Prenez les commandes d'un vaisseau pour voir son énergie.|Take the controls of a ship to see its power.|Übernimm das Steuer eines Schiffs, um seine Energie zu sehen.|Toma los mandos de una nave para ver su energía.
+Tout le vaisseau|Whole ship|Ganzes Schiff|Toda la nave
+Énergie propulseurs|Thruster power|Schubdüsenenergie|Energía de propulsores
+Allumé|On|An|Encendido
+Éteint ou absent|Off or not fitted|Aus oder nicht vorhanden|Apagado o ausente
+Systèmes|Systems|Systeme|Sistemas
+Tout autour|All around|Rundum|Alrededor
+Face {0}|Face {0}|Seite {0}|Cara {0}
+Baisser|Decrease|Verringern|Bajar
+Augmenter|Increase|Erhöhen|Aumentar
+Le jeu ne transmet pas encore la répartition de puissance entre les modules, et ne laisse pas la console la régler.|The game does not share how power is split between modules yet, and does not let the console set it.|Das Spiel übermittelt die Energieverteilung zwischen den Modulen noch nicht und lässt die Konsole sie nicht einstellen.|El juego aún no comunica el reparto de energía entre los módulos y no deja que la consola lo ajuste.
+Gauche|Left|Links|Izquierda
+Droite|Right|Rechts|Derecha
+Installer les nouvelles versions au lancement|Install new versions at start-up|Neue Versionen beim Start installieren|Instalar las nuevas versiones al iniciar
+Installer et redémarrer la console|Install and restart the console|Installieren und Konsole neu starten|Instalar y reiniciar la consola
+Tenir la console à jour ? À son lancement, elle demandera le dernier numéro de version à GitHub et installera la nouvelle version, sans rien envoyer de votre partie.|Keep the console up to date? When it starts, it will ask GitHub for the latest version number and install the new version, without sending anything about your game.|Konsole aktuell halten? Beim Start fragt sie GitHub nach der neuesten Versionsnummer und installiert die neue Version, ohne etwas über dein Spiel zu senden.|¿Mantener la consola al día? Al iniciarse, pedirá a GitHub el último número de versión e instalará la nueva versión, sin enviar nada de tu partida.
+Oui, l'installer seule|Yes, install automatically|Ja, automatisch installieren|Sí, instalar automáticamente
+Me prévenir seulement|Only tell me|Nur informieren|Solo avisarme
+Mise à jour : recherche…|Update: checking…|Update: Suche…|Actualización: buscando…
+Mise à jour : téléchargement, {0} %|Update: downloading, {0}%|Update: Download, {0} %|Actualización: descarga, {0} %
+Mise à jour : vérification du programme…|Update: checking the program…|Update: Programm wird geprüft…|Actualización: comprobando el programa…
+Mise à jour : la console redémarre…|Update: the console is restarting…|Update: Konsole startet neu…|Actualización: la consola se reinicia…
+Le téléchargement de la mise à jour a échoué. Réessayez plus tard.|The update download failed. Try again later.|Der Download des Updates ist fehlgeschlagen. Versuche es später erneut.|La descarga de la actualización ha fallado. Inténtalo más tarde.
+Le fichier reçu n'est pas celui publié : rien n'a été installé.|The file received is not the published one: nothing was installed.|Die empfangene Datei ist nicht die veröffentlichte: Es wurde nichts installiert.|El archivo recibido no es el publicado: no se ha instalado nada.
+La nouvelle version n'a pas démarré à l'essai : rien n'a été installé.|The new version did not start when tested: nothing was installed.|Die neue Version ist beim Test nicht gestartet: Es wurde nichts installiert.|La nueva versión no arrancó en la prueba: no se ha instalado nada.
+Windows empêche de remplacer le programme. Installez la nouvelle version à la main.|Windows prevents the program from being replaced. Install the new version by hand.|Windows verhindert das Ersetzen des Programms. Installiere die neue Version von Hand.|Windows impide reemplazar el programa. Instala la nueva versión a mano.
+Où en trouver|Where to find it|Fundorte|Dónde encontrarlo
+Tout près|Very close|Ganz in der Nähe|Muy cerca
+Aucun gisement connu.|No known deposit.|Kein bekanntes Vorkommen.|Ningún yacimiento conocido.
+Votre système d'abord, puis les endroits riches les plus proches de vous.|Your system first, then the rich spots closest to you.|Zuerst dein System, dann die ergiebigen Orte in deiner Nähe.|Primero tu sistema, luego los lugares ricos más cercanos a ti.
+Position inconnue : classé par richesse seulement.|Unknown position: sorted by richness only.|Position unbekannt: nur nach Ergiebigkeit sortiert.|Posición desconocida: ordenado solo por riqueza.
+Trouver, vendre et raffiner|Find, sell and refine|Finden, verkaufen und raffinieren|Encontrar, vender y refinar
+Sous chaque matière à miner : le meilleur endroit proche de vous, et la part de ce minerai parmi les gisements.|Under each material you can mine: the best spot near you, and this ore's share of the deposits.|Unter jedem abbaubaren Material: der beste Ort in deiner Nähe und der Anteil dieses Erzes an den Vorkommen.|Debajo de cada material que se mina: el mejor lugar cerca de ti y la proporción de este mineral entre los yacimientos.
+Pour savoir où miner ces matières, téléchargez les prix et les gisements.|To know where to mine these materials, download the prices and deposits.|Lade Preise und Vorkommen herunter, um zu sehen, wo du diese Materialien abbauen kannst.|Para saber dónde minar estos materiales, descarga los precios y los yacimientos.
+Télécharger les gisements|Download the deposits|Vorkommen herunterladen|Descargar los yacimientos
+Mode de jeu|Play style|Spielmodus|Modo de juego
+Automatique|Automatic|Automatisch|Automático
+Exploration|Exploration|Erkundung|Exploración
+Outils du mode de jeu|Play style tools|Werkzeuge des Spielmodus|Herramientas del modo de juego
+Demander la zone de chargement|Request the loading area|Ladebereich anfordern|Pedir la zona de carga
+Éloigner la charge tractée|Push the towed load away|Gezogene Ladung wegschieben|Alejar la carga remolcada
+Rapprocher la charge tractée|Bring the towed load closer|Gezogene Ladung heranholen|Acercar la carga remolcada
+Température extérieure|Outside temperature|Außentemperatur|Temperatura exterior
+Air respirable|Breathable air|Atembare Luft|Aire respirable
+Interdites ici|Forbidden here|Hier verboten|Prohibidas aquí
+Autorisées|Allowed|Erlaubt|Permitidas
+Il faut d'abord télécharger les prix et les gisements.|Download the prices and deposits first.|Lade zuerst die Preise und Vorkommen herunter.|Primero hay que descargar los precios y los yacimientos.
+Choisissez un minerai.|Choose an ore.|Wähle ein Erz.|Elige un mineral.
+Pour vos fabrications|For your crafting|Für deine Fertigung|Para tus fabricaciones
+À miner ici|To mine here|Hier abbaubar|Para minar aquí
+Aucun gisement connu à votre position.|No known deposit at your position.|Kein bekanntes Vorkommen an deiner Position.|Ningún yacimiento conocido en tu posición.
+Aucune donnée de bouclier.|No shield data.|Keine Schilddaten.|Sin datos de escudos.
+Aucune arme annoncée par le jeu.|The game reports no weapon.|Das Spiel meldet keine Waffe.|El juego no indica ningún arma.
+Armes portées|Weapons carried|Getragene Waffen|Armas que llevas
+Aucune arme portée connue.|No known weapon carried.|Keine getragene Waffe bekannt.|Ningún arma conocida.
+Soins|Healing|Heilung|Curación
+Stylos médicaux|Med pens|MedPens|Plumas médicas
+Aucun stylo médical connu.|No known med pen.|Kein MedPen bekannt.|Ninguna pluma médica conocida.
+Contrats en cours|Current contracts|Laufende Aufträge|Contratos en curso
+Aucun contrat en cours.|No current contract.|Kein laufender Auftrag.|Ningún contrato en curso.
+Meilleurs trajets de ce système|Best routes in this system|Beste Routen in diesem System|Mejores rutas de este sistema
+Régler la soute et le budget|Set cargo space and budget|Laderaum und Budget einstellen|Ajustar la bodega y el presupuesto
+Aucun relevé dans ce système.|No report in this system.|Keine Meldung in diesem System.|Ningún dato en este sistema.
+Meilleurs prix de vente par SCU, dans votre système.|Best selling prices per SCU, in your system.|Beste Verkaufspreise pro SCU in deinem System.|Mejores precios de venta por SCU, en tu sistema.
+Stations les plus proches|Closest stations|Nächste Stationen|Estaciones más cercanas
+Position inconnue.|Unknown position.|Position unbekannt.|Posición desconocida.
+Ouvrir la carte|Open the map|Karte öffnen|Abrir el mapa`;

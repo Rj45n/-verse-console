@@ -130,10 +130,12 @@ const Carte = (() => {
   const montrer = (nom, sys) => { const o = trouverLieu(nom, sys); if (!o) return false; if (!ouverte) { ouverte = true; changer(o.sys); } suivreMoi(false); requestAnimationFrame(() => choisir(o)); return true; };
   /* Pour les missions : le lieu le plus proche parmi plusieurs, en passant par les portails si besoin. Système d'abord, distance ensuite. */
   const portail = (de, vers) => { const v = L.find(o => o.type === 'etoile' && o.sys === vers); return v && L.find(o => o.sys === de && o.n === norme(v.nom) + 'gateway'); };
+  /* Une ceinture fait le tour de l'étoile : on vise son bord le plus proche */
+  const jusque = (a, b) => b.rayon ? Math.hypot(Math.hypot(a.x, a.y) - b.rayon, a.z) : ecart(a, b);
   function route(a, b) {
-    if (a.sys === b.sys) return { d: ecart(a, b), sauts: 0 };
+    if (a.sys === b.sys) return { d: jusque(a, b), sauts: 0 };
     let file = [[a, 0, 0]]; const vus = new Set([a.sys]), systemes = [...new Set(L.map(o => o.sys))];
-    while (file.length) { const suite = []; for (const [p, d, n] of file) for (const s of systemes) { if (vus.has(s)) continue; const e = portail(p.sys, s), r = portail(s, p.sys); if (!e || !r) continue; vus.add(s); const x = d + ecart(p, e); if (s === b.sys) return { d: x + ecart(r, b), sauts: n + 1 }; suite.push([r, x, n + 1]); } file = suite; }
+    while (file.length) { const suite = []; for (const [p, d, n] of file) for (const s of systemes) { if (vus.has(s)) continue; const e = portail(p.sys, s), r = portail(s, p.sys); if (!e || !r) continue; vus.add(s); const x = d + ecart(p, e); if (s === b.sys) return { d: x + jusque(r, b), sauts: n + 1 }; suite.push([r, x, n + 1]); } file = suite; }
     return null;
   }
   function proche(rangs) {
@@ -141,6 +143,15 @@ const Carte = (() => {
     for (const i of rangs) { const o = L[i], r = o && route(moi, o); if (r && (!m || r.sauts < m.sauts || r.sauts === m.sauts && r.d < m.d)) m = { ...r, o }; }
     return m;
   }
+  /* Lieux de minage absents de la carte : rayon des ceintures, et station posée au même point de Lagrange */
+  const CEINTURES = { aaronhalo: 20.3e9, keegerbelt: 48e9, glaciemring: 15e9 }, VOISINS = { pyr2l4: 'checkmate', pyr3l1: 'starlightservicestation', pyr3l3: 'patchcity', pyr5l2: 'gaslight', pyr5l4: 'rodsfuelnsupplies', pyr5l5: 'ratsnest', pyr6l3: 'endgame', pyr6l4: 'dudleydaughters', pyr6l5: 'megumirefueling' };
+  /* Trajet d'ici à un lieu de minage : d est null si l'une des deux positions manque */
+  function versGisement(nom, systeme) {
+    const sys = systeme.toLowerCase(), n = norme(nom), rayon = CEINTURES[n], ici = L.filter(o => o.sys === sys), etoile = ici.find(o => o.type === 'etoile'); if (!etoile) return { d: null, sauts: null };
+    const o = rayon ? null : ici.find(x => x.n === n) || ici.find(x => x.n === VOISINS[n]) || (/l\d$/.test(n) ? ici.find(x => x.n.startsWith(n)) : n.endsWith('belt') ? ici.find(x => x.n === n.slice(0, -4)) : null) || null;
+    const r = moi?.sys ? route(moi, rayon ? { ...pos(etoile), rayon } : o || etoile) : null;
+    return { o, sauts: r?.sauts ?? null, d: r && (o || rayon) && !moi.cache ? r.d : null, dedans: !!o && !!moi?.lieu && ['planete', 'lune'].includes(o.type) && descend(moi.lieu, o) };
+  }
   const dedans = rangs => { for (let n = present; n; n = n.parent) if (rangs.includes(n.i)) return n; return null; };
-  return { proche, dedans, lieu: i => L[i], sauts: s => { const e = L.find(o => o.type === 'etoile' && o.nom === s); return e && moi?.sys ? route(moi, e)?.sauts ?? null : null; }, situation: () => moi?.sys ? { cle: moi.sys + (moi.lieu?.i ?? '') + !!moi.cache, texte: moi.texte, vague: !!moi.cache, sys: moi.sys } : null, chercher, trouverLieu, montrer, pret: () => L.length > 0, suivre, ouvrir, ici: () => present, _etat: () => ({ systeme, moi, dest: dest?.nom, vue: { ...vue }, choix: choix?.nom, suivi, trace: trace.map(o => o.nom) }) };
+  return { proche, dedans, versGisement, stations: n => !moi?.sys || moi.cache ? [] : L.filter(o => o.sys === moi.sys && ['station', 'ville'].includes(o.type) && !o.n.startsWith('commarray') && o !== moi.lieu).map(o => ({ o, d: ecart(moi, o) })).sort((a, b) => a.d - b.d).slice(0, n), lieu: i => L[i], sauts: s => { const e = L.find(o => o.type === 'etoile' && o.nom === s); return e && moi?.sys ? route(moi, e)?.sauts ?? null : null; }, situation: () => moi?.sys ? { cle: moi.sys + (moi.lieu?.i ?? '') + !!moi.cache, texte: moi.texte, vague: !!moi.cache, sys: moi.sys } : null, chercher, trouverLieu, montrer, pret: () => L.length > 0, suivre, ouvrir, ici: () => present, _etat: () => ({ systeme, moi, dest: dest?.nom, vue: { ...vue }, choix: choix?.nom, suivi, trace: trace.map(o => o.nom) }) };
 })();

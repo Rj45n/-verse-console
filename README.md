@@ -54,6 +54,9 @@ The executable is not signed, so Windows SmartScreen may show "Windows protected
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## What's new
+- **1.13.0**: In Fabrication and Mining, each ore now shows where to find it: the best spots, closest to your character first. Play styles in the Console: choose combat, mining, hauling, salvage or exploration, in a ship or on foot. The buttons, figures and tools change to match.
+- **1.12.0**: The console can now update itself. If you say yes, it looks for a new version when it starts, checks the file, installs it and restarts. You no longer need to click Quit first: a newer version closes the older one and takes its place.
+- **1.11.0**: New expert mode in the Control desk: every ship system, the shields face by face and the weapons on one panel, with large on/off buttons for the ship, thrusters, weapons and shields.
 - **1.10.0**: New Crafting screen. Search for a blueprint and see the missions that can give it, from nearest to farthest, with the place, the distance and the jumps. Mission titles follow the language of your game.
 - **1.9.4**: Pictures for 10 more models: Constellation Taurus, Vanguard Harbinger and Sentinel, Idris-M, M50, Lynx, MTC, Cyclone MT, Storm and Storm AA. Use the button at the bottom of the page to download them.
 - **1.9.3**: Ground vehicles: the Cockpit opens by itself and shows your vehicle, even when the game only sends its name. No picture of your ship? Add your own photo, the tablet shows it too.
@@ -76,11 +79,12 @@ All downloads are on the [releases page](https://github.com/Rj45n/-verse-console
 ## Features
 - **Cockpit**: ship status, fuel, alerts and a hologram of the ship you are flying. Options with a solid border can be clicked and send one game command per click. Dotted ones are indicators only. Cutting power, engines or IFCS asks for a second click.
 - **Control desk**: figures and large buttons that follow the situation (landed, flight, quantum, combat, mining, salvage, scanning, turret, on foot), a pre-flight check, session earnings and timers.
+- **Expert mode**: in the Control desk, one panel for the ship's power. See which systems are on or in alert, the shields face by face and the weapons, and switch the ship, thrusters, weapons and shields on or off. The game does not yet share how power is split between modules.
 - **Alerts**: missile, hull, shields, fuel, oxygen, armistice, arrival. Spoken aloud if you turn the voice on. They never send a command. Choose for each one: voice, sound, screen only or nothing, and set the level for ten of them. Serious alerts can repeat.
 - **History**: every death with its place, likely cause and the last minute as curves (hull, shields, health, oxygen, speed), and for each ship the time on board, time in flight, jumps and losses. Older deaths and losses are read from the game log. The game does not give the cause of a death, so the console works it out. Everything stays on your PC, without other players' names.
 - **Shopping**: where to buy about 3,000 items (ships, weapons, armour, components, mining gear, clothing) and where to rent ships, cheapest place first. Filter by department, by system or by what you can afford. Prices are recorded by players on UEX and show their age. The whole list is downloaded when you click: your searches and your balance never leave your PC.
 - **Your layout**: move the Cockpit and Control desk panels by dragging or with arrows, change their column or hide them. Each device keeps its own layout.
-- **New versions**: if you say yes, the console asks GitHub for the latest version number once a day and shows a link. It never downloads anything by itself.
+- **New versions**: if you say yes, the console asks GitHub for the latest version number when it starts (once an hour at most), installs it and restarts. It never does so in the middle of a session: a button appears instead. The file must come from this page, match the SHA-256 fingerprint given by GitHub and start correctly in a trial run, otherwise nothing is replaced. You can also choose to be told only, or nothing at all.
 - **Easier setup**: with the game closed, one click turns on Game Telemetry in the game settings, after keeping a copy of the old file next to the console data. Another click uses the game's passphrase without copying it by hand. That copy contains the passphrase: do not share it.
 - **Call for help**: on the Control desk, copies a message with your location, health and ship condition. You paste it yourself, in Discord for example: the console sends nothing.
 - **Your own buttons**: *Edit the buttons* reorders, removes or adds any game command, for each situation. The setting stays on the device.

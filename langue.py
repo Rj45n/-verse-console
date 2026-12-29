@@ -17,8 +17,8 @@ def langue_jeu(log):
 
 
 MESSAGES = {
-    "version": {"fr": "Une autre version de la console est déjà ouverte. Fermez-la, puis relancez celle-ci.", "en": "Another version of the console is already open. Close it, then start this one again.",
-                "de": "Eine andere Version der Konsole ist bereits geöffnet. Schließe sie und starte diese erneut.", "es": "Ya hay otra versión de la consola abierta. Ciérrala y vuelve a iniciar esta."},
+    "version": {"fr": "Une autre version de la console est déjà ouverte. Cliquez sur Quitter dans sa page, puis relancez celle-ci.", "en": "Another version of the console is already open. Click Quit on its page, then start this one again.",
+                "de": "Eine andere Version der Konsole ist bereits geöffnet. Klicke auf ihrer Seite auf Beenden und starte diese erneut.", "es": "Ya hay otra versión de la consola abierta. Haz clic en Salir en su página y vuelve a iniciar esta."},
     "port": {"fr": "Le port {0} est pris par un autre programme. Fermez-le, ou ajoutez --port {1} au lancement.", "en": "Port {0} is used by another program. Close it, or start with --port {1}.",
              "de": "Port {0} wird von einem anderen Programm verwendet. Schließe es oder starte mit --port {1}.", "es": "Otro programa usa el puerto {0}. Ciérralo o inicia con --port {1}."},
 }

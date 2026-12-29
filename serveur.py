@@ -481,6 +481,8 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                 return
             if u.path in FICHIERS:
                 nom, genre = FICHIERS[u.path]
+                if u.path == "/":
+                    self.server.vue = True
                 try:
                     self.envoyer(200, page(nom, langue) if nom.endswith(".html") else ((donnees.DOSSIER if nom in donnees.NOMS else ICI / "web") / nom).read_bytes(), genre)
                 except FileNotFoundError:
@@ -607,9 +609,14 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                 elif self.path == "/api/prix":
                     return self.envoyer(200, prix.actualiser())
                 elif self.path == "/api/version":
-                    if not isinstance(d.get("prevenir"), bool):
+                    if d.get("installer") is True:
+                        if not demo:
+                            nouveautes.installer(self.server.shutdown)
+                        return self.envoyer(200, {"ok": True})
+                    choix = d.get("prevenir"), d.get("auto")
+                    if choix == (None, None) or not all(c is None or isinstance(c, bool) for c in choix):
                         raise ValueError
-                    return self.envoyer(200, {"version": VERSION, "choix": False, "neuve": ""} if demo else nouveautes.etat(d["prevenir"]))
+                    return self.envoyer(200, {"version": VERSION, "choix": False, "neuve": ""} if demo else nouveautes.etat(*choix))
                 elif self.path == "/api/telemetrie":
                     if d.get("activer") is not True:
                         raise ValueError
@@ -708,6 +715,16 @@ def deja_lancee(port, demo):
         return None
 
 
+def fermer_autre(port):
+    """Demande à l'autre console de s'arrêter, comme son bouton Quitter."""
+    req = urllib.request.Request(f"http://127.0.0.1:{port}/api/quitter", b"{}", {"X-Console": "1", "Content-Type": "application/json"})
+    try:
+        with urllib.request.build_opener(urllib.request.ProxyHandler({})).open(req, timeout=5) as r:
+            return r.status == 200
+    except OSError:
+        return False
+
+
 def main():
     a = argparse.ArgumentParser(description=__doc__)
     a.add_argument("--port", type=int, default=8642, help="port de la page web")
@@ -719,7 +736,11 @@ def main():
     a.add_argument("--relais", default=RELAIS, help="serveur ntfy utilisé par l'équipe, le même pour tous")
     a.add_argument("--sans-navigateur", action="store_true")
     a.add_argument("--bavard", action="store_true", help="affiche aussi le journal technique dans la console")
+    a.add_argument("--apres-maj", action="store_true", help=argparse.SUPPRESS)
+    a.add_argument("--verifier", metavar="VERSION", help=argparse.SUPPRESS)
     o = a.parse_args()
+    if o.verifier:  # essai d'un programme qui vient d'être téléchargé : tout est chargé, rien n'est ouvert
+        os._exit(0 if o.verifier == VERSION and all((ICI / "web" / n).is_file() for n, _ in FICHIERS.values() if n.endswith((".js", ".html", ".css"))) else 1)
     if sys.stdout:  # absente dans l'exécutable, qui n'a pas de console
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     else:
@@ -757,31 +778,55 @@ def main():
         else:
             print("Game.log introuvable : l'équipement ne sera pas affiché. Indiquez-le avec --log.")
     mobile = Mobile(o.port + 8, o.wifi_adresse, secrets)
+    def servir(essais):  # l'ancienne console met un instant à rendre le port
+        while True:
+            try:
+                return fabriquer(liaison, secrets, o.port, o.demo, mobile, lambda: langue_jeu(o.log or trouver_log()), lambda: None if o.demo else o.log or trouver_log())
+            except OSError:
+                essais -= 1
+                if not essais:
+                    raise
+                time.sleep(.5)
+
+    web = None
     try:
-        web = fabriquer(liaison, secrets, o.port, o.demo, mobile, lambda: langue_jeu(o.log or trouver_log()), lambda: None if o.demo else o.log or trouver_log())
+        web = servir(60 if o.apres_maj else 1)
     except OSError:
         autre = deja_lancee(o.port, o.demo)
-        if autre == VERSION:
+        if autre and nouveautes.rang(autre) >= nouveautes.rang(VERSION):  # la même, ou une plus récente : elle reste en place
             print(f"La console tourne déjà : http://127.0.0.1:{o.port}")
             if not o.sans_navigateur:
                 ouvrir(f"http://127.0.0.1:{o.port}")
             return
         langue = langue_jeu(o.log or trouver_log())
-        prevenir(message("version", langue) if autre else message("port", langue, o.port, o.port + 1))
-        sys.exit(1)
+        if autre:  # une version plus ancienne laisse sa place toute seule
+            traces.noter("demarrage", f"ferme la version {autre}")
+            try:
+                web = servir(30) if fermer_autre(o.port) else None
+            except OSError:
+                pass
+        if not web:
+            prevenir(message("version", langue) if autre else message("port", langue, o.port, o.port + 1))
+            sys.exit(1)
     if secrets.lire("phrase"):
         liaison.connecter(secrets.lire("phrase"))
     threading.Thread(target=mobile.reprendre, daemon=True).start()
     threading.Thread(target=liaison.equipe.reprendre, daemon=True).start()
     adresse = f"http://127.0.0.1:{o.port}"
     print(f"Console prête : {adresse}\nPour l'arrêter : bouton Quitter de l'interface.", flush=True)
-    if not o.sans_navigateur:
+    if o.apres_maj and not o.sans_navigateur:  # la page déjà ouverte se recharge seule ; si elle a été fermée, on en ouvre une
+        threading.Timer(20, lambda: getattr(web, "vue", False) or ouvrir(adresse)).start()
+    elif not o.sans_navigateur:
         ouvrir(adresse)
+    if not o.demo:
+        threading.Thread(target=nouveautes.nettoyer, daemon=True).start()
+        threading.Thread(target=nouveautes.au_lancement, args=(web.shutdown,), daemon=True).start()
     try:
         web.serve_forever()
     except KeyboardInterrupt:
         pass
     liaison.couper()
+    nouveautes.relancer()
     os._exit(0)  # les flux ouverts ne doivent pas retenir le programme
 
 
