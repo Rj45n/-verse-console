@@ -1197,4 +1197,8 @@ Ouvrir la carte|Open the map|Karte öffnen|Abrir el mapa
 Aucun résultat.|No result.|Kein Ergebnis.|Ningún resultado.
 Le lieu de minage le plus proche de vous.|The mining spot closest to you.|Der nächste Abbauort in deiner Nähe.|El lugar de minería más cercano a ti.
 À miner au plus près|To mine nearby|In der Nähe abbaubar|Para minar cerca
-Dernier lieu connu : {0}|Last known place: {0}|Letzter bekannter Ort: {0}|Último lugar conocido: {0}`;
+Dernier lieu connu : {0}|Last known place: {0}|Letzter bekannter Ort: {0}|Último lugar conocido: {0}
+Tourelle de minage|Mining turret|Bergbauturm|Torreta de minería
+Commande active|Active mode|Aktiver Modus|Modo activo
+Chargement…|Loading…|Wird geladen…|Cargando…
+En mode scan seulement|Scan mode only|Nur im Scanmodus|Solo en modo escaneo`;

@@ -147,6 +147,7 @@ const Jeu = (() => {
     pilote: ['Aux commandes', ['pret', 'portes', 'verrous', 'feux', 'tour', 'quantum', 'nuit', 'mobi', 'carte']],
     route: ['Au volant', ['minage', 'laser', 'scan', 'scanner', 'ping', 'tir', 'feux', 'portes', 'nuit', 'mobi', 'carte']],
     tourelle: ['En tourelle', ['cardans', 'alterne', 'lag', 'lignes', 'separes', 'estompe', 'grands', 'nuit', 'ping', 'hele', 'mobi', 'carte']],
+    foreuse: ['Tourelle de minage', ['minage', 'laser', 'm1', 'm2', 'm3', 'scan', 'scanner', 'ping', 'large', 'etroit', 'larguer', 'mobi', 'carte']],
     siege: ['À un poste d\u2019équipage', ['t1', 't2', 't3', 'tir', 'scan', 'minage', 'recup', 'cardans', 'alterne', 'ping', 'nuit', 'mobi', 'carte']],
     rien: ['En attente du jeu', []],
   };
@@ -167,13 +168,16 @@ const Jeu = (() => {
   /* Le jeu accepte sans rien faire « Mode vol » en SCM et « Mode tir » en navigation : inutile de les proposer */
   const touchesDe = (s, x) => boutonsDe(s).filter(k => offerte(k) && (k !== 'vol' || x.mm === 'NAVIGATION' || !x.v) && (k !== 'tir' || x.mm !== 'NAVIGATION'));
   /* En SCM le poste est toujours COMBAT, même pour se poser : le train sorti fait foi */
-  const situation = x => !x.vit ? 'rien' : x.terre && /PILOT$/.test(x.e?.crew_role) ? 'route' : x.tireur ? 'tourelle' : x.v ? (x.sol ? 'sol' : x.qt === 'TRAVELING' ? 'voyage' : x.poste === 'COMBAT' && x.train === 'DEPLOYED' ? 'vol' : { COMBAT: 'combat', TURRET: 'combat', MISSILE: 'combat', MINING: 'minage', SALVAGE: 'recup', SCANNING: 'scan' }[x.poste] || 'vol') : x.loco === 'EVA' ? 'eva' : x.loco === 'SEATED' ? (/PILOT$/.test(x.e?.crew_role) ? 'pilote' : 'siege') : /* assis, le jeu met plusieurs secondes à envoyer le vaisseau */ 'pied';
+  /* Tourelle de minage : le nom du siège la trahit même en scan. Au passage d'un poste à l'autre, le jeu annonce brièvement COMBAT. */
+  const foreuse = x => x.tireur && (x.poste === 'MINING' || /mole|mining/i.test(x.e?.seat_name || ''));
+  const situation = x => !x.vit ? 'rien' : x.terre && /PILOT$/.test(x.e?.crew_role) ? 'route' : foreuse(x) ? 'foreuse' : x.tireur ? 'tourelle' : x.v ? (x.sol ? 'sol' : x.qt === 'TRAVELING' ? 'voyage' : x.poste === 'COMBAT' && x.train === 'DEPLOYED' ? 'vol' : { COMBAT: 'combat', TURRET: 'combat', MISSILE: 'combat', MINING: 'minage', SALVAGE: 'recup', SCANNING: 'scan' }[x.poste] || 'vol') : x.loco === 'EVA' ? 'eva' : x.loco === 'SEATED' ? (/PILOT$/.test(x.e?.crew_role) ? 'pilote' : 'siege') : /* assis, le jeu met plusieurs secondes à envoyer le vaisseau */ 'pied';
   let derniere = vue(null);
   /* États qui changent aussitôt, à la différence du train ou des portes */
   const INSTANTANES = new Set(['feux', 'nuit', 'quantum', 'vol', 'tir', 'scan', 'minage', 'recup', 'decouple', 'limite', 'prox', 'cardans', 'alterne', 'armes', 'bouclier', 'tout', 'moteurs', 'lag', 'lignes', 'separes', 'estompe', 'grands']);
   const VISEURS = new Set(['lag', 'lignes', 'separes', 'estompe', 'grands']), VISEE = new Set([...VISEURS, 'cardans', 'alterne']);
   /* Vérifié dans une tourelle de Polaris : le jeu applique les réglages de viseur en SCM et les ignore en navigation */
-  const enPause = (k, x) => VISEURS.has(k) && x.mm === 'NAVIGATION';
+  const horsScan = (k, x) => foreuse(x) && x.poste !== 'SCANNING' && ['scanner', 'large', 'etroit'].includes(k), /* MOLE, en jeu : refusés (MAP_INACTIVE) en mode minage */
+    enPause = (k, x) => horsScan(k, x) || (VISEURS.has(k) && x.mm === 'NAVIGATION');
   async function presser(k, b) {
     const [nom, titre, , sur] = cmd(k), a = action(nom) && viser(nom, b.getAttribute('aria-pressed') === 'true'); if (!a) return;
     if (sur?.(derniere) && !(+b.dataset.sur > performance.now())) { b.dataset.sur = performance.now() + 3000; b.classList.add('confirme'); b.lastChild.textContent = 'Confirmer ?'; setTimeout(() => { if (!b.classList.contains('confirme')) return; b.classList.remove('confirme'); b.lastChild.textContent = ''; }, 3000); return; }
@@ -198,6 +202,7 @@ const Jeu = (() => {
       return ({ combat: [sante, o2, pouls, arm !== undefined && ['Armes', arm ? 'Interdites ici' : 'Autorisées']], fret: [...contrat, sante, o2] }[mode] || [sante, o2, ...dehors, jauge('Hydratation', x.vit?.thirst)]).filter(Boolean);
     }
     const armes = x.w?.weapons || [], leurres = x.w?.countermeasures || [];
+    if (s === 'foreuse') return [['Commande active', x.poste === 'MINING' ? 'Minage' : x.poste === 'SCANNING' ? 'Scan' : '–'], ...chiffres(x, 'tourelle')];
     const l = { tourelle: [x.v && x.p?.shield_generators === false ? ['Boucliers', 'Coupés'] : b, co, armes.length && ['Armes prêtes', `${armes.filter(a => a.is_powered && a.ready_to_fire).length} / ${armes.length}`], x.mm && ['Mode du vaisseau', MODES[x.mm] || x.mm], x.qt === 'TRAVELING' ? ['Arrivée dans', duree(x.q?.eta_seconds)] : vit, leurres.some(c => c.amount) && ['Leurres et paillettes', leurres.map(c => c.amount).join(' / ')]], sol: [co, b, h2, qf, at && ['Dernier atterrissage', at.note, undefined, `contact à ${num(at.vz, 1, 'm/s')}`]], voyage: [['Arrivée dans', duree(x.q?.eta_seconds)], ['Distance', dist(x.q?.remaining_distance_m)], qf, mesure(saut?.reste) ? ['À l\u2019arrivée, environ', pct(Math.max(0, saut.reste)), Math.max(0, saut.reste)] : ['À l\u2019arrivée', 'Calcul…']],
       combat: [b, co, ['Leurres et paillettes', x.w?.countermeasures?.length ? x.w.countermeasures.map(c => c.amount).join(' / ') : '–'], part('Boost', x.i?.boost?.reserves), vit], rien: [] }[s] || (x.v ? [vit, ha, b, co, h2, qf] : [jauge('Santé', x.vit?.health), jauge('Oxygène', x.vit?.oxygen, Vol.o2()), jauge('Hydratation', x.vit?.thirst), jauge('Satiété', x.vit?.hunger)]);
     return l.filter(Boolean);
@@ -221,7 +226,7 @@ const Jeu = (() => {
       if (!p.mini && s !== 'rien' && !t.length) p.touches.append(el('p', { className: 'info' }, 'Aucune commande reçue du jeu. Mettez Game Telemetry Actions sur Oui dans ses options.'));
     }
     c.forEach(([, v, r, s], k) => { const n = p.chiffres.children[k]; texte(n.children[1], v); texte(n.children[3], s || ''); n.children[2].hidden = r === undefined; if (r !== undefined) { n.children[2].style.setProperty('--v', Math.max(0, Math.min(1, r))); n.children[2].style.setProperty('--n', couleur(r)); } });
-    t.forEach((k, j) => { const b = p.touches.children[j], f = cmd(k)[2], pause = enPause(k, x); if (b.classList.contains('pause') !== pause) { b.classList.toggle('pause', pause); b.disabled = pause; } if (pause) { b.disabled = true; b.classList.remove('on'); b.removeAttribute('aria-pressed'); return texte(b.lastChild, 'En mode SCM seulement'); } if (!f || b.classList.contains('confirme')) return; const v = f(x); const m = typeof v === 'string'; b.classList.toggle('on', !!v && !m); if (v === undefined || m) b.removeAttribute('aria-pressed'); else b.setAttribute('aria-pressed', !!v); texte(b.lastChild, v === undefined ? '' : m ? v : v ? 'Actif' : 'Inactif'); });
+    t.forEach((k, j) => { const b = p.touches.children[j], f = cmd(k)[2], pause = enPause(k, x); if (b.classList.contains('pause') !== pause) { b.classList.toggle('pause', pause); b.disabled = pause; } if (pause) { b.disabled = true; b.classList.remove('on'); b.removeAttribute('aria-pressed'); return texte(b.lastChild, horsScan(k, x) ? 'En mode scan seulement' : 'En mode SCM seulement'); } if (!f || b.classList.contains('confirme')) return; const v = f(x); const m = typeof v === 'string'; b.classList.toggle('on', !!v && !m); if (v === undefined || m) b.removeAttribute('aria-pressed'); else b.setAttribute('aria-pressed', !!v); texte(b.lastChild, v === undefined ? '' : m ? v : v ? 'Actif' : 'Inactif'); });
   }
   /* ---------- Mode expert : énergie du vaisseau ---------- */
   /* Le jeu ne donne que « allumé » ou « éteint », jamais la répartition. Ses commandes d'assignation existent mais ne sont pas ouvertes à l'API (5.0) : les + et − apparaîtront si elles le deviennent. */
@@ -249,7 +254,7 @@ const Jeu = (() => {
   const nu = (t, tag = 'span') => el(tag, { 'data-brut': '' }, t), mot = t => el('p', { className: 'info' }, t), aller = (nom, vue) => { if (vue) Minage.montrer(vue); onglets.find(b => b.dataset.ecran === nom).click(); };
   const bloc = (titre, l, vide) => el('div', {}, el('h3', {}, titre), ...(l.length ? l : [mot(vide)])), rang = (a, b, c) => el('div', { className: 'mn-ligne' }, el('span', {}, a), b, ...(c ? [el('small', {}, ...[c].flat())] : []));
   const surCarte = o => el('button', { className: 'lien', title: 'Voir sur la carte', onclick: () => { Carte.montrer(o.nom, o.sys); aller('carte'); } }, nu(o.nom));
-  const sansPrix = () => el('div', {}, mot('Il faut d\u2019abord télécharger les prix et les gisements.'), el('button', { onclick: async e => { e.target.disabled = true; await Commerce.telecharger(); lent(); } }, 'Télécharger les prix'));
+  const sansPrix = () => !Commerce.lu() ? mot('Chargement…') : el('div', {}, mot('Il faut d\u2019abord télécharger les prix et les gisements.'), el('button', { onclick: async e => { e.target.disabled = true; await Commerce.telecharger(); lent(); } }, 'Télécharger les prix'));
   const OUTILS = {
     minage: x => {
       if (!Minage.pret()) return [sansPrix()]; Minage.maj(x.t);
@@ -277,7 +282,7 @@ const Jeu = (() => {
   };
   let outilVu = 0;
   function outils(x, tout) {
-    const a = activite(), m = performance.now(), n = $('pu-outil'); n.hidden = !a; if (!a || !tout && m - outilVu < 1000) return; outilVu = m; if (a !== 'explo' && a !== 'combat') Commerce.ouvrir();
+    const a = activite() || (situation(x) === 'foreuse' ? 'minage' : ''), m = performance.now(), n = $('pu-outil'); n.hidden = !a; if (!a || !tout && m - outilVu < 1000) return; outilVu = m; if (a !== 'explo' && a !== 'combat') Commerce.ouvrir();
     texte($('ou-titre'), MODES_JEU[a]);
     refaire($('ou-saisie'), a + (a === 'minage' && Minage.pret()), () => a !== 'minage' || !Minage.pret() ? [] : (() => {
       const rep = el('div', { 'aria-live': 'polite' }), radar = el('input', { type: 'number', min: 1, max: 200000, inputMode: 'numeric', placeholder: '12810', value: signature, oninput: e => { signature = e.target.value; rep.replaceChildren(...Minage.reponse(+signature)); } });

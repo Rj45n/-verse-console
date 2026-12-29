@@ -1,7 +1,7 @@
 'use strict';
 /* Commerce : prix publics d'UEX, calculs faits ici */
 const Commerce = (() => {
-  let d = null, demande = null; const F = $('co-route'), n = v => Math.round(v).toLocaleString(Langue.region), brut = (t, tag = 'span') => el(tag, { 'data-brut': '' }, t);
+  let d = null, demande = null, lu = false; const F = $('co-route'), n = v => Math.round(v).toLocaleString(Langue.region), brut = (t, tag = 'span') => el(tag, { 'data-brut': '' }, t);
   const age = t => { const h = (Date.now() / 1000 - t) / 3600; return h < 1 ? 'il y a moins d\u2019une heure' : h < 48 ? `il y a ${Math.floor(h)} h` : `il y a ${Math.floor(h / 24)} jours`; };
   const lieu = i => lieuDe(d.lieux[i]), lieuDe = ([nom, sys, corps, station]) => { const o = Carte.trouverLieu(station, sys.toLowerCase()); return el('span', { className: 'co-lieu' }, o ? el('button', { className: 'lien', title: 'Voir sur la carte', onclick: () => { Carte.montrer(o.nom, o.sys); onglets.find(b => b.dataset.ecran === 'carte').click(); } }, brut(nom)) : brut(nom, 'b'), brut([corps, sys].filter(Boolean).join(', '), 'small')); };
   async function charger(corps) {
@@ -36,7 +36,7 @@ const Commerce = (() => {
   }
   if (memoire.commerce) { F.soute.value = memoire.commerce.soute; F.budget.value = memoire.commerce.budget || ''; }
   F.onsubmit = ev => ev.preventDefault(); F.oninput = () => { trajets(); chercher(); garder(); }; $('co-produit').oninput = chercher; $('co-maj').onclick = () => charger({});
-  return { lieu, lieuDe, age, ouvrir: () => demande ||= charger(), telecharger: () => charger({}), pret: () => !!d?.t,
+  return { lieu, lieuDe, age, ouvrir: () => demande ||= Promise.resolve(charger()).finally(() => { lu = true; }), lu: () => lu, telecharger: () => charger({}), pret: () => !!d?.t,
     /* Pour le mode de jeu : les meilleurs trajets et les meilleures ventes du système où l'on est */
     trajets: sys => !d?.t ? [] : calculer(Math.max(1, +F.soute.value || 1), +F.budget.value || 0, d.lieux.find(l => l[1].toLowerCase() === sys)?.[1] || '', !!sys).slice(0, 3).map(({ a, v, q, gain }) => [d.produits[a[0]], a[1], v[1], q, gain]),
     ventes: (nom, sys) => { const i = d?.t ? d.produits.indexOf(nom) : -1; return i < 0 ? [] : d.prix.filter(p => p[0] === i && p[3] && (!sys || d.lieux[p[1]][1].toLowerCase() === sys)).sort((a, b) => b[3] - a[3]).slice(0, 3); }, _calculer: calculer, _mettre: x => { d = x; peindre(); } };

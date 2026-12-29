@@ -38,7 +38,7 @@ const Carte = (() => {
       if (o.nom !== memoire.lieu?.[0] || o.sys !== memoire.lieu[1]) { memoire.lieu = [o.nom, o.sys]; garder(); }
       if (o !== dernier) { dernier = o; trace = [...trace, o].slice(-30); }
       moi = { ...pos(o), lieu: o, texte: exact ? `Vous êtes à ${o.nom}` : `Vous êtes à ${nom}, près de ${o.nom}` };
-    } else if (sys) moi = dernier?.sys === sys ? { ...pos(dernier), texte: `Dans l\u2019espace, dernier lieu connu : ${dernier.nom}`, flou: true } : { sys, x: 0, y: 0, z: 0, texte: `Dans le système ${etoile.nom}, position précise inconnue`, cache: true };
+    } else if (sys) moi = (dernier ||= souvenir()?.lieu || null)?.sys === sys ? { ...pos(dernier), texte: `Dans l\u2019espace, dernier lieu connu : ${dernier.nom}`, flou: true } : { sys, x: 0, y: 0, z: 0, texte: `Dans le système ${etoile.nom}, position précise inconnue`, cache: true };
     else moi = { sys: '', cache: true, texte: `${nom} n\u2019est pas sur la carte` };
     maj();
   }

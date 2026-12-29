@@ -24,6 +24,8 @@
 | **Expertenmodus** | **Transport** |
 | ![Expertenmodus](captures/expert.png) | ![Transport](captures/transport.png) |
 
+![Ein Bergbauturm der MOLE im Bedienpult](captures/tourelle.png)
+
 ![Baupläne](captures/plans.png)
 
 ![Warnungen](captures/alertes.png)
@@ -47,6 +49,7 @@
 Kostenlos und inoffiziell, nur für den persönlichen und nicht kommerziellen Gebrauch. Liest `GameTelemetryService` (127.0.0.1:2942) und kann starcitizen-api.com abfragen.
 
 ## Neuigkeiten
+- **1.13.3**: Bergbautürme wie die der MOLE haben eigene Tasten im Bedienpult: Laser, Module, Scan und Radar-Ping. Das Bergbau-Werkzeug öffnet sich dort von selbst.
 - **1.13.1**: Lange Listen haben jetzt ein Suchfeld, und Abbauorte sind vom nächsten zum entferntesten sortiert. Der Bergbau geht von deinem Standort aus, oder vom letzten bekannten Ort, wenn das Spiel im Menü ist.
 - **1.13.0**: In Herstellung und Bergbau zeigt jedes Erz jetzt, wo es zu finden ist: die besten Orte, die nächsten zuerst. Das Bedienpult bietet Spielmodi: Kampf, Bergbau, Transport, Bergung oder Erkundung, im Schiff und zu Fuß. Tasten, Werte und Werkzeuge passen sich an.
 - **1.12.0**: Die Konsole kann sich jetzt selbst aktualisieren. Wenn du zustimmst, sucht sie beim Start nach einer neuen Version, prüft die Datei, installiert sie und startet neu. Du musst nicht mehr zuerst auf Beenden klicken: Eine neuere Version schließt die ältere und übernimmt.

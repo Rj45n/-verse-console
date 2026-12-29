@@ -24,6 +24,8 @@
 | **Modo experto** | **Transporte** |
 | ![Modo experto](captures/expert.png) | ![Transporte](captures/transport.png) |
 
+![Una torreta de minería de la MOLE en los mandos](captures/tourelle.png)
+
 ![Planos](captures/plans.png)
 
 ![Alertas](captures/alertes.png)
@@ -47,6 +49,7 @@
 Gratuito y no oficial, para uso personal y no comercial. Lee `GameTelemetryService` (127.0.0.1:2942) y puede consultar starcitizen-api.com.
 
 ## Novedades
+- **1.13.3**: Las torretas de minería, como las de la MOLE, tienen sus propios botones en los mandos: láser, módulos, escaneo y ping de radar. La herramienta Minería se abre ahí sola.
 - **1.13.1**: Las listas largas tienen un buscador, y los lugares de minería se ordenan del más cercano al más lejano. La minería parte de donde estás, o de tu último lugar conocido cuando el juego está en el menú.
 - **1.13.0**: En Fabricación y Minería, cada mineral indica dónde encontrarlo: los mejores lugares, empezando por los más cercanos a tu personaje. El panel de mandos ofrece modos de juego: combate, minería, transporte, salvamento o exploración, en nave y a pie. Los botones, las cifras y las herramientas se adaptan.
 - **1.12.0**: La consola ya puede actualizarse sola. Si aceptas, busca una nueva versión al iniciarse, comprueba el archivo, lo instala y se reinicia. Ya no hace falta pulsar Salir antes: una versión más nueva cierra la antigua y ocupa su lugar.

@@ -24,6 +24,8 @@
 | **Expert mode** | **Hauling** |
 | ![Expert mode](captures/expert.png) | ![Hauling](captures/transport.png) |
 
+![A mining turret of the MOLE in the control desk](captures/tourelle.png)
+
 ![Blueprints](captures/plans.png)
 
 ![Alerts](captures/alertes.png)
@@ -58,6 +60,7 @@ The executable is not signed, so Windows SmartScreen may show "Windows protected
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## What's new
+- **1.13.3**: Mining turrets, such as the ones on the MOLE, have their own buttons in the Control desk: laser, modules, scanning and radar ping. The Mining tool opens there by itself.
 - **1.13.1**: Long lists now have a search box, and mining spots are sorted from nearest to farthest. The mining screens start from where you are, or from your last known place when the game is at its menu.
 - **1.13.0**: In Crafting and Mining, each ore now shows where to find it: the best spots, closest to your character first. Play styles in the Control desk: choose combat, mining, hauling, salvage or exploration, in a ship or on foot. The buttons, figures and tools change to match.
 - **1.12.0**: The console can now update itself. If you say yes, it looks for a new version when it starts, checks the file, installs it and restarts. You no longer need to click Quit first: a newer version closes the older one and takes its place.

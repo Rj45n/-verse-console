@@ -24,6 +24,8 @@
 | **Mode expert** | **Transport** |
 | ![Mode expert](captures/expert.png) | ![Transport](captures/transport.png) |
 
+![Une tourelle de minage du MOLE dans le Pupitre](captures/tourelle.png)
+
 ![Plans de fabrication](captures/plans.png)
 
 ![Alertes](captures/alertes.png)
@@ -47,6 +49,7 @@
 Gratuit et non officiel, à usage personnel et non commercial. Il lit `GameTelemetryService` (127.0.0.1:2942) et peut consulter starcitizen-api.com.
 
 ## Nouveautés
+- **1.13.3** : Les tourelles de minage, comme celles du MOLE, ont leurs propres boutons dans le Pupitre : laser, modules, scan et ping radar. L'outil Minage s'y ouvre tout seul.
 - **1.13.1** : Les longues listes ont une barre de recherche, et les lieux de minage y sont classés du plus proche au plus loin. Le minage part de l'endroit où vous êtes, ou de votre dernier lieu connu quand le jeu est au menu.
 - **1.13.0** : Dans Fabrication et Minage, chaque minerai indique où le trouver : les meilleurs endroits, du plus proche de votre personnage au plus loin. Le Pupitre propose des modes de jeu : combat, minage, transport, récupération ou exploration, en vaisseau comme à pied. Les boutons, les chiffres et les outils s'adaptent.
 - **1.12.0** : La console sait se mettre à jour toute seule. Si vous acceptez, elle cherche une nouvelle version à son lancement, vérifie le fichier, l'installe et redémarre. Plus besoin de cliquer sur Quitter avant : une version plus récente ferme l'ancienne et prend sa place.
