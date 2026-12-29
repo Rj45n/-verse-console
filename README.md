@@ -4,9 +4,11 @@
 
 **Your ship's second screen.** Verse Console puts your Star Citizen cockpit on another monitor, a tablet or your phone: live shields, fuel and vital signs, a map that follows you, missions near you, and big buttons that act in the game.
 
-**[Download for Windows](https://github.com/Rj45n/-verse-console/releases/latest)** (one file, nothing to install, free)
+**[Download for Windows](https://github.com/Rj45n/-verse-console/releases/latest/download/ConsoleDeBord.exe)** (one file, nothing to install, free)
 
 ![Cockpit with a hologram of the ship](captures/cockpit.png)
+
+![Play styles in the control desk, here Mining](captures/modes.png)
 
 | Control desk | Pilot |
 |---|---|
@@ -19,6 +21,8 @@
 | ![Phone or tablet](captures/tablette.png) | ![OBS overlay](captures/obs.png) |
 | **Mining** | **Selling and refining** |
 | ![Mining](captures/minage.png) | ![Selling and refining](captures/raffinage.png) |
+| **Expert mode** | **Hauling** |
+| ![Expert mode](captures/expert.png) | ![Hauling](captures/transport.png) |
 
 ![Blueprints](captures/plans.png)
 
@@ -33,7 +37,7 @@
 <sub>Screenshots taken in demo mode, with sample data. Pictures from the Star Citizen Wiki, cropped by the interface: ship by [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), equipment by [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) and Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). The cockpit and pilot screenshots are shared under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Why you will like it
-- **It follows what you do.** Landed, in quantum, in combat, mining or on foot: the figures and buttons change by themselves.
+- **It follows what you do.** Landed, in quantum, in combat, mining or on foot: the figures and buttons change by themselves. Or choose your play style: combat, mining, hauling, salvage or exploration.
 - **It warns you in time.** Missile, shields down, low oxygen, low fuel: on screen, and out loud if you want.
 - **It takes your ship's colours.** Drake amber, Crusader cyan, Anvil green, with a hologram of the ship you are flying.
 - **You can play it as a crew.** One code links your friends' consoles: meeting point, call for help, checklist, shared countdown and loot split.
@@ -45,7 +49,7 @@ Free and unofficial, for personal and non-commercial use. It reads `GameTelemetr
 ## Install
 Windows only.
 
-1. Download `ConsoleDeBord.exe` from the [latest release](https://github.com/Rj45n/-verse-console/releases/latest) and double-click it. The interface opens by itself; **Quit** stops it.
+1. Download `ConsoleDeBord.exe` from the [latest release](https://github.com/Rj45n/-verse-console/releases/latest/download/ConsoleDeBord.exe) and double-click it. The interface opens by itself; **Quit** stops it.
 2. In the game, go to Options, then Comms, FOIP, VR & Head Tracking. Turn on Game Telemetry, and Game Telemetry Actions if you want the buttons to work. Paste the passphrase into the console.
 3. Click *Download the data* (about 200 MB, once) to get the map, missions and ship sheets.
 
@@ -54,7 +58,7 @@ The executable is not signed, so Windows SmartScreen may show "Windows protected
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## What's new
-- **1.13.0**: In Fabrication and Mining, each ore now shows where to find it: the best spots, closest to your character first. Play styles in the Console: choose combat, mining, hauling, salvage or exploration, in a ship or on foot. The buttons, figures and tools change to match.
+- **1.13.0**: In Crafting and Mining, each ore now shows where to find it: the best spots, closest to your character first. Play styles in the Control desk: choose combat, mining, hauling, salvage or exploration, in a ship or on foot. The buttons, figures and tools change to match.
 - **1.12.0**: The console can now update itself. If you say yes, it looks for a new version when it starts, checks the file, installs it and restarts. You no longer need to click Quit first: a newer version closes the older one and takes its place.
 - **1.11.0**: New expert mode in the Control desk: every ship system, the shields face by face and the weapons on one panel, with large on/off buttons for the ship, thrusters, weapons and shields.
 - **1.10.0**: New Crafting screen. Search for a blueprint and see the missions that can give it, from nearest to farthest, with the place, the distance and the jumps. Mission titles follow the language of your game.
@@ -79,6 +83,7 @@ All downloads are on the [releases page](https://github.com/Rj45n/-verse-console
 ## Features
 - **Cockpit**: ship status, fuel, alerts and a hologram of the ship you are flying. Options with a solid border can be clicked and send one game command per click. Dotted ones are indicators only. Cutting power, engines or IFCS asks for a second click.
 - **Control desk**: figures and large buttons that follow the situation (landed, flight, quantum, combat, mining, salvage, scanning, turret, on foot), a pre-flight check, session earnings and timers.
+- **Play styles**: at the top of the control desk, choose what you came to do. It applies in a ship and on foot, and each device keeps its own choice. *Combat*: shields face by face, weapons, and on foot the weapons and med pens you carry. *Mining*: radar signature, where to find the ore and what can be mined here. *Hauling*: current contracts, profitable routes and loading area. *Salvage*: where to sell at the best price. *Exploration*: fuel, scanning and the closest stations. *Automatic* follows the ship on its own.
 - **Expert mode**: in the Control desk, one panel for the ship's power. See which systems are on or in alert, the shields face by face and the weapons, and switch the ship, thrusters, weapons and shields on or off. The game does not yet share how power is split between modules.
 - **Alerts**: missile, hull, shields, fuel, oxygen, armistice, arrival. Spoken aloud if you turn the voice on. They never send a command. Choose for each one: voice, sound, screen only or nothing, and set the level for ten of them. Serious alerts can repeat.
 - **History**: every death with its place, likely cause and the last minute as curves (hull, shields, health, oxygen, speed), and for each ship the time on board, time in flight, jumps and losses. Older deaths and losses are read from the game log. The game does not give the cause of a death, so the console works it out. Everything stays on your PC, without other players' names.
@@ -94,7 +99,7 @@ All downloads are on the [releases page](https://github.com/Rj45n/-verse-console
   - Messages are encrypted (AES-256) with the crew code and travel through the public relay [ntfy.sh](https://ntfy.sh), which sees your IP address but not the content, and keeps them for 12 hours. It is contacted only if you create or join a crew. `--relais https://…` uses your own ntfy server, the same for everyone.
   - Only what you type is sent, never the telemetry. Anyone with the code can read and write in the crew.
 - **Trading**: best routes for your cargo hold and budget, where to sell and where to buy. Prices recorded by the [UEX](https://uexcorp.space) community, downloaded as a whole when you click, then worked out on this PC.
-- **Mining** (in *Trading*): type the signature shown on your radar to get the ore and the number of rocks, see what can be mined where you are, where to sell raw or refined, and which refinery gives the best yield. Refining timers go to the control desk. Signatures and deposits come from the game files extracted by the [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data); the console never reads your scanner.
+- **Mining** (in *Trading*): type the signature shown on your radar to get the ore and the number of rocks, see what can be mined where you are, where to sell raw or refined, and which refinery gives the best yield. Refining timers go to the control desk. Signatures and deposits come from the game files extracted by the [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data); the console never reads your scanner. For each ore, the best spots are listed from your position: your system first, then the rich spots closest to you. Distances to asteroid belts are approximate.
 - **Crafting**: search over 1,700 crafting blueprints, see the materials, the crafting time and the missions that can give them, sorted from nearest to farthest from where you are. Pick what you want to craft and the console adds up the materials; click an ore to see where to find it. New blueprints are ticked automatically from the game log; tick the ones you already had once. Data extracted from the game files by the [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data).
 - **Ground vehicles**: the game may send no speed, fuel or condition for them. The console then recognises the vehicle by its seat and adapts the buttons.
 - **OBS overlay**: speed, height, shields, hull and hydrogen for your streams, without handle, balance or location.

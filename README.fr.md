@@ -4,9 +4,11 @@
 
 **Le second écran de votre vaisseau.** Verse Console affiche votre cockpit Star Citizen sur un autre écran, une tablette ou un téléphone : boucliers, carburant et signes vitaux en direct, une carte qui vous suit, les missions autour de vous et de gros boutons qui agissent dans le jeu.
 
-**[Télécharger pour Windows](https://github.com/Rj45n/-verse-console/releases/latest)** (un seul fichier, rien à installer, gratuit)
+**[Télécharger pour Windows](https://github.com/Rj45n/-verse-console/releases/latest/download/ConsoleDeBord.exe)** (un seul fichier, rien à installer, gratuit)
 
 ![Cockpit avec l'hologramme du vaisseau](captures/cockpit.png)
+
+![Modes de jeu du Pupitre, ici Minage](captures/modes.png)
 
 | Pupitre | Pilote |
 |---|---|
@@ -19,6 +21,8 @@
 | ![Téléphone ou tablette](captures/tablette.png) | ![Affichage pour OBS](captures/obs.png) |
 | **Minage** | **Vendre et raffiner** |
 | ![Minage](captures/minage.png) | ![Vendre et raffiner](captures/raffinage.png) |
+| **Mode expert** | **Transport** |
+| ![Mode expert](captures/expert.png) | ![Transport](captures/transport.png) |
 
 ![Plans de fabrication](captures/plans.png)
 
@@ -33,7 +37,7 @@
 <sub>Captures du mode démo, avec des données d'exemple et l'interface en anglais. Photos du Star Citizen Wiki, recadrées par l'interface : vaisseau par [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), équipement par [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) et Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Les captures du cockpit et du pilote sont partagées sous [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Pourquoi vous allez l'aimer
-- **Il suit ce que vous faites.** Posé, en quantum, en combat, au minage ou à pied : les chiffres et les boutons changent tout seuls.
+- **Il suit ce que vous faites.** Posé, en quantum, en combat, au minage ou à pied : les chiffres et les boutons changent tout seuls. Ou choisissez votre mode de jeu : combat, minage, transport, récupération ou exploration.
 - **Il vous prévient à temps.** Missile, boucliers à terre, oxygène ou carburant bas : à l'écran, et à voix haute si vous voulez.
 - **Il prend les couleurs de votre vaisseau.** Ambre pour Drake, cyan pour Crusader, vert pour Anvil, avec l'hologramme du vaisseau piloté.
 - **Il se joue aussi en équipe.** Un code relie les consoles de vos amis : point de rendez-vous, demande d'aide, liste à cocher, compte à rebours commun et partage du butin.
@@ -67,13 +71,14 @@ Tous les téléchargements sont sur la [page des versions](https://github.com/Rj
 
 ## Installation et fonctions
 
-- **Lancer** : téléchargez `ConsoleDeBord.exe` depuis la [dernière version](https://github.com/Rj45n/-verse-console/releases/latest) et double-cliquez dessus. L'interface s'ouvre toute seule ; le bouton **Quitter** l'arrête.
+- **Lancer** : téléchargez `ConsoleDeBord.exe` depuis la [dernière version](https://github.com/Rj45n/-verse-console/releases/latest/download/ConsoleDeBord.exe) et double-cliquez dessus. L'interface s'ouvre toute seule ; le bouton **Quitter** l'arrête.
 - **Première fois** : dans le jeu, Options puis Comms, FOIP, VR & Head Tracking, mettez Game Telemetry (et Game Telemetry Actions pour les boutons) sur Oui, puis collez la phrase secrète dans la console.
 - **Données du jeu** : au premier lancement, cliquez sur *Télécharger les données* (environ 200 Mo, une seule fois) pour avoir la carte, les missions et les fiches.
 - **Avertissement de Windows** : l'exécutable n'est pas signé. SmartScreen peut afficher « Windows a protégé votre ordinateur ». Vous pouvez aussi lancer le code source, ou fabriquer l'exécutable vous-même.
 - **Démo sans le jeu** : `ConsoleDeBord.exe --demo --port 8643`
 - **Langue** : lue dans le `user.cfg` du jeu, jamais modifié. Vous pouvez aussi la choisir en bas de la page. Les noms de missions et de lieux restent en anglais.
 - **Pupitre** : chiffres et gros boutons selon la situation (posé, vol, saut, combat, minage, récupération, scan, tourelle, à pied), contrôle avant décollage, gains de la session et minuteries. Un clic envoie une seule commande.
+- **Modes de jeu** : en haut du Pupitre, choisissez ce que vous êtes venu faire. Le choix vaut en vaisseau comme à pied, et chaque appareil garde le sien. *Combat* : boucliers face par face, armes et, à pied, armes portées et stylos médicaux. *Minage* : signature radar, où trouver le minerai et quoi miner sur place. *Transport* : contrats en cours, trajets rentables et zone de chargement. *Récupération* : où revendre au meilleur prix. *Exploration* : carburant, scan et stations les plus proches. *Automatique* suit le vaisseau tout seul.
 - **Mode expert** : dans le Pupitre, un panneau pour l'énergie du vaisseau. Voyez les systèmes allumés ou en alerte, les boucliers face par face et les armes, et allumez ou coupez le vaisseau, les propulseurs, les armes et les boucliers. Le jeu ne transmet pas encore la répartition de puissance entre les modules.
 - **Alertes** : missile, coque, boucliers, carburant, oxygène, armistice, arrivée. Affichées sur tous les écrans, dites à voix haute si vous activez la voix. Elles n'envoient jamais de commande. Pour chacune, choisissez la voix, un son, l'écran seul ou rien, et réglez le niveau de dix d'entre elles. Les alertes graves peuvent se répéter.
 - **Historique** : chaque mort avec son lieu, sa cause probable et la dernière minute en courbes (coque, boucliers, santé, oxygène, vitesse), et pour chaque vaisseau le temps à bord, le temps en vol, les sauts et les pertes. Les morts et pertes plus anciennes sont lues dans le journal du jeu. Le jeu ne donne pas la cause d'une mort : la console la déduit. Tout reste sur votre PC, sans le nom des autres joueurs.
@@ -89,7 +94,7 @@ Tous les téléchargements sont sur la [page des versions](https://github.com/Rj
   - Les messages sont chiffrés (AES-256) avec le code d'équipe et passent par le relais public [ntfy.sh](https://ntfy.sh), qui voit votre adresse IP mais pas le contenu, et les garde 12 heures. Il n'est contacté que si vous créez ou rejoignez une équipe. `--relais https://…` utilise votre propre serveur ntfy, le même pour tous.
   - Seul ce que vous saisissez est envoyé, jamais la télémétrie. Toute personne qui a le code peut lire et écrire dans l'équipe.
 - **Commerce** : meilleurs trajets selon votre soute et votre budget, où vendre et où acheter. Prix relevés par la communauté [UEX](https://uexcorp.space), téléchargés en entier quand vous cliquez, puis calculés sur ce PC.
-- **Minage** (dans *Commerce*) : tapez la signature affichée par votre radar pour connaître le minerai et le nombre de roches, voyez quoi miner là où vous êtes, où vendre brut ou raffiné, et quelle raffinerie a le meilleur rendement. Les minuteries de raffinage vont dans le Pupitre. Signatures et gisements viennent des fichiers du jeu extraits par le [wiki Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data) ; la console ne lit jamais votre scanner.
+- **Minage** (dans *Commerce*) : tapez la signature affichée par votre radar pour connaître le minerai et le nombre de roches, voyez quoi miner là où vous êtes, où vendre brut ou raffiné, et quelle raffinerie a le meilleur rendement. Les minuteries de raffinage vont dans le Pupitre. Signatures et gisements viennent des fichiers du jeu extraits par le [wiki Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data) ; la console ne lit jamais votre scanner. Pour chaque minerai, les meilleurs endroits sont classés selon votre position : votre système d'abord, puis les endroits riches les plus proches. La distance aux ceintures d'astéroïdes est approximative.
 - **Fabrication** : cherchez parmi plus de 1 700 plans, voyez les matières, le temps de fabrication et les missions qui peuvent les donner, classées de la plus proche à la plus lointaine. Choisissez ce que vous voulez fabriquer, la console additionne les matières ; cliquez sur un minerai pour voir où le trouver. Les nouveaux plans se cochent seuls grâce au journal du jeu ; cochez une fois ceux que vous aviez déjà. Données extraites des fichiers du jeu par le [wiki Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data).
 - **Véhicules terrestres** : le jeu peut n'envoyer ni vitesse, ni carburant, ni état. La console reconnaît alors le véhicule à son siège et adapte les boutons.
 - **Affichage pour OBS** : vitesse, hauteur, boucliers, coque et hydrogène pour vos directs, sans pseudo, solde ni lieu.

@@ -4,9 +4,11 @@
 
 **La segunda pantalla de tu nave.** Verse Console lleva tu cabina de Star Citizen a otro monitor, una tableta o tu teléfono: escudos, combustible y constantes vitales en directo, un mapa que te sigue, misiones cercanas y botones grandes que actúan en el juego.
 
-**[Descargar para Windows](https://github.com/Rj45n/-verse-console/releases/latest)** (un solo archivo, sin instalación, gratis)
+**[Descargar para Windows](https://github.com/Rj45n/-verse-console/releases/latest/download/ConsoleDeBord.exe)** (un solo archivo, sin instalación, gratis)
 
 ![Cabina con el holograma de la nave](captures/cockpit.png)
+
+![Modos de juego en los mandos, aquí Minería](captures/modes.png)
 
 | Mandos | Piloto |
 |---|---|
@@ -19,6 +21,8 @@
 | ![Teléfono o tableta](captures/tablette.png) | ![Vista para OBS](captures/obs.png) |
 | **Minería** | **Vender y refinar** |
 | ![Minería](captures/minage.png) | ![Vender y refinar](captures/raffinage.png) |
+| **Modo experto** | **Transporte** |
+| ![Modo experto](captures/expert.png) | ![Transporte](captures/transport.png) |
 
 ![Planos](captures/plans.png)
 
@@ -33,7 +37,7 @@
 <sub>Capturas del modo demo, con datos de ejemplo e interfaz en inglés. Imágenes de Star Citizen Wiki, recortadas por la interfaz: nave de [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), equipo de [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) y Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Las capturas de la cabina y del piloto se comparten bajo [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Por qué te gustará
-- **Sigue lo que haces.** Aterrizado, en quantum, en combate, minando o a pie: las cifras y los botones cambian solos.
+- **Sigue lo que haces.** Aterrizado, en quantum, en combate, minando o a pie: las cifras y los botones cambian solos. O elige tu modo de juego: combate, minería, transporte, salvamento o exploración.
 - **Te avisa a tiempo.** Misil, escudos caídos, poco oxígeno o combustible: en pantalla y en voz alta si quieres.
 - **Toma los colores de tu nave.** Ámbar para Drake, cian para Crusader, verde para Anvil, con un holograma de la nave que pilotas.
 - **También se juega en equipo.** Un código conecta las consolas de tus amigos: punto de encuentro, petición de ayuda, lista de tareas, cuenta atrás común y reparto del botín.
@@ -68,7 +72,7 @@ Todas las descargas están en la [página de versiones](https://github.com/Rj45n
 ## Instalación
 Solo Windows.
 
-1. Descarga `ConsoleDeBord.exe` de la [última versión](https://github.com/Rj45n/-verse-console/releases/latest) y haz doble clic. La interfaz se abre sola; **Salir** la detiene.
+1. Descarga `ConsoleDeBord.exe` de la [última versión](https://github.com/Rj45n/-verse-console/releases/latest/download/ConsoleDeBord.exe) y haz doble clic. La interfaz se abre sola; **Salir** la detiene.
 2. En el juego, ve a Options y luego a Comms, FOIP, VR & Head Tracking. Activa Game Telemetry, y Game Telemetry Actions para que funcionen los botones. Pega la frase secreta en la consola.
 3. Haz clic en *Descargar los datos* (unos 200 MB, una sola vez) para tener el mapa, las misiones y las fichas de naves.
 
@@ -79,6 +83,7 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
 ## Funciones
 - **Cabina**: estado de la nave, combustible, alertas y un holograma de la nave que pilotas. Las opciones con borde continuo se pueden pulsar y envían una orden por clic. Las de borde punteado son solo indicadores. Cortar la energía, los motores o el IFCS pide un segundo clic.
 - **Mandos**: cifras y botones grandes según la situación (aterrizado, vuelo, quantum, combate, minería, salvamento, escaneo, torreta, a pie), revisión antes del despegue, ganancias de la sesión y temporizadores.
+- **Modos de juego**: en la parte superior de los mandos, elige lo que has venido a hacer. Vale en nave y a pie, y cada dispositivo guarda su elección. *Combate*: escudos cara por cara, armas y, a pie, las armas y plumas médicas que llevas. *Minería*: firma del radar, dónde encontrar el mineral y qué minar aquí. *Transporte*: contratos en curso, rutas rentables y zona de carga. *Salvamento*: dónde vender al mejor precio. *Exploración*: combustible, escaneo y estaciones más cercanas. *Automático* sigue a la nave por sí solo.
 - **Modo experto**: en los mandos, un panel para la energía de la nave. Mira qué sistemas están encendidos o en alerta, los escudos cara por cara y las armas, y enciende o apaga la nave, los propulsores, las armas y los escudos. El juego aún no comunica el reparto de energía entre los módulos.
 - **Alertas**: misil, casco, escudos, combustible, oxígeno, armisticio, llegada. Con voz si la activas. Nunca envían órdenes. Elige para cada una: voz, sonido, solo pantalla o nada, y ajusta el nivel de diez de ellas. Las alertas graves pueden repetirse.
 - **Historial**: cada muerte con su lugar, su causa probable y el último minuto en curvas (casco, escudos, salud, oxígeno, velocidad), y para cada nave el tiempo a bordo, el tiempo en vuelo, los saltos y las pérdidas. Las muertes y pérdidas más antiguas se leen del registro del juego. El juego no da la causa de una muerte: la consola la deduce. Todo se queda en tu PC, sin los nombres de otros jugadores.
@@ -94,7 +99,7 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
   - Los mensajes se cifran (AES-256) con el código del equipo y pasan por el relé público [ntfy.sh](https://ntfy.sh), que ve tu dirección IP pero no el contenido, y los guarda 12 horas. Solo se contacta si creas un equipo o te unes a uno. `--relais https://…` usa tu propio servidor ntfy, el mismo para todos.
   - Solo se envía lo que escribes, nunca la telemetría. Quien tenga el código puede leer y escribir en el equipo.
 - **Comercio**: mejores rutas según tu bodega y presupuesto, dónde vender y dónde comprar. Precios de la comunidad [UEX](https://uexcorp.space), descargados enteros al hacer clic y calculados en este PC.
-- **Minería** (en *Comercio*): escribe la firma que muestra tu radar para saber el mineral y el número de rocas, mira qué se puede minar donde estás, dónde vender en bruto o refinado y qué refinería rinde más. Los temporizadores de refinado van a los mandos. Las firmas y los yacimientos vienen de los archivos del juego extraídos por la [wiki de Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data); la consola nunca lee tu escáner.
+- **Minería** (en *Comercio*): escribe la firma que muestra tu radar para saber el mineral y el número de rocas, mira qué se puede minar donde estás, dónde vender en bruto o refinado y qué refinería rinde más. Los temporizadores de refinado van a los mandos. Las firmas y los yacimientos vienen de los archivos del juego extraídos por la [wiki de Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data); la consola nunca lee tu escáner. Para cada mineral, los mejores lugares se ordenan según tu posición: primero tu sistema, luego los lugares ricos más cercanos. La distancia a los cinturones de asteroides es aproximada.
 - **Fabricación**: busca entre más de 1700 planos de fabricación y mira los materiales, el tiempo y las misiones que pueden darlos, ordenadas de la más cercana a la más lejana. Elige lo que quieres fabricar y la consola suma los materiales; haz clic en un mineral para ver dónde encontrarlo. Los planos nuevos se marcan solos gracias al registro del juego; marca una vez los que ya tenías. Datos extraídos de los archivos del juego por la [wiki de Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data).
 - **Vehículos terrestres**: el juego puede no enviar velocidad, combustible ni estado. La consola reconoce entonces el vehículo por su asiento y adapta los botones.
 - **Vista para OBS**: velocidad, altura, escudos, casco e hidrógeno para tus directos, sin alias, saldo ni ubicación.

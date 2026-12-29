@@ -4,9 +4,11 @@
 
 **Der zweite Bildschirm für dein Schiff.** Verse Console bringt dein Star-Citizen-Cockpit auf einen weiteren Monitor, ein Tablet oder dein Smartphone: Schilde, Treibstoff und Vitalwerte live, eine Karte, die dir folgt, Missionen in deiner Nähe und große Tasten, die im Spiel wirken.
 
-**[Für Windows herunterladen](https://github.com/Rj45n/-verse-console/releases/latest)** (eine Datei, keine Installation, kostenlos)
+**[Für Windows herunterladen](https://github.com/Rj45n/-verse-console/releases/latest/download/ConsoleDeBord.exe)** (eine Datei, keine Installation, kostenlos)
 
 ![Cockpit mit Hologramm des Schiffs](captures/cockpit.png)
+
+![Spielmodi im Bedienpult, hier Bergbau](captures/modes.png)
 
 | Bedienpult | Pilot |
 |---|---|
@@ -19,6 +21,8 @@
 | ![Handy oder Tablet](captures/tablette.png) | ![OBS-Anzeige](captures/obs.png) |
 | **Bergbau** | **Verkaufen und raffinieren** |
 | ![Bergbau](captures/minage.png) | ![Verkaufen und raffinieren](captures/raffinage.png) |
+| **Expertenmodus** | **Transport** |
+| ![Expertenmodus](captures/expert.png) | ![Transport](captures/transport.png) |
 
 ![Baupläne](captures/plans.png)
 
@@ -33,7 +37,7 @@
 <sub>Aufnahmen aus dem Demomodus mit Beispieldaten, englische Oberfläche. Bilder aus dem Star Citizen Wiki, von der Oberfläche zugeschnitten: Schiff von [Weehamster](https://starcitizen.tools/File:Cutlass_Black_in_space_-_Above.jpg) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)), Ausrüstung von [LordMcKay](https://starcitizen.tools/File:OverlordSetGilded.png) (CC0), [Elto](https://starcitizen.tools/File:Survivalist_heavy_helmet_gold.png) und Weehamster ([1](https://starcitizen.tools/File:Beacon_US_Base_-_SCT_BG.jpg), [2](https://starcitizen.tools/File:CSP-68H_Backpack.png)) ([CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)). Die Aufnahmen von Cockpit und Pilot stehen unter [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).</sub>
 
 ## Darum lohnt es sich
-- **Es folgt deinem Spiel.** Gelandet, im Quantumflug, im Kampf, beim Bergbau oder zu Fuß: Werte und Tasten wechseln von selbst.
+- **Es folgt deinem Spiel.** Gelandet, im Quantumflug, im Kampf, beim Bergbau oder zu Fuß: Werte und Tasten wechseln von selbst. Oder wähle deinen Spielmodus: Kampf, Bergbau, Transport, Bergung oder Erkundung.
 - **Es warnt rechtzeitig.** Rakete, ausgefallene Schilde, wenig Sauerstoff oder Treibstoff: auf dem Bildschirm und auf Wunsch per Stimme.
 - **Es trägt die Farben deines Schiffs.** Bernstein für Drake, Cyan für Crusader, Grün für Anvil, mit Hologramm des geflogenen Schiffs.
 - **Es geht auch im Team.** Ein Code verbindet die Konsolen deiner Freunde: Treffpunkt, Hilferuf, Checkliste, gemeinsamer Countdown und Beuteteilung.
@@ -43,7 +47,7 @@
 Kostenlos und inoffiziell, nur für den persönlichen und nicht kommerziellen Gebrauch. Liest `GameTelemetryService` (127.0.0.1:2942) und kann starcitizen-api.com abfragen.
 
 ## Neuigkeiten
-- **1.13.0**: In Fertigung und Bergbau zeigt jedes Erz jetzt, wo es zu finden ist: die besten Orte, die nächsten zuerst. Das Bedienpult bietet Spielmodi: Kampf, Bergbau, Transport, Bergung oder Erkundung, im Schiff und zu Fuß. Knöpfe, Werte und Werkzeuge passen sich an.
+- **1.13.0**: In Herstellung und Bergbau zeigt jedes Erz jetzt, wo es zu finden ist: die besten Orte, die nächsten zuerst. Das Bedienpult bietet Spielmodi: Kampf, Bergbau, Transport, Bergung oder Erkundung, im Schiff und zu Fuß. Tasten, Werte und Werkzeuge passen sich an.
 - **1.12.0**: Die Konsole kann sich jetzt selbst aktualisieren. Wenn du zustimmst, sucht sie beim Start nach einer neuen Version, prüft die Datei, installiert sie und startet neu. Du musst nicht mehr zuerst auf Beenden klicken: Eine neuere Version schließt die ältere und übernimmt.
 - **1.11.0**: Neuer Expertenmodus im Bedienpult: alle Schiffssysteme, die Schilde Seite für Seite und die Waffen auf einer Tafel, mit großen Ein/Aus-Tasten für Schiff, Schubdüsen, Waffen und Schilde.
 - **1.10.0**: Neue Ansicht Herstellung. Suche einen Bauplan und sieh die Missionen, die ihn geben können, von der nächsten bis zur fernsten, mit Ort, Entfernung und Sprüngen. Die Missionstitel folgen der Sprache deines Spiels.
@@ -68,7 +72,7 @@ Alle Downloads findest du auf der [Release-Seite](https://github.com/Rj45n/-vers
 ## Installation
 Nur Windows.
 
-1. `ConsoleDeBord.exe` aus dem [neuesten Release](https://github.com/Rj45n/-verse-console/releases/latest) herunterladen und doppelklicken. Die Oberfläche öffnet sich von selbst; **Beenden** stoppt sie.
+1. `ConsoleDeBord.exe` aus dem [neuesten Release](https://github.com/Rj45n/-verse-console/releases/latest/download/ConsoleDeBord.exe) herunterladen und doppelklicken. Die Oberfläche öffnet sich von selbst; **Beenden** stoppt sie.
 2. Im Spiel unter Options, dann Comms, FOIP, VR & Head Tracking die Option Game Telemetry einschalten, und Game Telemetry Actions, damit die Tasten funktionieren. Die Passphrase in die Konsole einfügen.
 3. Auf *Daten herunterladen* (etwa 200 MB, einmalig) klicken, um Karte, Missionen und Schiffsdaten zu erhalten.
 
@@ -79,6 +83,7 @@ Demo ohne das Spiel: `ConsoleDeBord.exe --demo --port 8643`
 ## Funktionen
 - **Cockpit**: Schiffsstatus, Treibstoff, Warnungen und ein Hologramm des geflogenen Schiffs. Optionen mit durchgezogenem Rahmen sind anklickbar und senden einen Befehl pro Klick. Gepunktete sind nur Anzeigen. Energie, Triebwerke oder IFCS abzuschalten erfordert einen zweiten Klick.
 - **Bedienpult**: Werte und große Tasten passend zur Lage (gelandet, Flug, Quantum, Kampf, Bergbau, Bergung, Scan, Geschützturm, zu Fuß), Check vor dem Start, Einnahmen der Sitzung und Timer.
+- **Spielmodi**: Wähle oben im Bedienpult, was du vorhast. Die Wahl gilt im Schiff und zu Fuß, und jedes Gerät merkt sich seine eigene. *Kampf*: Schilde Seite für Seite, Waffen und zu Fuß die getragenen Waffen und MedPens. *Bergbau*: Radarsignatur, Fundorte des Erzes und was hier abbaubar ist. *Transport*: laufende Aufträge, lohnende Routen und Ladebereich. *Bergung*: wo du am besten verkaufst. *Erkundung*: Treibstoff, Scan und die nächsten Stationen. *Automatisch* folgt dem Schiff von selbst.
 - **Expertenmodus**: im Bedienpult, eine Tafel für die Schiffsenergie. Sieh, welche Systeme an sind oder warnen, die Schilde Seite für Seite und die Waffen, und schalte Schiff, Schubdüsen, Waffen und Schilde ein oder aus. Das Spiel übermittelt die Energieverteilung zwischen den Modulen noch nicht.
 - **Warnungen**: Rakete, Hülle, Schilde, Treibstoff, Sauerstoff, Waffenstillstandszone, Ankunft. Auf Wunsch mit Sprachausgabe. Sie senden nie einen Befehl. Wähle für jede: Stimme, Ton, nur Anzeige oder nichts, und stelle bei zehn die Schwelle ein. Ernste Warnungen können sich wiederholen.
 - **Verlauf**: jeder Tod mit Ort, wahrscheinlicher Ursache und der letzten Minute als Kurven (Hülle, Schilde, Gesundheit, Sauerstoff, Geschwindigkeit), dazu für jedes Schiff Zeit an Bord, Flugzeit, Sprünge und Verluste. Ältere Tode und Verluste stammen aus dem Spielprotokoll. Das Spiel nennt die Todesursache nicht, die Konsole leitet sie ab. Alles bleibt auf deinem PC, ohne die Namen anderer Spieler.
@@ -94,7 +99,7 @@ Demo ohne das Spiel: `ConsoleDeBord.exe --demo --port 8643`
   - Nachrichten werden mit dem Teamcode verschlüsselt (AES-256) und laufen über das öffentliche Relais [ntfy.sh](https://ntfy.sh), das deine IP-Adresse, aber nicht den Inhalt sieht und sie 12 Stunden aufbewahrt. Es wird nur kontaktiert, wenn du ein Team erstellst oder ihm beitrittst. `--relais https://…` nutzt deinen eigenen ntfy-Server, denselben für alle.
   - Nur deine Eingaben werden gesendet, nie die Telemetrie. Wer den Code hat, kann im Team lesen und schreiben.
 - **Handel**: beste Routen für Frachtraum und Budget, wo verkaufen und wo kaufen. Preise der [UEX](https://uexcorp.space)-Community, beim Klick vollständig geladen und auf diesem PC berechnet.
-- **Bergbau** (unter *Handel*): Gib die Signatur von deinem Radar ein und erhalte Erz und Anzahl der Felsen. Sieh, was es an deinem Ort abzubauen gibt, wo du roh oder raffiniert verkaufst und welche Raffinerie die beste Ausbeute hat. Raffinerie-Timer landen im Bedienpult. Signaturen und Vorkommen stammen aus den Spieldateien, extrahiert vom [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data); die Konsole liest deinen Scanner nie aus.
+- **Bergbau** (unter *Handel*): Gib die Signatur von deinem Radar ein und erhalte Erz und Anzahl der Felsen. Sieh, was es an deinem Ort abzubauen gibt, wo du roh oder raffiniert verkaufst und welche Raffinerie die beste Ausbeute hat. Raffinerie-Timer landen im Bedienpult. Signaturen und Vorkommen stammen aus den Spieldateien, extrahiert vom [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data); die Konsole liest deinen Scanner nie aus. Für jedes Erz werden die besten Orte nach deiner Position sortiert: zuerst dein System, dann die ergiebigen Orte in deiner Nähe. Entfernungen zu Asteroidengürteln sind ungefähr.
 - **Herstellung**: Durchsuche über 1.700 Baupläne und sieh Materialien, Herstellungszeit und Missionen, die sie vergeben können, von der nächsten bis zur fernsten sortiert. Wähle, was du herstellen willst, und die Konsole addiert die Materialien; ein Klick auf ein Erz zeigt den Fundort. Neue Baupläne werden über das Spielprotokoll automatisch markiert; bereits vorhandene markierst du einmal selbst. Daten aus den Spieldateien, extrahiert vom [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data).
 - **Bodenfahrzeuge**: Das Spiel sendet für sie teils weder Tempo, Treibstoff noch Zustand. Die Konsole erkennt das Fahrzeug dann am Sitz und passt die Tasten an.
 - **OBS-Anzeige**: Geschwindigkeit, Höhe, Schilde, Hülle und Wasserstoff für Streams, ohne Handle, Guthaben oder Ort.
