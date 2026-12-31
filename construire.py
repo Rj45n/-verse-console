@@ -4,6 +4,17 @@ from pathlib import Path
 
 ICI = Path(__file__).resolve().parent
 sys.path.insert(0, str(ICI / "gen"))
+sys.path.insert(0, str(ICI))
+from chemins import VERSION
+
+
+def fiche(cible):
+    """Fiche du programme, visible dans ses propriétés Windows : un fichier anonyme inquiète les joueurs comme les antivirus."""
+    n = tuple([*map(int, VERSION.split(".")), 0, 0, 0][:4])
+    textes = {"ProductName": "Verse Console", "FileDescription": "Verse Console, unofficial Star Citizen companion", "CompanyName": "Rj45n (open source)", "FileVersion": VERSION, "ProductVersion": VERSION,
+              "OriginalFilename": "ConsoleDeBord.exe", "LegalCopyright": "MIT licence, github.com/Rj45n/-verse-console"}
+    cible.write_text(f"""VSVersionInfo(ffi=FixedFileInfo(filevers={n}, prodvers={n}, mask=0x3f, flags=0, OS=0x40004, fileType=1, subtype=0, date=(0, 0)),
+kids=[StringFileInfo([StringTable('040904B0', [{", ".join(f"StringStruct({a!r}, {b!r})" for a, b in textes.items())}])]), VarFileInfo([VarStruct('Translation', [1033, 1200])])])""", "utf-8")
 
 
 def icone(cible, n=256):
@@ -33,8 +44,9 @@ def main():
     travail = ICI / "build"
     travail.mkdir(exist_ok=True)
     icone(travail / "icone.ico")
+    fiche(travail / "fiche.txt")
     donnees = [("web", "web"), ("chiffres.json", "."), ("proto/LICENSE", "proto"), ("README*.md", ".")]
-    PyInstaller.__main__.run([str(ICI / "serveur.py"), "--name=ConsoleDeBord", "--onefile", "--noconsole", "--noconfirm", "--clean", f"--icon={travail / 'icone.ico'}",
+    PyInstaller.__main__.run([str(ICI / "serveur.py"), "--name=ConsoleDeBord", "--onefile", "--noconsole", "--noconfirm", "--clean", "--noupx", f"--version-file={travail / 'fiche.txt'}", f"--icon={travail / 'icone.ico'}",
                               f"--paths={ICI / 'gen'}", f"--workpath={travail}", f"--specpath={travail}", f"--distpath={ICI / 'dist'}",
                               *(f"--add-data={ICI / a};{b}" for a, b in donnees)])
 
