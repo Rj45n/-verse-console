@@ -53,6 +53,7 @@
 Gratuito y no oficial, para uso personal y no comercial. Lee `GameTelemetryService` (127.0.0.1:2942) y puede consultar starcitizen-api.com.
 
 ## Novedades
+- **1.14.1**: El oxígeno se llama ahora oxígeno en sangre: el juego no envía la reserva del traje. Un valor que el juego no envía se muestra como «–» en todas las pantallas, nunca como 0 %. Nuevo botón *Informar de un problema*: prepara un informe sin datos personales, que revisas y envías tú.
 - **1.14.0**: Mi bodega: en una torreta de la MOLE, la consola puede leer el panel Cargo en tu pantalla (minerales, calidad, cantidad), y luego comparar refinerías y estimar cuánto vale la carga. Cada sesión de juego se guarda con el dinero, las naves, los minerales y su desarrollo, y las más antiguas se reconstruyen con los registros del juego. La herramienta Minería también muestra qué minerales comparten la misma roca, y un aviso indica cuándo el juego deja de enviar datos.
 - **1.13.3**: Las torretas de minería, como las de la MOLE, tienen sus propios botones en los mandos: láser, módulos, escaneo y ping de radar. La herramienta Minería se abre ahí sola.
 - **1.13.1**: Las listas largas tienen un buscador, y los lugares de minería se ordenan del más cercano al más lejano. La minería parte de donde estás, o de tu último lugar conocido cuando el juego está en el menú.
@@ -104,7 +105,7 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
 - **Pedir ayuda**: en Mandos, copia un mensaje con tu lugar, tu salud y el estado de la nave. Lo pegas tú, por ejemplo en Discord: la consola no envía nada.
 - **Botones a tu gusto**: *Editar los botones* ordena, quita o añade cualquier orden del juego, según la situación. El ajuste se queda en el dispositivo.
 - **Cronología**: alertas, llegadas y aterrizajes, en orden.
-- **Registro técnico**: al final de la página, lo que la consola envió y lo que respondió el juego, para copiarlo en un aviso de fallo. Sin alias, saldo, lugar ni frase secreta. Se queda en este PC (`journal.log`, 600 KB como máximo).
+- **Informar de un problema**: al final de la página, prepara un archivo de texto con la versión, las cifras que envía el juego junto a las que se muestran, los últimos diez minutos de signos vitales y el registro técnico. Lo revisas y lo envías tú: nada sale solo. Sin alias, saldo, lugar ni frase secreta. El registro se queda en este PC (`journal.log`, 600 KB como máximo).
 - **Equipo**: un código une las consolas de tus amigos. Punto de encuentro y petición de ayuda («Socorrer» abre el mapa en el lugar), hoja de operación con roles y lista, salida sincronizada, reparto del botín.
   - Los mensajes se cifran (AES-256) con el código del equipo y pasan por el relé público [ntfy.sh](https://ntfy.sh), que ve tu dirección IP pero no el contenido, y los guarda 12 horas. Solo se contacta si creas un equipo o te unes a uno. `--relais https://…` usa tu propio servidor ntfy, el mismo para todos.
   - Solo se envía lo que escribes, nunca la telemetría. Quien tenga el código puede leer y escribir en el equipo.
@@ -161,4 +162,4 @@ Proyecto de fans gratuito, no oficial e independiente. No está aprobado ni resp
 - Imágenes: Star Citizen Wiki, CC BY-SA, CC BY o CC0, con el autor bajo cada imagen. Solo las capturas del README muestran algunas; los archivos no están en este repositorio.
 
 ## Preguntas, errores y privacidad
-Abre un ticket en la pestaña *Issues*. No pegues nunca allí tu frase secreta ni tu clave. No contactes con RSI por esta herramienta.
+Haz clic en *Informar de un problema* al final de la página, guarda el informe, abre un ticket en la pestaña *Issues* y adjúntalo. Los tickets son públicos: revisa antes el informe. No pegues nunca allí tu frase secreta ni tu clave. No contactes con RSI por esta herramienta.

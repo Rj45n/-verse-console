@@ -224,6 +224,9 @@ Coque {0} Cap {1}|Hull {0}  Heading {1}|Hülle {0}  Kurs {1}|Casco {0}  Rumbo {1
 Coque {0}|Hull {0}|Hülle {0}|Casco {0}
 Cap {0}°|Heading {0}°|Kurs {0}°|Rumbo {0}°
 Oxygène|Oxygen|Sauerstoff|Oxígeno
+Oxygène du sang|Blood oxygen|Blutsauerstoff|Oxígeno en sangre
+O₂ sang|Blood O₂|Blut-O₂|O₂ sangre
+Le jeu n’envoie que l’oxygène du sang, pas la réserve de la combinaison.|The game only sends blood oxygen, not your suit’s supply.|Das Spiel sendet nur den Blutsauerstoff, nicht den Vorrat des Anzugs.|El juego solo envía el oxígeno en sangre, no la reserva del traje.
 battements par minute|beats per minute|Schläge pro Minute|latidos por minuto
 Hors ligne|Offline|Offline|Sin conexión
 Entrez dans l'univers pour voir vos données|Enter the universe to see your data|Betritt das Universum, um deine Daten zu sehen|Entra en el universo para ver tus datos
@@ -679,7 +682,6 @@ Sans le plein écran|Without full screen|Ohne Vollbild|Sin pantalla completa
 Commencer|Start|Starten|Empezar
 L'écran restera allumé tant que cette page est affichée.|The screen stays on while this page is shown.|Der Bildschirm bleibt an, solange diese Seite sichtbar ist.|La pantalla seguirá encendida mientras esta página esté visible.
 Journal technique|Technical log|Technisches Protokoll|Registro técnico
-Ce qu'a fait la console, pour comprendre un bug. Il ne contient ni pseudo, ni solde, ni phrase secrète, et reste sur ce PC. Copiez-le pour l'ajouter à un signalement.|What the console did, to understand a bug. It contains no handle, balance or passphrase, and stays on this PC. Copy it to add it to a report.|Was die Konsole getan hat, um einen Fehler zu verstehen. Es enthält weder Handle noch Guthaben noch Passphrase und bleibt auf diesem PC. Kopiere es für eine Fehlermeldung.|Lo que ha hecho la consola, para entender un fallo. No contiene alias, saldo ni frase secreta, y se queda en este PC. Cópialo para añadirlo a un aviso.
 Copier|Copy|Kopieren|Copiar
 Modifier les boutons|Edit the buttons|Tasten anpassen|Editar los botones
 Boutons du Pupitre|Control desk buttons|Tasten des Bedienpults|Botones de Mandos
@@ -1266,4 +1268,10 @@ Reconstituée|Rebuilt|Rekonstruiert|Reconstruida
 Achats en boutique|Shop purchases|Einkäufe im Laden|Compras en tienda
 Les sessions n’ont pas pu être lues. Rechargez la page.|The sessions could not be read. Reload the page.|Die Sitzungen konnten nicht gelesen werden. Laden Sie die Seite neu.|No se pudieron leer las sesiones. Recarga la página.
 Partie jouée sans la console, reconstituée d’après les journaux du jeu. L’argent gagné, les minerais et le temps à bord n’y figurent pas.|Played without the console, rebuilt from the game logs. Money earned, ores and time aboard are not included.|Ohne die Konsole gespielt, aus den Spielprotokollen rekonstruiert. Verdientes Geld, Erze und Zeit an Bord fehlen darin.|Partida jugada sin la consola, reconstruida a partir de los registros del juego. No incluye el dinero ganado, los minerales ni el tiempo a bordo.
+Signaler un problème|Report a problem|Problem melden|Informar de un problema
+Rien n’est envoyé tout seul : relisez ce rapport, puis transmettez-le vous-même. Il ne contient ni pseudo, ni solde, ni lieu, ni phrase secrète, sauf si vous les écrivez dans la description.|Nothing is sent by itself: read this report, then pass it on yourself. It contains no handle, balance, location or passphrase, unless you write them in the description.|Nichts wird von selbst gesendet: Lies den Bericht und gib ihn selbst weiter. Er enthält weder Handle noch Guthaben, Ort oder Passphrase, außer du schreibst sie in die Beschreibung.|Nada se envía solo: revisa este informe y compártelo tú. No contiene alias, saldo, lugar ni frase secreta, salvo que los escribas en la descripción.
+Que se passe-t-il ?|What is happening?|Was passiert?|¿Qué ocurre?
+Exemple : hydratation 40 % dans le jeu, 75 % dans la console|Example: hydration 40% in the game, 75% in the console|Beispiel: Flüssigkeit 40 % im Spiel, 75 % in der Konsole|Ejemplo: hidratación 40 % en el juego, 75 % en la consola
+Ouvrir un ticket public sur GitHub|Open a public ticket on GitHub|Öffentliches Ticket auf GitHub öffnen|Abrir un ticket público en GitHub
+Enregistrer le rapport|Save the report|Bericht speichern|Guardar el informe
 `;

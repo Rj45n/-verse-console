@@ -533,6 +533,18 @@ class Tests(unittest.TestCase):
         self.assertEqual(self.mob("GET", "/api/journal", Cookie=c)[0], 403)
         self.assertEqual(self.mob("POST", "/api/trace", {"texte": "x"})[0], 401)
 
+    def test_rapport_de_probleme(self):
+        import rapport, traces
+        lire = lambda: json.loads(self.req("GET", "/api/rapport")[1])["texte"]
+        self.connecter(); time.sleep(.3); traces.noter("essai", "vu depuis 192.168.1.23 par moi@exemple.fr"); self.liaison.phrase = "bonne phrase"
+        self.req("POST", "/api/trace", {"texte": "coucou bonne phrase PiloteDemo"}); r = lire()
+        for voulu in ("Version ", "Liaison : direct", '"thirst": {"current": 34.0, "max": 100.0}', "DRAK_Cutlass_Black", "coucou", "[ip]", "[adresse]"): self.assertIn(voulu, r)
+        for interdit in ("PiloteDemo", str(Path.home()), "1284500", "Daymar", "Hurston", "Crusader Industries", "Shubin", "192.168.1.23", "moi@", "bonne phrase"): self.assertNotIn(interdit, r)
+        self.assertRegex(r, r"\d\d:\d\d:\d\d  92\.00  98\.00  61\.00  34\.00")
+        rapport.suivre({}); rapport.suivre({"actor": {"vitals": {}}}); self.liaison.couper(); self.assertIn("Corps : rien reçu", lire())
+        code = self.ouvrir(); self.mob("POST", "/api/code", {"code": code}); c = self.cookie.split(";")[0]
+        self.assertEqual(self.mob("GET", "/api/rapport", Cookie=c)[0], 403)
+
     def test_mobile_ferme_par_defaut(self):
         self.assertFalse(json.loads(self.req("GET", "/api/mobile")[1])["actif"])
         with self.assertRaises(OSError): self.mob("GET", "/")

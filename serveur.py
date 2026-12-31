@@ -14,7 +14,7 @@ import grpc
 from google.protobuf.json_format import MessageToDict
 import donnees
 import achats, historique, nouveautes, plans, prix, reglages_jeu, sessions
-import soute
+import rapport, soute
 import traces
 from equipe import RELAIS, Equipe, Refus
 import visuels
@@ -185,6 +185,7 @@ class Liaison:
         if self.phase != "direct":
             traces.noter("liaison", "direct")
         traces.trame(t)
+        rapport.suivre(t)
         self.historique.trame(t)
         self.sessions.trame(t)
         with self.cond:
@@ -557,6 +558,8 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                 self.envoyer(200, mobile.etat())
             elif u.path == "/api/journal":
                 self.envoyer(200, {"texte": traces.lire()})
+            elif u.path == "/api/rapport":
+                self.envoyer(200, {"texte": rapport.preparer(liaison, demo, langue(), (secrets.lire("phrase") if not demo else "", secrets.lire("cle")))})
             elif u.path == "/api/actions":
                 self.envoyer(200, liaison.actions())
             elif u.path == "/api/base":

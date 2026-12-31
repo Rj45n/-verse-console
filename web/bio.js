@@ -4,18 +4,18 @@ const Bio = (() => {
   let bpm = 0, vivant = false, pieces = {}, cible = null, formeTenue = '', tourne = false;
   const texte = (id, t) => { t = tr(t); if ($(id).textContent !== t) $(id).textContent = t; };
   const ton = v => v < .25 ? 'critique' : v < .5 ? 'bas' : '';
-  const ratio = g => g?.max ? Math.max(0, Math.min(1, g.current / g.max)) : 0;
+  const ratio = g => g?.max ? Math.max(0, Math.min(1, g.current / g.max)) : undefined; /* rien : le jeu n'a pas envoyé la valeur */
   const NOMS = { armor_helmet: 'Casque', armor_torso: 'Plastron', armor_arms: 'Bras', armor_legs: 'Jambes', armor_undersuit: 'Combinaison', backpack: 'Sac à dos' };
 
   function maj(t, equipement) {
     const a = t?.actor, v = a?.vitals, e = a?.state, n = a?.environment, h = e?.location?.hierarchy || [];
     vivant = !!v; bpm = v?.heart_rate || 0;
     const s = ratio(v?.health), ivre = ['', 'Éméché', 'Ivre', 'Surdose'][v?.intoxication_level] || '';
-    const etatTxt = !v ? 'Hors ligne' : s <= 0 ? 'Inerte' : s < .3 ? 'Critique' : ivre || (s < .75 ? 'Affaibli' : 'Stable');
-    texte('b-etat', etatTxt); $('b-etat').className = !v ? '' : s < .3 || ivre === 'Surdose' ? 'critique' : s < .75 || ivre ? 'bas' : 'bon';
+    const etatTxt = !v ? 'Hors ligne' : s === undefined ? ivre || 'Inconnu' : s <= 0 ? 'Inerte' : s < .3 ? 'Critique' : ivre || (s < .75 ? 'Affaibli' : 'Stable');
+    texte('b-etat', etatTxt); $('b-etat').className = !v || s === undefined && !ivre ? '' : s < .3 || ivre === 'Surdose' ? 'critique' : s < .75 || ivre ? 'bas' : 'bon';
     texte('b-lieu', h.length ? [h[h.length - 1].display_name, e.location.jurisdiction?.display_name].filter(Boolean).join(', ') : v ? 'Lieu inconnu' : 'Connectez le jeu et entrez dans l\u2019univers');
     texte('b-bpm', num(v?.heart_rate));
-    for (const [id, g] of [['b-sante', v?.health], ['b-o2', v?.oxygen], ['b-eau', v?.thirst], ['b-faim', v?.hunger]]) { const r = ratio(g), n = $(id); n.style.setProperty('--v', r); if (n.dataset.ton !== ton(r)) n.dataset.ton = ton(r); const b = n.querySelector('b'), x = v ? pct(r) : '–'; if (b.textContent !== x) b.textContent = x; }
+    for (const [id, g] of [['b-sante', v?.health], ['b-o2', v?.oxygen], ['b-eau', v?.thirst], ['b-faim', v?.hunger]]) { const r = ratio(g), n = $(id); n.style.setProperty('--v', r ?? 0); if (n.dataset.ton !== ton(r)) n.dataset.ton = ton(r); const b = n.querySelector('b'), x = pct(r); if (b.textContent !== x) b.textContent = x; }
     texte('b-corps', num(v?.body_temperature?.current, 1, '°C')); texte('b-dehors', num(n?.external_temperature, 0, '°C')); texte('b-gravite', num(v?.gravity, 2, 'G'));
     texte('b-air', !n ? '–' : n.breathable_atmosphere ? 'Respirable' : 'Non'); $('b-air').className = n && !n.breathable_atmosphere ? 'non' : ''; texte('b-rad', num(n?.ambient_radiation_rate, 1));
     texte('b-nom', e?.player_name || '');

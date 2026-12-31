@@ -191,20 +191,20 @@ const Jeu = (() => {
   }
 
   /* ---------- Chiffres utiles : [nom, valeur, niveau 0 à 1 ou rien] ---------- */
-  const part = (n, v, s) => v === undefined ? null : [n, pct(v), v, s === undefined ? '' : `vide dans ${Vol.environ(s)}`], jauge = (n, g, s) => part(n, ratio(g), s);
+  const part = (n, v, s) => v === undefined ? null : [n, pct(v), v, s === undefined ? '' : `vide dans ${Vol.environ(s)}`], jauge = (n, g, s) => part(n, ratio(g), s) || [n, '–'];
   function chiffres(x, s) {
     const b = part('Boucliers', x.v?.shields?.level), h2 = part('Hydrogène', x.i?.hydrogen_fuel, Vol.h2()), at = Vol.dernier(), qf = part('Carburant quantum', x.i?.quantum_fuel), co = part('Coque', x.v?.health), vit = x.i && ['Vitesse', num(x.i.speed, 0, 'm/s')], ha = x.i && ['Hauteur sol', dist(x.i.radar_altitude)];
     const mode = activite(), ct = x.e?.tracked_contract?.details, env = x.env, fini = Number(ct?.ends_at_unix_ms), contrat = [ct?.objectives_total ? ['Avancement', `${ct.objectives_completed} / ${ct.objectives_total}`, ct.objectives_completed / ct.objectives_total] : null, fini > Date.now() ? ['Temps restant', duree((fini - Date.now()) / 1000)] : null];
     const dehors = [env?.external_temperature !== undefined && ['Température extérieure', num(env.external_temperature, 0, '°C')], env?.ambient_radiation_rate > 0 && ['Radiation', num(env.ambient_radiation_rate, 1)], env?.breathable_atmosphere !== undefined && ['Air respirable', env.breathable_atmosphere ? 'Oui' : 'Non']];
     if (mode && x.v && EN_VOL.has(s)) { const l = { fret: [...contrat, vit, ha, h2, qf, co], explo: [h2, qf, vit, ha, part('Boost', x.i?.boost?.reserves), co] }[mode]; if (l) return l.filter(Boolean); s = mode === 'combat' ? 'combat' : 'vol'; }
     if (mode && !x.v && (s === 'pied' || s === 'eva')) {
-      const sante = jauge('Santé', x.vit?.health), o2 = jauge('Oxygène', x.vit?.oxygen, Vol.o2()), pouls = x.vit?.heart_rate > 0 && ['Pouls', num(x.vit.heart_rate, 0, 'bpm')], arm = x.e?.location?.armistice_zone;
+      const sante = jauge('Santé', x.vit?.health), o2 = jauge('Oxygène du sang', x.vit?.oxygen, Vol.o2()), pouls = x.vit?.heart_rate > 0 && ['Pouls', num(x.vit.heart_rate, 0, 'bpm')], arm = x.e?.location?.armistice_zone;
       return ({ combat: [sante, o2, pouls, arm !== undefined && ['Armes', arm ? 'Interdites ici' : 'Autorisées']], fret: [...contrat, sante, o2] }[mode] || [sante, o2, ...dehors, jauge('Hydratation', x.vit?.thirst)]).filter(Boolean);
     }
     const armes = x.w?.weapons || [], leurres = x.w?.countermeasures || [];
     if (s === 'foreuse') return [['Commande active', x.poste === 'MINING' ? 'Minage' : x.poste === 'SCANNING' ? 'Scan' : '–'], ...chiffres(x, 'tourelle')];
     const l = { tourelle: [x.v && x.p?.shield_generators === false ? ['Boucliers', 'Coupés'] : b, co, armes.length && ['Armes prêtes', `${armes.filter(a => a.is_powered && a.ready_to_fire).length} / ${armes.length}`], x.mm && ['Mode du vaisseau', MODES[x.mm] || x.mm], x.qt === 'TRAVELING' ? ['Arrivée dans', duree(x.q?.eta_seconds)] : vit, leurres.some(c => c.amount) && ['Leurres et paillettes', leurres.map(c => c.amount).join(' / ')]], sol: [co, b, h2, qf, at && ['Dernier atterrissage', at.note, undefined, `contact à ${num(at.vz, 1, 'm/s')}`]], voyage: [['Arrivée dans', duree(x.q?.eta_seconds)], ['Distance', dist(x.q?.remaining_distance_m)], qf, mesure(saut?.reste) ? ['À l\u2019arrivée, environ', pct(Math.max(0, saut.reste)), Math.max(0, saut.reste)] : ['À l\u2019arrivée', 'Calcul…']],
-      combat: [b, co, ['Leurres et paillettes', x.w?.countermeasures?.length ? x.w.countermeasures.map(c => c.amount).join(' / ') : '–'], part('Boost', x.i?.boost?.reserves), vit], rien: [] }[s] || (x.v ? [vit, ha, b, co, h2, qf] : [jauge('Santé', x.vit?.health), jauge('Oxygène', x.vit?.oxygen, Vol.o2()), jauge('Hydratation', x.vit?.thirst), jauge('Satiété', x.vit?.hunger)]);
+      combat: [b, co, ['Leurres et paillettes', x.w?.countermeasures?.length ? x.w.countermeasures.map(c => c.amount).join(' / ') : '–'], part('Boost', x.i?.boost?.reserves), vit], rien: [] }[s] || (x.v ? [vit, ha, b, co, h2, qf] : [jauge('Santé', x.vit?.health), jauge('Oxygène du sang', x.vit?.oxygen, Vol.o2()), jauge('Hydratation', x.vit?.thirst), jauge('Satiété', x.vit?.hunger)]);
     return l.filter(Boolean);
   }
   function controle(x) {
@@ -336,7 +336,7 @@ const Jeu = (() => {
   /* Appel à l'aide : prépare un message et le copie, sur un clic. Le joueur le colle lui-même : la licence du SDK interdit à l'outil d'envoyer la télémétrie. */
   function appelAide(x) {
     const p = (n, v) => v === undefined ? null : `${tr(n)} ${pct(v)}`, lieux = [...new Set((x.e?.location?.hierarchy || []).map(h => h.display_name).filter(Boolean))];
-    const etats = [p('Santé', ratio(x.vit.health)), x.v ? p('Coque', x.v.health) : p('Oxygène', ratio(x.vit.oxygen)), p('Boucliers', x.v?.shields?.level), p('Hydrogène', x.i?.hydrogen_fuel)];
+    const etats = [p('Santé', ratio(x.vit.health)), x.v ? p('Coque', x.v.health) : p('Oxygène du sang', ratio(x.vit.oxygen)), p('Boucliers', x.v?.shields?.level), p('Hydrogène', x.i?.hydrogen_fuel)];
     const phrases = [lieux.join(' › ') || tr('Lieu inconnu'), [x.v?.name, tr(SITUATIONS[situation(x)][0])].filter(Boolean).join(', '), etats.filter(Boolean).join(', '), [...actives.values()].filter(a => a.dit && a.grave).map(a => tr(a.txt)).join(', ')];
     return `🆘 ${tr('À l\u2019aide !')} ${phrases.filter(Boolean).join('. ')}.`;
   }

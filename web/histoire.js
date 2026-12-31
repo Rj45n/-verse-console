@@ -3,7 +3,7 @@
 const Histoire = (() => {
   const RAISON = { Collision: 'Vaisseau détruit dans une collision', SelfDestruct: 'Vaisseau détruit par son autodestruction' }, PAR = { ia: 'Le responsable n\u2019est pas un joueur', autre: 'Un autre joueur est en cause' };
   const INDICE = { oxygene: 'Plus d\u2019oxygène', froid: 'Corps trop froid', chaud: 'Corps trop chaud', soudain: 'Mort soudaine, la santé était encore bonne', blessures: 'Blessures, la santé était déjà basse' };
-  const MESURES = [['Coque', 3, '%'], ['Boucliers', 4, '%'], ['Santé', 1, '%'], ['Oxygène', 2, '%'], ['Vitesse', 5, 'm/s']];
+  const MESURES = [['Coque', 3, '%'], ['Boucliers', 4, '%'], ['Santé', 1, '%'], ['Oxygène du sang', 2, '%'], ['Vitesse', 5, 'm/s']];
   const brut = (t, tag = 'span') => el(tag, { 'data-brut': '' }, t), info = t => el('p', { className: 'info' }, t), quand = t => new Date(t * 1000).toLocaleString(Langue.region, { weekday: 'short', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' });
   const valeur = (v, u) => v === null || v === undefined ? '–' : u === '%' ? `${num(v)} %` : num(v, 0, u), NS = 'http://www.w3.org/2000/svg', svg = (n, a) => { const e = document.createElementNS(NS, n); for (const k in a) e.setAttribute(k, a[k]); return e; };
   let d = null, vue = 'vols', demandee = 0, vus = 5;

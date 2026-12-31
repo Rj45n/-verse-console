@@ -64,6 +64,7 @@ The executable is not signed, so Windows SmartScreen may show "Windows protected
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## What's new
+- **1.14.1**: Oxygen is now called blood oxygen: the game does not send your suit's supply. A value the game does not send is shown as “–” on every screen, never as 0%. New *Report a problem* button: it prepares a report without personal details, which you check and send yourself.
 - **1.14.0**: My cargo hold: in a MOLE turret, the console can read the Cargo panel on your screen (ores, quality, quantity), then compare refineries and estimate what the load is worth. Every play session is kept, with money, ships, ores and timeline, and older ones are rebuilt from the game logs. The Mining tool also shows which ores share the same rock, and a banner tells you when the game stops sending data.
 - **1.13.3**: Mining turrets, such as the ones on the MOLE, have their own buttons in the Control desk: laser, modules, scanning and radar ping. The Mining tool opens there by itself.
 - **1.13.1**: Long lists now have a search box, and mining spots are sorted from nearest to farthest. The mining screens start from where you are, or from your last known place when the game is at its menu.
@@ -104,7 +105,7 @@ All downloads are on the [releases page](https://github.com/Rj45n/-verse-console
 - **Call for help**: on the Control desk, copies a message with your location, health and ship condition. You paste it yourself, in Discord for example: the console sends nothing.
 - **Your own buttons**: *Edit the buttons* reorders, removes or adds any game command, for each situation. The setting stays on the device.
 - **Game timeline**: alerts, arrivals and landings, in order.
-- **Technical log**: at the bottom of the page, what the console sent and what the game answered, to copy into a bug report. No handle, balance, location or passphrase. It stays on this PC (`journal.log`, 600 KB at most).
+- **Report a problem**: at the bottom of the page, prepares a text file with the version, the figures the game sends next to the ones on screen, the last ten minutes of vital signs and the technical log. You read it and send it yourself: nothing leaves on its own. No handle, balance, location or passphrase. The log stays on this PC (`journal.log`, 600 KB at most).
 - **Crew**: one code links your friends' consoles. Meeting point and call for help ("Rescue" opens the map on the place), operation sheet with roles and a checklist, synchronised departure, loot sharing.
   - Messages are encrypted (AES-256) with the crew code and travel through the public relay [ntfy.sh](https://ntfy.sh), which sees your IP address but not the content, and keeps them for 12 hours. It is contacted only if you create or join a crew. `--relais https://…` uses your own ntfy server, the same for everyone.
   - Only what you type is sent, never the telemetry. Anyone with the code can read and write in the crew.
@@ -161,4 +162,4 @@ Free, unofficial and independent fan project. It is neither endorsed nor support
 - Pictures: Star Citizen Wiki, CC BY-SA, CC BY or CC0, author shown under each picture. Only the README screenshots show some of them; the files are not in this repository.
 
 ## Questions, bugs and privacy
-Open a ticket in the *Issues* tab. Never paste your passphrase or key there. Please do not contact RSI about this tool.
+Click *Report a problem* at the bottom of the page, save the report, then open a ticket in the *Issues* tab and attach it. Tickets are public: read the report first. Never paste your passphrase or key there. Please do not contact RSI about this tool.

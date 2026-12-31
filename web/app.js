@@ -145,7 +145,8 @@ function blocs(hote, liste) {
 }
 const L = (nom, txt, cle) => ({ t: 'l', nom, txt: String(txt), cle });
 const J = (nom, v, txt, haut) => ({ t: 'j', nom, v, txt: txt ?? pct(v), haut });
-const jg = (nom, g, d = 0) => g && J(nom, g.max ? g.current / g.max : 0, g.max > 1 ? `${num(g.current, d)} / ${num(g.max, d)}` : undefined);
+/* Une valeur que le jeu n'envoie pas s'affiche « – », jamais 0 % */
+const jg = (nom, g, d = 0) => g?.max ? J(nom, g.current / g.max, g.max > 1 ? `${num(g.current, d)} / ${num(g.max, d)}` : undefined) : J(nom, 0, '–');
 const duree = x => { if (!mesure(x)) return '–'; x = Math.max(0, Math.round(x)); const h = Math.floor(x / 3600), m = Math.floor(x % 3600 / 60); return h ? `${h} h ${m} min` : m ? `${m} min ${x % 60} s` : `${x} s`; };
 const dist = m => !mesure(m) ? '–' : Math.abs(m) >= 1e9 ? num(m / 1e9, 2, 'Gm') : Math.abs(m) >= 1e6 ? num(m / 1e6, 1, 'Mm') : Math.abs(m) >= 1e4 ? num(m / 1e3, 1, 'km') : num(m, 0, 'm');
 
@@ -182,7 +183,7 @@ function cockpit(t, evenements) {
   } else if (sol) {
     dessinerArcs([]); gros.textContent = 'Au volant'; petit.textContent = 'État du véhicule non transmis par le jeu';
   } else if (vit) {
-    dessinerArcs([['Santé', vit.health], ['Oxygène', vit.oxygen], ['Satiété', vit.hunger], ['Hydratation', vit.thirst]].map(([nom, g]) => ({ nom, v: g?.max ? g.current / g.max : 0, txt: nom })));
+    dessinerArcs([['Santé', vit.health], ['O₂ sang', vit.oxygen], ['Satiété', vit.hunger], ['Hydratation', vit.thirst]].map(([nom, g]) => ({ nom, v: g?.max ? g.current / g.max : 0, txt: g?.max ? nom : `${tr(nom)} –` })));
     gros.textContent = num(vit.heart_rate); petit.textContent = 'battements par minute';
   } else { dessinerArcs([]); gros.textContent = t ? 'Connecté' : 'Hors ligne'; petit.textContent = t ? 'Entrez dans l\u2019univers pour voir vos données' : 'Connectez le jeu pour commencer'; }
 
@@ -192,7 +193,7 @@ function cockpit(t, evenements) {
   const zones = {};
   zones.gauche = [
     i && { titre: 'Propulsion', rang: [i.hydrogen_fuel !== undefined && J('Hydrogène', i.hydrogen_fuel), i.hydrogen_fuel !== undefined && L('Hydrogène vide dans', Vol.environ(Vol.h2()) || '–'), i.quantum_fuel !== undefined && J('Carburant quantum', i.quantum_fuel), J(i.boost?.critical ? 'Boost critique' : i.boost?.engaged ? 'Boost engagé' : 'Boost', i.boost?.reserves), i.g_meter && J('Force G', i.g_meter.max ? Math.abs(i.g_meter.current / i.g_meter.max) : 0, `${num(i.g_meter.current, 1)} G, max ${num(i.g_meter.max, 1)}`, true), i.vertical_speed_indicator !== undefined && L('Vitesse verticale', num(i.vertical_speed_indicator, 1, 'm/s')), mesure(i.radar_altitude) && L('Hauteur sol', dist(i.radar_altitude))].filter(Boolean) },
-    vit && { titre: 'Pilote', rang: [jg('Santé', vit.health), jg('Oxygène', vit.oxygen), jg('Satiété', vit.hunger), jg('Hydratation', vit.thirst), L('Pouls', num(vit.heart_rate, 0, 'bpm')), L('Température', num(vit.body_temperature?.current, 1, '°C'))].filter(Boolean) }];
+    vit && { titre: 'Pilote', rang: [jg('Santé', vit.health), jg('Oxygène du sang', vit.oxygen), jg('Satiété', vit.hunger), jg('Hydratation', vit.thirst), L('Pouls', num(vit.heart_rate, 0, 'bpm')), L('Température', num(vit.body_temperature?.current, 1, '°C'))].filter(Boolean) }];
   const lieu = e?.location, c = e?.tracked_contract?.details;
   const pannes = an ? Object.entries(SYSTEMES).map(([k, n]) => [n, fin(an[k], 'ANNUNCIATOR_STATE_')]).filter(([, s]) => /^M(IN|AJ)OR/.test(s)) : [];
   zones.droite = [
@@ -330,8 +331,19 @@ if (!mobile) { let attendu = false; const suivi = async lance => { let r; try { 
   t.textContent = r.en_cours ? (r.mo < 195 ? `Téléchargement : ${r.mo} Mo sur environ 200` : 'Préparation des données\u2026') : r.erreur === 'RESEAU' ? 'Le téléchargement a échoué. Vérifiez votre connexion internet et réessayez.' : r.erreur ? 'Les données du wiki ont changé de forme et n\u2019ont pas pu être préparées. Le reste de la console fonctionne.' : 'La carte, les missions et les fiches de vaisseaux ne sont pas encore sur ce PC. Elles viennent du wiki Star Citizen (environ 200 Mo, une seule fois).'; }; $('da-lancer').onclick = () => suivi(true); suivi(); }
 /* Photos libres du wiki : téléchargées seulement à la demande */
 if (!mobile) { let vues = -1; const photos = async lance => { let r; try { r = await appel('/api/photos', lance === true ? {} : undefined); } catch { return; } if (!r.total) return; const reste = r.total - r.presentes; $('photos').hidden = !reste && !r.en_cours; $('photos-lancer').hidden = r.en_cours; $('photos-etat').textContent = r.en_cours ? `Photos : ${r.presentes} sur ${r.total}` : `${reste} photos de vaisseaux et d\u2019équipement à télécharger (${Math.max(1, Math.round(240 * reste / r.total))} Mo, depuis starcitizen.tools).`; if (r.en_cours) setTimeout(photos, 2000); else if (vues >= 0 && r.presentes > vues) location.reload(); if (vues < 0 && r.en_cours) vues = r.presentes; }; $('photos-lancer').onclick = () => photos(true); photos(); }
-$('journal-voir').onclick = async () => { let r; try { r = await appel('/api/journal'); } catch { r = { texte: '' }; } $('jt-texte').textContent = r.texte; $('dlg-journal').showModal(); $('jt-texte').scrollTop = 1e9; };
-$('jt-copier').onclick = async e => { const b = e.target; try { await navigator.clipboard.writeText($('jt-texte').textContent); b.textContent = 'Copié'; } catch { b.textContent = 'Copie refusée'; } setTimeout(() => b.textContent = 'Copier', 1500); };
+/* Rapport de problème : préparé sur ce PC, relu puis envoyé par le joueur lui-même */
+{
+  let recu = '', affiche = '';
+  const lu = id => $(id).querySelector('b')?.textContent || '–', ecrire = () => { const d = $('jt-description').value.trim(); $('jt-texte').textContent = `Rapport Verse Console\n\n${d ? `== Description ==\n${d}\n\n` : ''}${affiche}\n\n${recu}`; };
+  $('journal-voir').onclick = async () => {
+    Bio.maj(etat.trame, etat.equipement || []); affiche = ['== Affiché par la page ==', `Santé ${lu('b-sante')}, oxygène du sang ${lu('b-o2')}, satiété ${lu('b-faim')}, hydratation ${lu('b-eau')}, pouls ${$('b-bpm').textContent || '–'}, corps ${$('b-corps').textContent || '–'}`, `Langue ${Langue.region}, fenêtre ${innerWidth} × ${innerHeight}, mode discret ${memoire.discret ? 'oui' : 'non'}`, navigator.userAgent].join('\n');
+    try { recu = (await appel('/api/rapport')).texte || ''; } catch { recu = 'La console ne répond pas : relancez-la, puis refaites le rapport.'; }
+    ecrire(); $('dlg-journal').showModal(); $('jt-texte').scrollTop = 0;
+  };
+  $('jt-description').oninput = ecrire;
+  $('jt-copier').onclick = async e => { const b = e.target; b.textContent = await Jeu.copier($('jt-texte').textContent) ? 'Copié' : 'Copie refusée'; setTimeout(() => b.textContent = 'Copier', 1500); };
+  $('jt-fichier').onclick = () => { const a = el('a', { href: URL.createObjectURL(new Blob(['\ufeff' + $('jt-texte').textContent.replace(/\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' })), download: `verse-console-rapport-${new Date().toLocaleString('sv').slice(0, 16).replace(/[ :]/g, '-')}.txt` }); a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1e4); };
+}
 $('obs-voir').onclick = () => { $('ob-adresse').textContent = `http://127.0.0.1:${location.port}/obs`; $('dlg-obs').showModal(); };
 $('ob-copier').onclick = async e => { const b = e.target; b.textContent = await Jeu.copier($('ob-adresse').textContent) ? 'Copié' : 'Copie refusée'; setTimeout(() => b.textContent = 'Copier', 1500); };
 $('liaison').onclick = () => $('dlg-jeu').showModal(); $('cle-base').onclick = () => $('dlg-cle').showModal();

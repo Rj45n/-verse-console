@@ -36,10 +36,14 @@ for _maison in (str(Path.home()), Path.home().as_posix()):
     cacher(_maison, "%USERPROFILE%")
 
 
-def noter(source, texte):
-    texte = re.sub(r"[\x00-\x1f\x7f]+", " ", str(texte))[:600]
+def masquer(texte):
     for a, b in list(_caches.items()):
         texte = re.sub(re.escape(a), lambda _: b, texte, flags=re.I)
+    return texte
+
+
+def noter(source, texte):
+    texte = masquer(re.sub(r"[\x00-\x1f\x7f]+", " ", str(texte))[:600])
     ligne = f"{time.strftime('%Y-%m-%d %H:%M:%S')} {source:<9} {texte[:400]}"
     with verrou:
         MEMOIRE.append(ligne)
@@ -73,6 +77,18 @@ def trame(t):
     if etat != _vu:
         noter("jeu", ", ".join(f"{k}={x}" for k, x in etat.items() if x != (_vu or {}).get(k)))
         _vu = etat
+
+
+def derniers(n):
+    """Les dernières lignes, démarrages précédents compris : un plantage vide la mémoire, pas le fichier."""
+    lignes = []
+    for f in (h.baseFilename for h in _journal.handlers if isinstance(h, logging.FileHandler)):
+        for nom in (f + ".1", f):
+            try:
+                lignes += Path(nom).read_text("utf-8", "replace").splitlines()
+            except OSError:
+                pass
+    return (lignes or lire().split("\n"))[-n:]
 
 
 def lire():

@@ -184,7 +184,7 @@ def page_mobile(Page, mobile, liaison, demo, racine, page):
                     if chemin == "/":
                         mobile.voir("page")
                     self.envoyer(200, page(nom) if nom == "code.html" else (racine / nom).read_bytes(), genre)
-            elif chemin in ("/", "/api/config", "/api/actions", "/api/base", "/api/mobile", "/api/journal", "/api/version", "/api/telemetrie"):
+            elif chemin in ("/", "/api/config", "/api/actions", "/api/base", "/api/mobile", "/api/journal", "/api/rapport", "/api/version", "/api/telemetrie"):
                 if not self.permis(chemin != "/"):
                     return
                 if chemin == "/":

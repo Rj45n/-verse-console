@@ -53,6 +53,7 @@
 Kostenlos und inoffiziell, nur für den persönlichen und nicht kommerziellen Gebrauch. Liest `GameTelemetryService` (127.0.0.1:2942) und kann starcitizen-api.com abfragen.
 
 ## Neuigkeiten
+- **1.14.1**: Sauerstoff heißt jetzt Blutsauerstoff: Das Spiel sendet den Vorrat des Anzugs nicht. Ein Wert, den das Spiel nicht sendet, wird auf allen Bildschirmen als „–“ angezeigt, nie als 0 %. Neue Schaltfläche *Problem melden*: Sie erstellt einen Bericht ohne persönliche Daten, den du prüfst und selbst sendest.
 - **1.14.0**: Mein Frachtraum: In einem Turm der MOLE kann die Konsole das Cargo-Feld auf deinem Bildschirm lesen (Erze, Qualität, Menge), dann Raffinerien vergleichen und den Wert der Ladung schätzen. Jede Spielsitzung wird mit Geld, Schiffen, Erzen und Verlauf gespeichert, ältere werden aus den Spielprotokollen rekonstruiert. Das Bergbau-Werkzeug zeigt auch, welche Erze im selben Felsen stecken, und ein Hinweis erscheint, wenn das Spiel keine Daten mehr sendet.
 - **1.13.3**: Bergbautürme wie die der MOLE haben eigene Tasten im Bedienpult: Laser, Module, Scan und Radar-Ping. Das Bergbau-Werkzeug öffnet sich dort von selbst.
 - **1.13.1**: Lange Listen haben jetzt ein Suchfeld, und Abbauorte sind vom nächsten zum entferntesten sortiert. Der Bergbau geht von deinem Standort aus, oder vom letzten bekannten Ort, wenn das Spiel im Menü ist.
@@ -104,7 +105,7 @@ Demo ohne das Spiel: `ConsoleDeBord.exe --demo --port 8643`
 - **Hilferuf**: im Bedienpult, kopiert eine Nachricht mit Ort, Gesundheit und Schiffszustand. Du fügst sie selbst ein, zum Beispiel in Discord: Die Konsole sendet nichts.
 - **Eigene Tasten**: *Tasten anpassen* sortiert, entfernt oder ergänzt jeden Spielbefehl, je nach Situation. Die Einstellung bleibt auf dem Gerät.
 - **Spielverlauf**: Warnungen, Ankünfte und Landungen der Reihe nach.
-- **Technisches Protokoll**: unten auf der Seite, was die Konsole gesendet und das Spiel geantwortet hat, zum Kopieren in eine Fehlermeldung. Ohne Handle, Guthaben, Ort oder Passphrase. Es bleibt auf diesem PC (`journal.log`, höchstens 600 KB).
+- **Problem melden**: unten auf der Seite, erstellt eine Textdatei mit der Version, den vom Spiel gesendeten Werten neben den angezeigten, den Vitalwerten der letzten zehn Minuten und dem technischen Protokoll. Du liest sie und sendest sie selbst: Nichts geht von allein hinaus. Ohne Handle, Guthaben, Ort oder Passphrase. Das Protokoll bleibt auf diesem PC (`journal.log`, höchstens 600 KB).
 - **Team**: Ein Code verbindet die Konsolen deiner Freunde. Treffpunkt und Hilferuf („Zu Hilfe kommen“ öffnet die Karte am Ort), Einsatzplan mit Rollen und Checkliste, gemeinsamer Abflug, Beute teilen.
   - Nachrichten werden mit dem Teamcode verschlüsselt (AES-256) und laufen über das öffentliche Relais [ntfy.sh](https://ntfy.sh), das deine IP-Adresse, aber nicht den Inhalt sieht und sie 12 Stunden aufbewahrt. Es wird nur kontaktiert, wenn du ein Team erstellst oder ihm beitrittst. `--relais https://…` nutzt deinen eigenen ntfy-Server, denselben für alle.
   - Nur deine Eingaben werden gesendet, nie die Telemetrie. Wer den Code hat, kann im Team lesen und schreiben.
@@ -161,4 +162,4 @@ Kostenloses, inoffizielles und unabhängiges Fanprojekt. Es wird von Roberts Spa
 - Bilder: Star Citizen Wiki, CC BY-SA, CC BY oder CC0, Urheber unter jedem Bild. Nur die README-Aufnahmen zeigen einige davon; die Dateien sind nicht in diesem Repository.
 
 ## Fragen, Fehler und Datenschutz
-Öffne ein Ticket im Tab *Issues*. Füge dort nie deine Passphrase oder deinen Schlüssel ein. Bitte wende dich wegen dieses Werkzeugs nicht an RSI.
+Klicke unten auf der Seite auf *Problem melden*, speichere den Bericht, öffne dann ein Ticket im Tab *Issues* und hänge ihn an. Tickets sind öffentlich: Lies den Bericht vorher durch. Füge dort nie deine Passphrase oder deinen Schlüssel ein. Bitte wende dich wegen dieses Werkzeugs nicht an RSI.

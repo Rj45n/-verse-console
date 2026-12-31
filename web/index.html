@@ -56,8 +56,9 @@
         <p id="b-lieu"></p>
         <div class="pouls"><svg id="b-coeur" viewBox="0 0 32 29" aria-hidden="true"><path d="M16 28C5 20 1 15 1 9a8 8 0 0 1 15-4 8 8 0 0 1 15 4c0 6-4 11-15 19Z"/></svg><div><b id="b-bpm">–</b><span>bpm</span></div><canvas id="b-ecg" title="Tracé illustratif, au rythme réel de votre cœur"></canvas></div>
         <div class="barre" id="b-sante"><span>Santé</span><i></i><b></b></div>
-        <div class="barre" id="b-o2"><span>O₂</span><i></i><b></b></div>
+        <div class="barre" id="b-o2"><span>O₂ sang</span><i></i><b></b></div>
         <dl class="mesures"><div><dt>Corps</dt><dd id="b-corps"></dd></div><div><dt>Dehors</dt><dd id="b-dehors"></dd></div><div><dt>Gravité</dt><dd id="b-gravite"></dd></div><div><dt>Air</dt><dd id="b-air"></dd></div><div><dt>Radiation</dt><dd id="b-rad"></dd></div></dl>
+        <p class="info b-note hors-widget">Le jeu n’envoie que l’oxygène du sang, pas la réserve de la combinaison.</p>
         <div class="besoins"><div id="b-eau"><i></i><span>Hydratation</span><b></b></div><div id="b-faim"><i></i><span>Satiété</span><b></b></div></div>
       </div>
       <div class="tenue">
@@ -216,7 +217,7 @@
 </main>
 <p id="retour" role="status"></p>
 
-<footer><label class="langue">Langue <select id="langue"><option value="">Comme le jeu</option><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option></select></label><label class="langue case" title="Pour diffuser ou partager une capture sans montrer votre compte"><input type="checkbox" id="discret"> Mode discret : cacher mon pseudo et mon solde</label><label class="langue case hors-widget"><input type="checkbox" id="maj-choix"> Me prévenir des nouvelles versions</label><label class="langue case hors-widget" id="maj-auto-zone" hidden><input type="checkbox" id="maj-auto"> Installer les nouvelles versions au lancement</label><button id="ranger" class="hors-widget">Ranger l'écran</button><button id="obs-voir" class="hors-widget">Affichage pour OBS</button><button id="journal-voir" class="hors-widget">Journal technique</button><span id="photos" hidden><span id="photos-etat"></span> <button id="photos-lancer">Télécharger les photos</button></span> Outil non officiel et indépendant, à usage personnel. Star Citizen est une marque de Cloud Imperium.</footer>
+<footer><label class="langue">Langue <select id="langue"><option value="">Comme le jeu</option><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option></select></label><label class="langue case" title="Pour diffuser ou partager une capture sans montrer votre compte"><input type="checkbox" id="discret"> Mode discret : cacher mon pseudo et mon solde</label><label class="langue case hors-widget"><input type="checkbox" id="maj-choix"> Me prévenir des nouvelles versions</label><label class="langue case hors-widget" id="maj-auto-zone" hidden><input type="checkbox" id="maj-auto"> Installer les nouvelles versions au lancement</label><button id="ranger" class="hors-widget">Ranger l'écran</button><button id="obs-voir" class="hors-widget">Affichage pour OBS</button><button id="journal-voir" class="hors-widget">Signaler un problème</button><span id="photos" hidden><span id="photos-etat"></span> <button id="photos-lancer">Télécharger les photos</button></span> Outil non officiel et indépendant, à usage personnel. Star Citizen est une marque de Cloud Imperium.</footer>
 
 <dialog id="dlg-jeu"><form method="dialog">
   <h2>Connecter Star Citizen</h2>
@@ -253,9 +254,10 @@
   <div class="boutons"><button value="fermer">Fermer</button><button type="button" id="ob-copier" class="fort">Copier</button></div>
 </form></dialog>
 <dialog id="dlg-journal"><form method="dialog">
-  <h2>Journal technique</h2><p class="info">Ce qu'a fait la console, pour comprendre un bug. Il ne contient ni pseudo, ni solde, ni phrase secrète, et reste sur ce PC. Copiez-le pour l'ajouter à un signalement.</p>
+  <h2>Signaler un problème</h2><p class="info">Rien n’est envoyé tout seul : relisez ce rapport, puis transmettez-le vous-même. Il ne contient ni pseudo, ni solde, ni lieu, ni phrase secrète, sauf si vous les écrivez dans la description.</p>
+  <label class="champ">Que se passe-t-il ? <textarea id="jt-description" rows="3" maxlength="1500" placeholder="Exemple : hydratation 40 % dans le jeu, 75 % dans la console"></textarea></label>
   <pre id="jt-texte" data-brut></pre>
-  <div class="boutons"><button value="fermer">Fermer</button><button type="button" id="jt-copier" class="fort">Copier</button></div>
+  <div class="boutons"><button value="fermer">Fermer</button><a id="jt-ticket" href="https://github.com/Rj45n/-verse-console/issues/new" target="_blank" rel="noopener noreferrer">Ouvrir un ticket public sur GitHub</a><button type="button" id="jt-copier">Copier</button><button type="button" id="jt-fichier" class="fort">Enregistrer le rapport</button></div>
 </form></dialog>
 <dialog id="dlg-alertes"><form method="dialog">
   <h2>Alertes</h2>
