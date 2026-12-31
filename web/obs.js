@@ -5,7 +5,7 @@
   const CASES = [['Vitesse', (v, i) => bon(i.speed) ? `${n(i.speed)} m/s` : ''], ['Hauteur sol', (v, i) => bon(i.radar_altitude) && i.radar_altitude < 1e5 ? `${n(i.radar_altitude)} m` : ''], ['Boucliers', v => bon(v.shields?.level) ? pct(v.shields.level) : ''], ['Coque', v => bon(v.health) ? pct(v.health) : ''], ['Hydrogène', (v, i) => bon(i.hydrogen_fuel) ? pct(i.hydrogen_fuel) : '']];
   for (const [nom] of CASES) { const d = document.createElement('div'), s = document.createElement('span'), b = document.createElement('b'); s.textContent = nom; d.append(s, b); $('o-cases').append(d); cases.set(nom, [d, b]); }
   const pose = (e, t) => { if (e.textContent !== t) e.textContent = t; };
-  let flux, nouvelle = 0; const joindre = () => { flux?.close(); nouvelle = Date.now(); flux = new EventSource('/api/flux'); flux.onmessage = lire; };
+  let flux, nouvelle = 0; const joindre = () => { flux?.close(); nouvelle = Date.now(); flux = new EventSource('/api/flux?obs'); flux.onmessage = lire; };
   setInterval(() => { if (Date.now() - nouvelle > 8000) { $('obs').hidden = true; joindre(); } }, 1000);
   function lire(m) {
     nouvelle = Date.now();

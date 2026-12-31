@@ -429,7 +429,7 @@ class Tests(unittest.TestCase):
         for faux in ({"digest": None}, {"digest": "md5:" + bon}, {"browser_download_url": "https://github.com/autre/x/ConsoleDeBord.exe"}, {"size": 0}, {"size": 10**9}, {"name": "autre.exe"}):
             with self.assertRaises(N.Echec): N.paquet(r(**faux))
         with self.assertRaises(N.Echec): N.paquet({**r(), "tag_name": "v0.0.1"})
-        with tempfile.TemporaryDirectory() as d, mock.patch.object(donnees, "DOSSIER", Path(d) / "donnees"), mock.patch.object(N, "PROGRAMME", Path(d) / "Console.exe"), mock.patch.object(N, "FIGE", True), mock.patch.object(N.time, "sleep"), mock.patch.object(N, "relance", []), \
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(donnees, "DOSSIER", Path(d) / "donnees"), mock.patch.object(N, "PROGRAMME", Path(d) / "Console.exe"), mock.patch.object(N, "POSSIBLE", True), mock.patch.object(N.time, "sleep"), mock.patch.object(N, "relance", []), \
              mock.patch.object(N, "suivi", {"etape": "", "part": 0, "erreur": ""}), mock.patch.object(N, "demander", side_effect=lambda: r()), mock.patch.object(N.urllib.request, "urlopen") as net, mock.patch.object(N, "essayer") as essai:
             exe = N.PROGRAMME; exe.write_bytes(b"MZ ancien")
             def recevoir(octets, adresse="https://objects.githubusercontent.com/x"):
@@ -532,6 +532,62 @@ class Tests(unittest.TestCase):
         code = self.ouvrir(); self.mob("POST", "/api/code", {"code": code}); c = self.cookie.split(";")[0]
         self.assertEqual(self.mob("GET", "/api/journal", Cookie=c)[0], 403)
         self.assertEqual(self.mob("POST", "/api/trace", {"texte": "x"})[0], 401)
+
+    def test_windows(self):
+        import poste, winreg, sys
+        from unittest import mock
+        self.assertTrue(poste.tourne(Path(sys.executable).name.lower()) or poste.tourne("python.exe")); self.assertFalse(poste.tourne("absent-du-pc.exe"))
+        for t, bon in (([3, 0x21], True), ([0, 0x7C], True), ([0, 0x41], False), ([4, 0x41], False), ([3, 0x11], False), ([9, 0x41], False), ([3, True], False), ("x", False)): self.assertEqual(poste.touche_valable(t), bon, t)
+        cle = r"Software\VerseConsoleEssai"; l = serveur.Liaison("127.0.0.1:1")
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / "windows.json"; p = poste.Poste(f, 8700, l, programme="C:/Mes jeux/ConsoleDeBord.exe", cle=cle); self.assertFalse(p.etat()["avec_jeu"]); self.assertFalse(p.etat()["raccourcis"]); self.assertTrue(p.etat()["possible"])
+            try:
+                self.assertIsNone(p.regler({"avec_jeu": True}))
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, cle) as r: self.assertEqual(winreg.QueryValueEx(r, poste.NOM)[0], '"C:/Mes jeux/ConsoleDeBord.exe" --attendre --port 8700')
+                self.assertTrue(poste.Poste(f, 8700, l).etat()["avec_jeu"]); self.assertIsNone(p.regler({"avec_jeu": False}))
+                with winreg.OpenKey(winreg.HKEY_CURRENT_USER, cle) as r: self.assertRaises(FileNotFoundError, winreg.QueryValueEx, r, poste.NOM)
+            finally: winreg.DeleteKey(winreg.HKEY_CURRENT_USER, cle)
+            self.assertEqual(p.regler({"touches": {"aide": [3, 0x21]}}), "DOUBLE"); self.assertIsNone(p.regler({"touches": {"aide": None}})); self.assertIsNone(poste.Poste(f, 8700, l).etat()["touches"]["aide"])
+            for x in ({}, {"avec_jeu": 1}, {"autre": True}, {"touches": {"aide": [0, 65]}}, {"touches": {"x": None}}): self.assertRaises(ValueError, p.regler, x)
+            f.write_text('{"place": {"coins": [1], "ecran": 3}, "touches": {"aide": "x"}}', "utf-8"); self.assertIsNone(poste.Poste(f, 1, l).d["place"]); f.write_text("[]", "utf-8"); poste.Poste(f, 1, l)
+            f.write_text('{"avec_jeu": true}', "utf-8"); p = poste.Poste(f, 8700, l, programme="x", cle=cle); vus = []; p.ouvrir = lambda: vus.append(1); etats = iter([True, True])  # lancé avec Windows, le jeu arrive
+            with mock.patch.object(poste, "tourne", lambda: next(etats, True)), mock.patch.object(poste.time, "sleep", lambda s: setattr(p, "fini", len(vus) > 0)): p.veiller(True)
+            self.assertEqual(vus, [1])
+        self.assertRaises(ValueError, poste.Poste(None, 1, l).regler, {"avec_jeu": True})  # démo : rien n'est inscrit dans Windows
+        self.assertFalse(l.geste("suivant")); l.vue("tablette", 1); self.assertTrue(l.geste("aide")); l.vue("pc", 1); l.geste("aide"); l.geste("suivant")
+        g = l.attendre(-1)[1]["gestes"]; self.assertEqual([x[1:] for x in g], [["aide", "tablette"], ["aide", "pc"], ["suivant", ""]]); self.assertTrue(g[0][0] < g[1][0] < g[2][0])
+        self.assertEqual(json.loads(self.req("GET", "/api/poste")[1]), {}); self.assertEqual(self.req("POST", "/api/poste", {"retenir": True})[0], 400)
+        code = self.ouvrir(); self.mob("POST", "/api/code", {"code": code}); c = self.cookie.split(";")[0]
+        self.assertEqual(self.mob("GET", "/api/poste", Cookie=c)[0], 403); self.assertEqual(self.mob("POST", "/api/poste", {"retenir": True}, Cookie=c)[0], 403)
+
+    def test_dossier_du_jeu(self):
+        import dossier, os
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as d:
+            sc = Path(d) / "Mes jeux" / "Roberts Space Industries" / "StarCitizen"; log = sc / "LIVE" / "Game.log"; log.parent.mkdir(parents=True); log.write_text("x")
+            (sc / "PTU").mkdir(); vieux = sc / "PTU" / "Game.log"; vieux.write_text("x"); os.utime(vieux, (1, 1))
+            for p in (log, log.parent, sc, sc.parent, sc.parent.parent, f'"{sc}"', log.parent / "Bin64" / "StarCitizen.exe"): self.assertEqual(dossier.dans(p), (log, None), p)
+            for p, f in ((d, "INTROUVABLE"), (sc / "absent", "INTROUVABLE"), ("//serveur/jeu", "CHEMIN"), ("\\\\serveur\\jeu", "CHEMIN"), ("LIVE", "CHEMIN"), ("", "CHEMIN")): self.assertEqual(dossier.dans(p), (None, f), p)
+            panne = OSError(22, "E/S", "F:", 1117); vrai = Path.iterdir
+            def casse(p):
+                if str(p).startswith("F:"): raise panne
+                return vrai(p)
+            with mock.patch.object(Path, "iterdir", casse):  # le plantage signalé : disque F: en erreur
+                self.assertEqual(dossier.chercher(["F:/", Path(d) / "vide"]), (None, ["F: illisible (1117)"])); self.assertEqual(dossier.dans("F:/Jeux"), (None, "DISQUE"))
+            f = Path(d) / "jeu.json"; j = dossier.Dossier(None, f)
+            with mock.patch.object(dossier, "chercher", lambda: (None, [])):
+                self.assertEqual(j.etat()["dossier"], ""); self.assertEqual(j.choisir(d), "INTROUVABLE"); self.assertFalse(f.exists()); self.assertIsNone(j.choisir(str(sc))); self.assertEqual(j.journal(), log)
+                self.assertEqual(dossier.Dossier(None, f).journal(), log); s = serveur.Suivi(serveur.Liaison("127.0.0.1:1"))
+                with mock.patch.object(serveur.donnees, "DOSSIER", Path(d)):
+                    s.suivre(vieux); un = s.lecteur; s.suivre(log); self.assertTrue(un.arrete); self.assertFalse(s.lecteur.arrete); s.suivre(log); s.lecteur.arrete = True; time.sleep(1.2)
+                import socket
+                with socket.socket() as x: x.bind(("127.0.0.1", 0)); p = x.getsockname()[1]
+                web = serveur.fabriquer(self.liaison, self.secrets, p, jeu=j); threading.Thread(target=web.serve_forever, daemon=True).start()
+                lire = lambda *a: (lambda r: (r[0], json.loads(r[1])))(self.req(*a, _port=p))
+                self.assertEqual(lire("GET", "/api/jeu")[1]["choisi"], str(log.parent)); self.assertEqual(lire("POST", "/api/jeu", {"dossier": "x"})[1]["erreur"], "CHEMIN"); self.assertEqual(lire("POST", "/api/jeu", {"dossier": 3})[0], 400)
+                self.assertEqual(lire("POST", "/api/jeu", {"dossier": ""})[1], {"dossier": "", "choisi": "", "fixe": False, "illisibles": False}); self.assertEqual(lire("POST", "/api/jeu", {"dossier": str(sc)})[1]["dossier"], str(log.parent)); web.shutdown(); web.server_close()
+        code = self.ouvrir(); self.mob("POST", "/api/code", {"code": code}); c = self.cookie.split(";")[0]
+        self.assertEqual(self.mob("GET", "/api/jeu", Cookie=c)[0], 403); self.assertEqual(self.mob("POST", "/api/jeu", {"dossier": ""}, Cookie=c)[0], 403)
 
     def test_rapport_de_probleme(self):
         import rapport, traces

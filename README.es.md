@@ -53,6 +53,8 @@
 Gratuito y no oficial, para uso personal y no comercial. Lee `GameTelemetryService` (127.0.0.1:2942) y puede consultar starcitizen-api.com.
 
 ## Novedades
+- **1.15.0**: La consola se integra en Windows. Un icono junto al reloj para abrirla, actualizarla o salir. Puede abrirse al iniciar el juego, volver a abrirse en tu segunda pantalla y responder a atajos de teclado mientras juegas. Una guía de inicio en cuatro pasos con marcas y un botón *Examinar* para la carpeta del juego.
+- **1.14.2**: Ya puedes elegir la carpeta del juego: haz clic en el botón de conexión, arriba a la izquierda, y luego en *Carpeta del juego*. Una unidad averiada o desconectada ya no impide que la consola arranque.
 - **1.14.1**: El oxígeno se llama ahora oxígeno en sangre: el juego no envía la reserva del traje. Un valor que el juego no envía se muestra como «–» en todas las pantallas, nunca como 0 %. Nuevo botón *Informar de un problema*: prepara un informe sin datos personales, que revisas y envías tú.
 - **1.14.0**: Mi bodega: en una torreta de la MOLE, la consola puede leer el panel Cargo en tu pantalla (minerales, calidad, cantidad), y luego comparar refinerías y estimar cuánto vale la carga. Cada sesión de juego se guarda con el dinero, las naves, los minerales y su desarrollo, y las más antiguas se reconstruyen con los registros del juego. La herramienta Minería también muestra qué minerales comparten la misma roca, y un aviso indica cuándo el juego deja de enviar datos.
 - **1.13.3**: Las torretas de minería, como las de la MOLE, tienen sus propios botones en los mandos: láser, módulos, escaneo y ping de radar. La herramienta Minería se abre ahí sola.
@@ -92,6 +94,7 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
 
 ## Funciones
 - **Cabina**: estado de la nave, combustible, alertas y un holograma de la nave que pilotas. Las opciones con borde continuo se pueden pulsar y envían una orden por clic. Las de borde punteado son solo indicadores. Cortar la energía, los motores o el IFCS pide un segundo clic.
+- **Windows y atajos**: al final de la página. Al principio todo está desactivado, salvo volver a abrir la ventana en el mismo lugar. Los atajos cambian de pantalla, muestran la consola o piden ayuda a tu equipo; nunca pulsan una tecla en el juego. La petición de ayuda avisa a tu equipo sin dar tu posición; después escribes dónde estás.
 - **Mandos**: cifras y botones grandes según la situación (aterrizado, vuelo, quantum, combate, minería, salvamento, escaneo, torreta, a pie), revisión antes del despegue, ganancias de la sesión y temporizadores.
 - **Modos de juego**: en la parte superior de los mandos, elige lo que has venido a hacer. Vale en nave y a pie, y cada dispositivo guarda su elección. *Combate*: escudos cara por cara, armas y, a pie, las armas y plumas médicas que llevas. *Minería*: firma del radar, dónde encontrar el mineral y qué minar aquí. *Transporte*: contratos en curso, rutas rentables y zona de carga. *Salvamento*: dónde vender al mejor precio. *Exploración*: combustible, escaneo y estaciones más cercanas. *Automático* sigue a la nave por sí solo.
 - **Modo experto**: en los mandos, un panel para la energía de la nave. Mira qué sistemas están encendidos o en alerta, los escudos cara por cara y las armas, y enciende o apaga la nave, los propulsores, las armas y los escudos. El juego aún no comunica el reparto de energía entre los módulos.
@@ -138,7 +141,7 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
 - La API puede cambiar con cada actualización del juego.
 
 ## Datos y privacidad
-Tus datos de juego se quedan en este PC y en los dispositivos que conectes tú. La página solo es accesible desde este ordenador, salvo que abras el acceso para el teléfono. Windows cifra la frase secreta y la clave en `secrets.dat` (`%LOCALAPPDATA%\ConsoleDeBord`, o junto al programa). *Olvidar* las borra. Las búsquedas de la pestaña *Base de datos* van a starcitizen-api.com. Las descargas de datos e imágenes contactan con GitHub y Star Citizen Wiki, siempre en bloque, así que nunca revelan qué pilotas o llevas puesto.
+Tus datos de juego se quedan en este PC y en los dispositivos que conectes tú. La página solo es accesible desde este ordenador, salvo que abras el acceso para el teléfono. Windows cifra la frase secreta y la clave en `secrets.dat` (`%LOCALAPPDATA%\ConsoleDeBord`, o junto al programa). *Olvidar* las borra. Las búsquedas de la pestaña *Base de datos* van a starcitizen-api.com. Las descargas de datos e imágenes contactan con GitHub y Star Citizen Wiki, siempre en bloque, así que nunca revelan qué pilotas o llevas puesto. La lista de lo que se guarda y se envía está en [PRIVACY.md](PRIVACY.md) (inglés, francés).
 
 ## Desde el código fuente
 Windows, Python 3.12.

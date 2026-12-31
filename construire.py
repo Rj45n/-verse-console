@@ -17,7 +17,7 @@ def fiche(cible):
 kids=[StringFileInfo([StringTable('040904B0', [{", ".join(f"StringStruct({a!r}, {b!r})" for a, b in textes.items())}])]), VarFileInfo([VarStruct('Translation', [1033, 1200])])])""", "utf-8")
 
 
-def icone(cible, n=256):
+def image(n=256):
     """La flèche de l'interface, dessinée ici : aucune image du jeu."""
     pts = [(.5, .09), (.81, .875), (.5, .69), (.19, .875)]
 
@@ -35,7 +35,11 @@ def icone(cible, n=256):
             a = sum(dedans((i + dx) / n, (j + dy) / n) for dx in (.25, .75) for dy in (.25, .75)) * 255 // 4
             lignes += bytes((0x5C, 0xC8, 0xFF, a))
     bloc = lambda t, d: struct.pack(">I", len(d)) + t + d + struct.pack(">I", zlib.crc32(t + d))
-    png = b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", struct.pack(">IIBBBBB", n, n, 8, 6, 0, 0, 0)) + bloc(b"IDAT", zlib.compress(lignes, 9)) + bloc(b"IEND", b"")
+    return b"\x89PNG\r\n\x1a\n" + bloc(b"IHDR", struct.pack(">IIBBBBB", n, n, 8, 6, 0, 0, 0)) + bloc(b"IDAT", zlib.compress(lignes, 9)) + bloc(b"IEND", b"")
+
+
+def icone(cible):
+    png = image()
     cible.write_bytes(struct.pack("<HHH", 0, 1, 1) + struct.pack("<BBBBHHII", 0, 0, 0, 0, 1, 32, len(png), 22) + png)
 
 

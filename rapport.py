@@ -33,13 +33,14 @@ def _nettoyer(texte, secrets):
     return traces.masquer(re.sub(r"\b(?!127\.0\.0\.1\b)\d{1,3}(?:\.\d{1,3}){3}\b", "[ip]", texte))
 
 
-def preparer(liaison, demo=False, langue=None, secrets=()):
+def preparer(liaison, demo=False, langue=None, jeu=None, secrets=()):
     with liaison.cond:
         phase, code, muet, t, age = liaison.phase, liaison.code, liaison.muet, liaison.trame or {}, time.time() - liaison.recu
     acteur, v = t.get("actor") or {}, (t.get("vehicle") or {}).get("state") or {}
     etat, vol = acteur.get("state") or {}, v.get("flight") or {}
     une = lambda nom, x: f"{nom} : {json.dumps(_arrondi(x), ensure_ascii=False)}" if x else f"{nom} : rien reçu"
     lignes = [f"Version {VERSION}{' (démonstration)' if demo else ''}, Windows {sys.getwindowsversion().build}, langue du jeu {langue or 'inconnue'}",
+              *([f"Dossier du jeu : {'imposé' if jeu.impose else 'choisi' if jeu.choisi else 'automatique'}, {'trouvé' if jeu.journal() else 'introuvable'}{', ' + ', '.join(jeu.fautes) if jeu.fautes else ''}"] if jeu else []),
               f"Rapport du {time.strftime('%Y-%m-%d %H:%M:%S')}",
               f"Liaison : {phase}{f' ({code})' if code else ''}, {'le jeu se tait' if muet else 'dernier message il y a %.1f s' % age}",
               "", "== Envoyé par le jeu ==", une("Corps", acteur.get("vitals")), une("Environnement", acteur.get("environment")),

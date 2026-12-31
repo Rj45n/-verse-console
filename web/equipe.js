@@ -96,6 +96,12 @@ const Equipe = (() => {
     const sos = new Set(e.sos.map(s => s.de + s.t)); if (vus) for (const s of e.sos) if (s.de !== e.moi && !vus.has(s.de + s.t)) Jeu.parler(`${nomDe(s.de)} demande de l\u2019aide`, true); vus = sos;
     battre();
   }
-  return { suivre, proposer, dedans };
+  /* Raccourci clavier : l'appel part sans lieu, que la console ne transmet jamais d'elle-même ; le formulaire s'ouvre pour le donner */
+  async function aide() {
+    if (!dedans()) return Jeu.parler('Appel non envoyé : vous n\u2019êtes dans aucune équipe', true);
+    const ok = await envoyer('sos', { lieu: tr('Lieu à préciser'), sys: '', note: '' }); Jeu.parler(ok ? 'Appel à l\u2019aide envoyé' : 'Appel à l\u2019aide non envoyé', true);
+    if (ok) { onglets.find(b => b.dataset.ecran === 'equipe').click(); $('eq-sos').closest('details').open = true; $('eq-sos').lieu.focus(); }
+  }
+  return { suivre, proposer, dedans, aide };
 })();
 window.suivreEquipe = Equipe.suivre; window.equipeActive = Equipe.dedans;

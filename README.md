@@ -64,6 +64,8 @@ The executable is not signed, so Windows SmartScreen may show "Windows protected
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## What's new
+- **1.15.0**: The console settles into Windows. An icon near the clock to open, update or quit it. It can open when the game starts, reopen on your second screen, and answer keyboard shortcuts while you play. A four-step setup guide with ticks, and a *Browse* button for the game folder.
+- **1.14.2**: You can now choose the game folder: click the connection button at the top left, then *Game folder*. A failing or disconnected drive no longer stops the console from starting.
 - **1.14.1**: Oxygen is now called blood oxygen: the game does not send your suit's supply. A value the game does not send is shown as “–” on every screen, never as 0%. New *Report a problem* button: it prepares a report without personal details, which you check and send yourself.
 - **1.14.0**: My cargo hold: in a MOLE turret, the console can read the Cargo panel on your screen (ores, quality, quantity), then compare refineries and estimate what the load is worth. Every play session is kept, with money, ships, ores and timeline, and older ones are rebuilt from the game logs. The Mining tool also shows which ores share the same rock, and a banner tells you when the game stops sending data.
 - **1.13.3**: Mining turrets, such as the ones on the MOLE, have their own buttons in the Control desk: laser, modules, scanning and radar ping. The Mining tool opens there by itself.
@@ -92,6 +94,7 @@ All downloads are on the [releases page](https://github.com/Rj45n/-verse-console
 
 ## Features
 - **Cockpit**: ship status, fuel, alerts and a hologram of the ship you are flying. Options with a solid border can be clicked and send one game command per click. Dotted ones are indicators only. Cutting power, engines or IFCS asks for a second click.
+- **Windows and shortcuts**: at the bottom of the page. All off by default, except reopening the window in the same place. Shortcuts change screen, show the console or call your team for help; they never press a key in the game. The call for help alerts your team without giving your position; you then type where you are.
 - **Control desk**: figures and large buttons that follow the situation (landed, flight, quantum, combat, mining, salvage, scanning, turret, on foot), a pre-flight check, session earnings and timers.
 - **Play styles**: at the top of the control desk, choose what you came to do. It applies in a ship and on foot, and each device keeps its own choice. *Combat*: shields face by face, weapons, and on foot the weapons and med pens you carry. *Mining*: radar signature, where to find the ore and what can be mined here. *Hauling*: current contracts, profitable routes and loading area. *Salvage*: where to sell at the best price. *Exploration*: fuel, scanning and the closest stations. *Automatic* follows the ship on its own.
 - **Expert mode**: in the Control desk, one panel for the ship's power. See which systems are on or in alert, the shields face by face and the weapons, and switch the ship, thrusters, weapons and shields on or off. The game does not yet share how power is split between modules.
@@ -138,7 +141,7 @@ All downloads are on the [releases page](https://github.com/Rj45n/-verse-console
 - The API can change with any game update.
 
 ## Data and privacy
-Your game data stays on this PC, and on the devices you connect yourself. The page is only reachable from this computer unless you open the phone access. The passphrase and the key are encrypted by Windows in `secrets.dat` (`%LOCALAPPDATA%\ConsoleDeBord`, or next to the program). *Forget* erases them. Searches in the *Database* tab go to starcitizen-api.com. The data and picture downloads contact GitHub and the Star Citizen Wiki, always as a whole, so they never reveal what you fly or wear.
+Your game data stays on this PC, and on the devices you connect yourself. The page is only reachable from this computer unless you open the phone access. The passphrase and the key are encrypted by Windows in `secrets.dat` (`%LOCALAPPDATA%\ConsoleDeBord`, or next to the program). *Forget* erases them. Searches in the *Database* tab go to starcitizen-api.com. The data and picture downloads contact GitHub and the Star Citizen Wiki, always as a whole, so they never reveal what you fly or wear. The full list of what is kept and sent is in [PRIVACY.md](PRIVACY.md).
 
 ## From source
 Windows, Python 3.12.

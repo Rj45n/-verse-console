@@ -9,7 +9,10 @@ PROFIL = "user/client/0/Profiles/default/attributes.xml"
 
 def fichier(log):
     f = log and log.parent / PROFIL
-    return f if f and f.is_file() else None
+    try:
+        return f if f and f.is_file() else None
+    except OSError:  # disque en panne ou débranché
+        return None
 
 
 def valeur(texte, nom):

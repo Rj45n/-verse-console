@@ -1,8 +1,8 @@
 """Où se trouvent les fichiers, en version Python comme en exécutable unique."""
-import os, sys
+import ctypes, os, sys
 from pathlib import Path
 
-VERSION = "1.14.1"
+VERSION = "1.15.0"
 FIGE = getattr(sys, "frozen", False)
 # Fichiers livrés avec l'application, en lecture seule
 ICI = Path(sys._MEIPASS) if FIGE else Path(__file__).resolve().parent
@@ -18,4 +18,13 @@ def _donnees():
     return d
 
 
+def _magasin():
+    """Installée par le Microsoft Store : c'est lui qui met à jour, et le dossier du programme est en lecture seule."""
+    try:
+        return ctypes.windll.kernel32.GetCurrentPackageFullName(ctypes.byref(ctypes.c_uint32(0)), None) == 122
+    except AttributeError:
+        return False
+
+
+MAGASIN = _magasin()
 DONNEES = _donnees()

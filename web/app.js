@@ -388,7 +388,7 @@ function ecarter(t) { const i = t?.vehicle?.state?.flight?.instruments; if (i &&
 let version = ''; /* console mise à jour : la page se recharge seule, sinon une tablette garderait l'ancienne */
 function recevoir(n) {
   if (n.version && version && n.version !== version && !document.querySelector('dialog[open]')) return location.reload(); if (n.version) version ||= n.version;
-  ecarter(n.trame);
+  ecarter(n.trame); window.suivreGestes?.(n.gestes);
   masquer(n.trame?.actor?.state); const avant = etat.phase, tu = !!etat.muet; etat = n; const vu = n.trame?.vehicle?.state; if (vu) dernier = { nom: vu.name, sante: vu.health, t: Date.now() }; Carte.suivre(n.trame); basculer(n.trame); window.suivreJeu?.(n); window.suivreEquipe?.(n.equipe); Plans.maj(n.plan); Soute.maj(n.soute); if (typeof Histoire !== 'undefined') Histoire.maj(n.histoire); if (typeof Sessions !== 'undefined') Sessions.maj(n.sessions);
   if (n.phase !== avant || !!n.muet !== tu) {
     $('muet-bandeau').hidden = !n.muet;
@@ -400,7 +400,7 @@ function recevoir(n) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && flux) dessiner(); });
 $('info-actions').textContent = 'Connectez le jeu pour voir les commandes.'; afficherActions();
-appel('/api/config').then(c => { demo = c.demo; if (!c.phrase) $('dlg-jeu').showModal(); }).catch(() => {});
+appel('/api/config').then(c => { demo = c.demo; if (!c.phrase) (typeof Guide !== 'undefined' && Guide || $('dlg-jeu')).showModal(); }).catch(() => {});
 let flux; /* après le chargement de carte.js */
 /* Une coupure de Wi-Fi peut ne donner aucune erreur : après 8 s sans nouvelle, on le montre et on rouvre la liaison */
 let nouvelle = 0;

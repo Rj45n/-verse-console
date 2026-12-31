@@ -184,7 +184,7 @@ def page_mobile(Page, mobile, liaison, demo, racine, page):
                     if chemin == "/":
                         mobile.voir("page")
                     self.envoyer(200, page(nom) if nom == "code.html" else (racine / nom).read_bytes(), genre)
-            elif chemin in ("/", "/api/config", "/api/actions", "/api/base", "/api/mobile", "/api/journal", "/api/rapport", "/api/version", "/api/telemetrie"):
+            elif chemin in ("/", "/api/config", "/api/actions", "/api/base", "/api/mobile", "/api/journal", "/api/rapport", "/api/jeu", "/api/poste", "/api/version", "/api/telemetrie"):
                 if not self.permis(chemin != "/"):
                     return
                 if chemin == "/":
@@ -203,10 +203,10 @@ def page_mobile(Page, mobile, liaison, demo, racine, page):
             if self.path in ("/api/action", "/api/trace", "/api/equipe", "/api/prix", "/api/plans", "/api/achats", "/api/soute"):
                 return super().do_POST()
             if self.path != "/api/code":
-                self.close_connection = True
-                return self.envoyer(403, {"erreur": "INTERDIT"})
+                self.envoyer(403, {"erreur": "INTERDIT"})
+                return self.vider()
             if not self.permis(True, code=True):
-                return
+                return self.vider()
             d = self.corps()
             jeton = mobile.entrer(d.get("code")) if isinstance(d, dict) else None
             if jeton:

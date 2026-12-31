@@ -95,5 +95,16 @@ if (!mobile) (() => {
       ...(reprendre ? [el('button', { type: 'button', onclick: async () => { const r = await appel('/api/connecter', { du_jeu: true, garder: $('garder-phrase').checked }).catch(() => ({ erreur: 1 })); $('err-jeu').textContent = r.erreur ? 'La phrase du jeu est illisible. Collez-la à la main.' : 'Connexion…'; } }, 'Utiliser la phrase du jeu')] : []),
       ...(manque && d.ouvert ? [el('button', { type: 'button', onclick: () => voir() }, 'Vérifier à nouveau')] : []));
   }
-  new MutationObserver(() => { if ($('dlg-jeu').open) voir(); }).observe($('dlg-jeu'), { attributes: true, attributeFilter: ['open'] }); if ($('dlg-jeu').open) voir();
+  /* Dossier du jeu : trouvé tout seul, ou collé par le joueur */
+  const REFUS = { CHEMIN: 'Collez un chemin complet, qui commence par la lettre du disque.', INTROUVABLE: 'Aucun Game.log dans ce dossier. Vérifiez-le, ou lancez le jeu une première fois.', DISQUE: 'Windows n\u2019arrive pas à lire ce disque. Vérifiez qu\u2019il est bien branché et en bon état.', ECRITURE: 'Dossier utilisé, mais la console n\u2019a pas pu le garder pour la prochaine fois.' };
+  async function situer(corps) {
+    let d; try { d = await appel('/api/jeu', corps); } catch { return; } const Z = $('dj'); if (!('dossier' in d)) { Z.hidden = true; return; } Z.hidden = false;
+    if (!corps && !d.dossier) Z.open = true; $('dj-ok').hidden = $('dj-parcourir').hidden = d.fixe; $('dj-chemin').disabled = d.fixe; $('dj-auto').hidden = d.fixe || !d.choisi; if (!d.erreur || d.erreur === 'ECRITURE') $('dj-chemin').value = d.dossier;
+    $('dj-etat').textContent = d.erreur ? REFUS[d.erreur] || 'Dossier refusé.' : d.dossier ? 'Jeu trouvé.' : d.illisibles ? 'Jeu introuvable, et un disque ne répond pas. Indiquez le dossier du jeu ci-dessous.' : 'Jeu introuvable. Indiquez son dossier ci-dessous.';
+    if (corps && !d.erreur) voir();
+  }
+  $('dj-ok').onclick = () => { if ($('dj-chemin').value.trim()) situer({ dossier: $('dj-chemin').value }); }; $('dj-auto').onclick = () => situer({ dossier: '' });
+  $('dj-parcourir').onclick = async e => { const b = e.currentTarget; b.disabled = true; try { await situer({ dossier: '', parcourir: true }); } finally { b.disabled = false; } };
+  $('dj-chemin').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); $('dj-ok').click(); } };
+  const ouverte = () => { if ($('dlg-jeu').open) { voir(); situer(); } }; new MutationObserver(ouverte).observe($('dlg-jeu'), { attributes: true, attributeFilter: ['open'] }); ouverte();
 })();

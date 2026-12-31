@@ -14,11 +14,11 @@ import grpc
 from google.protobuf.json_format import MessageToDict
 import donnees
 import achats, historique, nouveautes, plans, prix, reglages_jeu, sessions
-import rapport, soute
+import dossier, poste, rapport, soute
 import traces
 from equipe import RELAIS, Equipe, Refus
 import visuels
-from bureau import ouvrir, prevenir, relier_usb
+from bureau import prevenir, relier_usb
 from langue import langue_jeu, message
 from mobile import Mobile, page_mobile
 from visuels import genre as genre_image
@@ -26,7 +26,7 @@ from sc.game.telemetry.v1 import api_pb2 as api, api_pb2_grpc as api_grpc
 
 FICHIERS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
             "/trois.js": ("trois.js", "text/javascript"), "/visuels.js": ("visuels.js", "text/javascript"), "/modeles3d.js": ("modeles3d.js", "text/javascript"), "/vaisseau.js": ("vaisseau.js", "text/javascript"),
-            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/achats.js": ("achats.js", "text/javascript"), "/soute.js": ("soute.js", "text/javascript"), "/confort.js": ("confort.js", "text/javascript"), "/histoire.js": ("histoire.js", "text/javascript"), "/sessions.js": ("sessions.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/veille.webm": ("veille.webm", "video/webm"), "/vol.js": ("vol.js", "text/javascript"), "/equipe.js": ("equipe.js", "text/javascript"), "/commerce.js": ("commerce.js", "text/javascript"), "/minage.js": ("minage.js", "text/javascript"), "/plans.js": ("plans.js", "text/javascript"), "/qr.js": ("qr.js", "text/javascript"), "/obs": ("obs.html", "text/html"), "/obs.js": ("obs.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
+            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/achats.js": ("achats.js", "text/javascript"), "/soute.js": ("soute.js", "text/javascript"), "/confort.js": ("confort.js", "text/javascript"), "/poste.js": ("poste.js", "text/javascript"), "/histoire.js": ("histoire.js", "text/javascript"), "/sessions.js": ("sessions.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/veille.webm": ("veille.webm", "video/webm"), "/vol.js": ("vol.js", "text/javascript"), "/equipe.js": ("equipe.js", "text/javascript"), "/commerce.js": ("commerce.js", "text/javascript"), "/minage.js": ("minage.js", "text/javascript"), "/plans.js": ("plans.js", "text/javascript"), "/qr.js": ("qr.js", "text/javascript"), "/obs": ("obs.html", "text/html"), "/obs.js": ("obs.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
             "/vaisseaux.json": ("vaisseaux.json", "application/json"), "/bio.js": ("bio.js", "text/javascript"), "/carte.js": ("carte.js", "text/javascript"), "/carte.json": ("carte.json", "application/json")}
 BASE_DISTANTE = "https://api.starcitizen-api.com"
 # Lecture seule : les seules routes d'écriture du service (DELETE /v2/me) suppriment le compte.
@@ -89,6 +89,7 @@ class Liaison:
         self.equipement, self.contrats, self.equipe = [], [], None
         self.carnet, self.plan, self.historique = plans.Carnet(), [0, ""], historique.Historique()
         self.recu, self.muet = time.time(), False
+        self.vues, self.gestes = {"pc": 0, "tablette": 0}, []
         self.soute = soute.Soute(self, False)  # sans lecture de l'écran
         self.sessions = self.tenir()
 
@@ -202,6 +203,21 @@ class Liaison:
             self.version += 1
             self.cond.notify_all()
 
+    def vue(self, appareil, n):
+        with self.cond:
+            self.vues[appareil] += n
+
+    def geste(self, nom):
+        """Raccourci clavier transmis aux pages ouvertes. L'appel à l'aide ne part que d'un genre d'appareil. Faux si rien n'est ouvert."""
+        with self.cond:
+            cible = "pc" if self.vues["pc"] else "tablette"
+            if not self.vues[cible]:
+                return False
+            self.gestes = [*self.gestes[-4:], [max(int(time.time() * 1000), self.gestes[-1][0] + 1 if self.gestes else 0), nom, cible if nom == "aide" else ""]]
+            self.version += 1
+            self.cond.notify_all()
+            return True
+
     def attendre(self, vue):
         with self.cond:
             self.cond.wait_for(lambda: self.version != vue, timeout=3)  # au plus 3 s de silence : la page sait ainsi que la liaison vit
@@ -213,7 +229,7 @@ class Liaison:
         groupe = {"equipe": self.equipe.vue()} if self.equipe else {}  # hors du verrou : l'équipe prend le sien puis celui-ci
         groupe["soute"] = self.soute.vue()
         with self.cond:
-            return version, {**groupe, "phase": self.phase, "code": self.code, "adresse": self.adresse, "trame": self.trame, "evenements": self.evenements, "equipement": self.equipement, "contrats": self.contrats, "plan": self.plan, "histoire": self.historique.version, "sessions": self.sessions.version, "muet": self.muet}
+            return version, {**groupe, "gestes": self.gestes, "phase": self.phase, "code": self.code, "adresse": self.adresse, "trame": self.trame, "evenements": self.evenements, "equipement": self.equipement, "contrats": self.contrats, "plan": self.plan, "histoire": self.historique.version, "sessions": self.sessions.version, "muet": self.muet}
 
     def _appel(self, methode, requete):
         stub = self.stub
@@ -310,6 +326,7 @@ class Equipement:
         self.contrats, self.carnet, self.histoire = contrats, carnet, histoire
         self.fichier, self.signaler, self.noms = fichier, signaler, donnees.lire("equipement.json", {})
         self.generation = donnees.generation
+        self.arrete = False
         self.raz()
 
     def raz(self):
@@ -366,7 +383,7 @@ class Equipement:
         return [decrire(self.noms, p, c) for p, (c, _) in sorted(self.pieces.items())]
 
     def boucle(self):
-        while True:
+        while not self.arrete:
             self.lire()
             time.sleep(1)
 
@@ -376,10 +393,33 @@ def decrire(noms, port, classe):
     return {"port": port, "nom": nom, "poids": poids, "degats": degats, "temp": temp, "genre": genre}
 
 
-def trouver_log():
-    bases = [Path(f"{l}:/") / s / "Roberts Space Industries/StarCitizen" for l in "CDEFGH" for s in ("Program Files", "", "Games", "Jeux")]
-    logs = [c / "Game.log" for b in bases if b.is_dir() for c in b.iterdir() if (c / "Game.log").is_file()]
-    return max(logs, key=lambda f: f.stat().st_mtime, default=None)
+class Suivi:
+    """Suit le Game.log trouvé ou choisi ; un autre choix remplace le premier sans relancer la console."""
+    def __init__(self, liaison):
+        self.liaison, self.log, self.lecteur = liaison, None, None
+
+    def suivre(self, log):
+        if not log or log == self.log:
+            return
+        if self.lecteur:
+            self.lecteur.arrete = True
+        liaison, self.log = self.liaison, log
+        traces.noter("jeu", f"Game.log : {log}")
+        liaison.carnet = plans.Carnet(donnees.DOSSIER / "mes_plans.json", log, liaison.noter_plan)
+        liaison.historique.log = log
+
+        def anciens():
+            liaison.historique.archives()  # d'abord : les sessions reprennent ses morts et ses pertes
+            liaison.sessions.archives(log, contrats_dates)
+        self.lecteur = Equipement(log, liaison.equiper, Contrats(liaison.noter_contrats), liaison.carnet, liaison.historique)
+        for lire in (liaison.carnet.archives, anciens, self.lecteur.boucle):
+            threading.Thread(target=lire, daemon=True).start()
+
+    def attendre(self, jeu):
+        """Le jeu peut arriver plus tard : disque branché après coup, premier lancement."""
+        while not self.log:
+            self.suivre(jeu.journal())
+            time.sleep(dossier.REPIT)
 
 
 # ---------- starcitizen-api.com ----------
@@ -462,7 +502,7 @@ def page(nom, langue):
     return b.replace(b'<html lang="fr"', f'<html lang="fr" data-langue="{l}"'.encode(), 1) if l else b
 
 
-def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: None, journal=lambda: None):
+def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: None, journal=lambda: None, jeu=None, suivi=None, bord=None):
     hotes = {f"127.0.0.1:{port}", f"localhost:{port}"}
 
     class Page(BaseHTTPRequestHandler):
@@ -531,7 +571,7 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                 type_image = genre_image(corps)
                 self.envoyer(200, corps, type_image) if type_image else self.envoyer(404, {"erreur": "INCONNU"})
             elif u.path == "/api/flux":
-                self.flux()
+                self.flux(u.query != "obs")
             elif u.path == "/api/config":
                 self.envoyer(200, {"demo": demo, "phrase": bool(secrets.lire("phrase")), "cle": bool(secrets.lire("cle")), "version": VERSION, "langue": langue()})
             elif u.path == "/api/donnees":
@@ -542,6 +582,10 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                 self.envoyer(200, {"version": VERSION, "choix": False, "neuve": ""} if demo else nouveautes.etat())
             elif u.path == "/api/telemetrie":
                 self.envoyer(200, reglages_jeu.etat(journal()))
+            elif u.path == "/api/poste":
+                self.envoyer(200, bord.etat() if bord else {})
+            elif u.path == "/api/jeu":
+                self.envoyer(200, jeu.etat() if jeu else {})
             elif u.path == "/api/achats":
                 self.envoyer(200, achats.etat())
             elif u.path == "/api/plans":
@@ -559,7 +603,7 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
             elif u.path == "/api/journal":
                 self.envoyer(200, {"texte": traces.lire()})
             elif u.path == "/api/rapport":
-                self.envoyer(200, {"texte": rapport.preparer(liaison, demo, langue(), (secrets.lire("phrase") if not demo else "", secrets.lire("cle")))})
+                self.envoyer(200, {"texte": rapport.preparer(liaison, demo, langue(), jeu, (secrets.lire("phrase") if not demo else "", secrets.lire("cle")))})
             elif u.path == "/api/actions":
                 self.envoyer(200, liaison.actions())
             elif u.path == "/api/base":
@@ -570,13 +614,16 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
             else:
                 self.envoyer(404, {"erreur": "INCONNU"})
 
-        def flux(self):
+        def flux(self, compte):
+            """compte : une page de la console, et non l'affichage pour OBS."""
             self.send_response(200)
             self.send_header("Content-Type", "text/event-stream; charset=utf-8")
             self.send_header("Cache-Control", "no-store")
             self.send_header("Connection", "close")
             self.end_headers()
             self.close_connection, vue = True, -1
+            if compte:
+                liaison.vue(self.appareil, 1)
             try:
                 while True:
                     vue, etat = liaison.attendre(vue)
@@ -587,6 +634,18 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                     time.sleep(self.pause)
             except OSError:
                 pass  # onglet fermé
+            finally:
+                if compte:
+                    liaison.vue(self.appareil, -1)
+
+        def vider(self):
+            """Après un refus : fermer sans avoir lu la demande ferait couper la réponse par Windows."""
+            try:
+                self.connection.settimeout(1)
+                self.rfile.read(min(max(int(self.headers.get("Content-Length") or 0), 0), 10000))
+            except (OSError, ValueError):
+                pass
+            self.close_connection = True
 
         def corps(self):
             """Corps JSON de la requête, ou None s'il est invalide."""
@@ -600,13 +659,7 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
 
         def do_POST(self):
             if not self.permis(True):
-                try:  # fermer sans avoir lu la demande ferait couper la réponse par Windows
-                    self.connection.settimeout(1)
-                    self.rfile.read(min(max(int(self.headers.get("Content-Length") or 0), 0), 10000))
-                except (OSError, ValueError):
-                    pass
-                self.close_connection = True
-                return
+                return self.vider()
             try:
                 d = self.corps()
                 if not isinstance(d, dict):
@@ -654,6 +707,23 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                     faute = reglages_jeu.activer(journal(), d.get("actions") is True)
                     traces.noter("reglages", f"Game Telemetry : {faute or 'activée à la demande du joueur'}")
                     return self.envoyer(200, {**reglages_jeu.etat(journal()), **({"erreur": faute} if faute else {})})
+                elif self.path == "/api/poste":
+                    if not bord:
+                        raise ValueError
+                    faute = bord.regler(d)
+                    return self.envoyer(200, {**bord.etat(), **({"erreur": faute} if faute else {})})
+                elif self.path == "/api/jeu":
+                    if not isinstance(d.get("dossier"), str) or not jeu or jeu.impose:
+                        raise ValueError
+                    faute = jeu.choisir(d["dossier"]) if not d.get("parcourir") else None
+                    if d.get("parcourir") is True:
+                        choisi = poste.parcourir(message("parcourir", langue()))
+                        if not choisi:
+                            return self.envoyer(200, {**jeu.etat(), "annule": True})
+                        faute = jeu.choisir(choisi)
+                    if suivi and faute in (None, "ECRITURE"):
+                        suivi.suivre(jeu.journal())
+                    return self.envoyer(200, {**jeu.etat(), **({"erreur": faute} if faute else {})})
                 elif self.path == "/api/achats":
                     return self.envoyer(200, achats.actualiser())
                 elif self.path == "/api/soute":
@@ -785,6 +855,7 @@ def main():
     a.add_argument("--relais", default=RELAIS, help="serveur ntfy utilisé par l'équipe, le même pour tous")
     a.add_argument("--sans-navigateur", action="store_true")
     a.add_argument("--bavard", action="store_true", help="affiche aussi le journal technique dans la console")
+    a.add_argument("--attendre", action="store_true", help="n'ouvre la fenêtre qu'au démarrage du jeu")
     a.add_argument("--apres-maj", action="store_true", help=argparse.SUPPRESS)
     a.add_argument("--verifier", metavar="VERSION", help=argparse.SUPPRESS)
     o = a.parse_args()
@@ -820,25 +891,16 @@ def main():
         liaison.soute = soute.Soute(liaison)
         liaison.sessions = liaison.tenir(donnees.DOSSIER / "sessions.db")
         liaison.soute.lancer()
+    jeu, suivi = dossier.Dossier(o.log), None
     if not o.demo and not o.sans_log:
-        log = o.log or trouver_log()
-        traces.noter("demarrage", f"Game.log : {log or 'introuvable'}")
-        if log:
-            liaison.carnet = plans.Carnet(donnees.DOSSIER / "mes_plans.json", log, liaison.noter_plan)
-            liaison.historique.log = log
-            def anciens():
-                liaison.historique.archives()  # d'abord : les sessions reprennent ses morts et ses pertes
-                liaison.sessions.archives(log, contrats_dates)
-            for lire in (liaison.carnet.archives, anciens):
-                threading.Thread(target=lire, daemon=True).start()
-            threading.Thread(target=Equipement(log, liaison.equiper, Contrats(liaison.noter_contrats), liaison.carnet, liaison.historique).boucle, daemon=True).start()
-        else:
-            print("Game.log introuvable : l'équipement ne sera pas affiché. Indiquez-le avec --log.")
+        suivi = Suivi(liaison)
+        threading.Thread(target=suivi.attendre, args=(jeu,), daemon=True).start()
+    bord = poste.Poste(None if o.demo else DONNEES / "windows.json", o.port, liaison, lambda: langue_jeu(jeu.journal()))
     mobile = Mobile(o.port + 8, o.wifi_adresse, secrets)
     def servir(essais):  # l'ancienne console met un instant à rendre le port
         while True:
             try:
-                return fabriquer(liaison, secrets, o.port, o.demo, mobile, lambda: langue_jeu(o.log or trouver_log()), lambda: None if o.demo else o.log or trouver_log())
+                return fabriquer(liaison, secrets, o.port, o.demo, mobile, lambda: langue_jeu(jeu.journal()), lambda: None if o.demo else jeu.journal(), None if o.demo else jeu, suivi, bord)
             except OSError:
                 essais -= 1
                 if not essais:
@@ -852,10 +914,10 @@ def main():
         autre = deja_lancee(o.port, o.demo)
         if autre and nouveautes.rang(autre) >= nouveautes.rang(VERSION):  # la même, ou une plus récente : elle reste en place
             print(f"La console tourne déjà : http://127.0.0.1:{o.port}")
-            if not o.sans_navigateur:
-                ouvrir(f"http://127.0.0.1:{o.port}")
+            if not o.sans_navigateur and not o.attendre:
+                bord.ouvrir()
             return
-        langue = langue_jeu(o.log or trouver_log())
+        langue = langue_jeu(jeu.journal())
         if autre:  # une version plus ancienne laisse sa place toute seule
             traces.noter("demarrage", f"ferme la version {autre}")
             try:
@@ -871,10 +933,15 @@ def main():
     threading.Thread(target=liaison.equipe.reprendre, daemon=True).start()
     adresse = f"http://127.0.0.1:{o.port}"
     print(f"Console prête : {adresse}\nPour l'arrêter : bouton Quitter de l'interface.", flush=True)
-    if o.apres_maj and not o.sans_navigateur:  # la page déjà ouverte se recharge seule ; si elle a été fermée, on en ouvre une
-        threading.Timer(20, lambda: getattr(web, "vue", False) or ouvrir(adresse)).start()
-    elif not o.sans_navigateur:
-        ouvrir(adresse)
+    bord.arreter = web.shutdown
+    if not o.sans_navigateur:
+        bord.lancer(o.attendre)
+    if o.sans_navigateur or o.attendre:
+        pass
+    elif o.apres_maj:  # la page déjà ouverte se recharge seule ; si elle a été fermée, on en ouvre une
+        threading.Timer(20, lambda: getattr(web, "vue", False) or bord.ouvrir()).start()
+    else:
+        threading.Thread(target=bord.ouvrir, daemon=True).start()
     if not o.demo:
         threading.Thread(target=nouveautes.nettoyer, daemon=True).start()
         threading.Thread(target=nouveautes.au_lancement, args=(web.shutdown,), daemon=True).start()
@@ -882,6 +949,7 @@ def main():
         web.serve_forever()
     except KeyboardInterrupt:
         pass
+    bord.fermer()
     liaison.couper()
     try:
         liaison.sessions.ecrire()

@@ -8,13 +8,14 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 import donnees, traces
-from chemins import FIGE, VERSION
+from chemins import FIGE, MAGASIN, VERSION
 
 DEPOT = "https://github.com/Rj45n/-verse-console/releases/download/"
 ADRESSE = "https://api.github.com/repos/Rj45n/-verse-console/releases/latest"
 FICHIER, TAILLE = "ConsoleDeBord.exe", 100_000_000
 JOUR, HEURE = 86400, 3600
 PROGRAMME = Path(sys.executable)
+POSSIBLE = FIGE and not MAGASIN
 verrou = threading.Lock()
 suivi = {"etape": "", "part": 0, "erreur": ""}
 relance = []  # commande à lancer une fois cette console arrêtée
@@ -76,7 +77,7 @@ def etat(choix=None, auto=None, delai=None):
                 pass
             garder(d)
         neuve = d.get("version", "")
-        return {"version": VERSION, "choix": d.get("choix"), "auto": automatique(d), "possible": FIGE, "maj": dict(suivi),
+        return {"version": VERSION, "choix": d.get("choix"), "auto": automatique(d), "possible": POSSIBLE, "magasin": MAGASIN, "maj": dict(suivi),
                 "neuve": neuve if d.get("choix") and rang(neuve) > rang(VERSION) else ""}
 
 
@@ -172,7 +173,7 @@ def _installer(arreter):
 
 def installer(arreter):
     with verrou:
-        if not FIGE or suivi["etape"]:
+        if not POSSIBLE or suivi["etape"]:
             return
         suivi.update(etape="recherche", part=0, erreur="")
     threading.Thread(target=_installer, args=(arreter,), daemon=True).start()
@@ -180,7 +181,7 @@ def installer(arreter):
 
 def au_lancement(arreter):
     """Le seul moment où l'installation se fait sans clic : la partie n'a pas encore commencé à l'écran."""
-    if FIGE and automatique(lire()):
+    if POSSIBLE and automatique(lire()):
         e = etat(delai=HEURE)
         if e["neuve"] and lire().get("refusee") != e["neuve"]:
             installer(arreter)
@@ -203,7 +204,7 @@ def relancer():
 
 def nettoyer():
     """Efface les restes d'une mise à jour, une fois l'ancienne console arrêtée."""
-    if not FIGE:
+    if not POSSIBLE:
         return
     restes = [a_cote("ancien"), a_cote("nouveau")]
     for _ in range(30):

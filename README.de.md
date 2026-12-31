@@ -53,6 +53,8 @@
 Kostenlos und inoffiziell, nur für den persönlichen und nicht kommerziellen Gebrauch. Liest `GameTelemetryService` (127.0.0.1:2942) und kann starcitizen-api.com abfragen.
 
 ## Neuigkeiten
+- **1.15.0**: Die Konsole zieht in Windows ein. Ein Symbol neben der Uhr zum Öffnen, Aktualisieren oder Beenden. Sie kann sich beim Spielstart öffnen, sich auf deinem zweiten Bildschirm wieder öffnen und während des Spiels auf Tastenkürzel reagieren. Eine Startanleitung in vier Schritten mit Häkchen und eine Schaltfläche *Durchsuchen* für den Spielordner.
+- **1.14.2**: Du kannst jetzt den Spielordner wählen: Klicke oben links auf die Verbindungsschaltfläche, dann auf *Spielordner*. Ein defektes oder getrenntes Laufwerk verhindert den Start der Konsole nicht mehr.
 - **1.14.1**: Sauerstoff heißt jetzt Blutsauerstoff: Das Spiel sendet den Vorrat des Anzugs nicht. Ein Wert, den das Spiel nicht sendet, wird auf allen Bildschirmen als „–“ angezeigt, nie als 0 %. Neue Schaltfläche *Problem melden*: Sie erstellt einen Bericht ohne persönliche Daten, den du prüfst und selbst sendest.
 - **1.14.0**: Mein Frachtraum: In einem Turm der MOLE kann die Konsole das Cargo-Feld auf deinem Bildschirm lesen (Erze, Qualität, Menge), dann Raffinerien vergleichen und den Wert der Ladung schätzen. Jede Spielsitzung wird mit Geld, Schiffen, Erzen und Verlauf gespeichert, ältere werden aus den Spielprotokollen rekonstruiert. Das Bergbau-Werkzeug zeigt auch, welche Erze im selben Felsen stecken, und ein Hinweis erscheint, wenn das Spiel keine Daten mehr sendet.
 - **1.13.3**: Bergbautürme wie die der MOLE haben eigene Tasten im Bedienpult: Laser, Module, Scan und Radar-Ping. Das Bergbau-Werkzeug öffnet sich dort von selbst.
@@ -92,6 +94,7 @@ Demo ohne das Spiel: `ConsoleDeBord.exe --demo --port 8643`
 
 ## Funktionen
 - **Cockpit**: Schiffsstatus, Treibstoff, Warnungen und ein Hologramm des geflogenen Schiffs. Optionen mit durchgezogenem Rahmen sind anklickbar und senden einen Befehl pro Klick. Gepunktete sind nur Anzeigen. Energie, Triebwerke oder IFCS abzuschalten erfordert einen zweiten Klick.
+- **Windows und Tastenkürzel**: unten auf der Seite. Anfangs ist alles aus, außer dem Öffnen des Fensters an derselben Stelle. Die Kürzel wechseln den Bildschirm, zeigen die Konsole oder rufen dein Team um Hilfe; sie drücken nie eine Taste im Spiel. Der Hilferuf alarmiert dein Team, ohne deine Position zu nennen; danach schreibst du, wo du bist.
 - **Bedienpult**: Werte und große Tasten passend zur Lage (gelandet, Flug, Quantum, Kampf, Bergbau, Bergung, Scan, Geschützturm, zu Fuß), Check vor dem Start, Einnahmen der Sitzung und Timer.
 - **Spielmodi**: Wähle oben im Bedienpult, was du vorhast. Die Wahl gilt im Schiff und zu Fuß, und jedes Gerät merkt sich seine eigene. *Kampf*: Schilde Seite für Seite, Waffen und zu Fuß die getragenen Waffen und MedPens. *Bergbau*: Radarsignatur, Fundorte des Erzes und was hier abbaubar ist. *Transport*: laufende Aufträge, lohnende Routen und Ladebereich. *Bergung*: wo du am besten verkaufst. *Erkundung*: Treibstoff, Scan und die nächsten Stationen. *Automatisch* folgt dem Schiff von selbst.
 - **Expertenmodus**: im Bedienpult, eine Tafel für die Schiffsenergie. Sieh, welche Systeme an sind oder warnen, die Schilde Seite für Seite und die Waffen, und schalte Schiff, Schubdüsen, Waffen und Schilde ein oder aus. Das Spiel übermittelt die Energieverteilung zwischen den Modulen noch nicht.
@@ -138,7 +141,7 @@ Demo ohne das Spiel: `ConsoleDeBord.exe --demo --port 8643`
 - Die API kann sich mit jedem Spiel-Update ändern.
 
 ## Daten und Privatsphäre
-Deine Spieldaten bleiben auf diesem PC und auf den Geräten, die du selbst verbindest. Die Seite ist nur von diesem Computer aus erreichbar, solange du den Zugang für das Smartphone nicht öffnest. Passphrase und Schlüssel werden von Windows verschlüsselt in `secrets.dat` abgelegt (`%LOCALAPPDATA%\ConsoleDeBord` oder neben dem Programm). *Vergessen* löscht sie. Suchen im Tab *Datenbank* gehen an starcitizen-api.com. Die Downloads von Daten und Bildern kontaktieren GitHub und das Star Citizen Wiki, immer als Ganzes, und verraten daher nie, was du fliegst oder trägst.
+Deine Spieldaten bleiben auf diesem PC und auf den Geräten, die du selbst verbindest. Die Seite ist nur von diesem Computer aus erreichbar, solange du den Zugang für das Smartphone nicht öffnest. Passphrase und Schlüssel werden von Windows verschlüsselt in `secrets.dat` abgelegt (`%LOCALAPPDATA%\ConsoleDeBord` oder neben dem Programm). *Vergessen* löscht sie. Suchen im Tab *Datenbank* gehen an starcitizen-api.com. Die Downloads von Daten und Bildern kontaktieren GitHub und das Star Citizen Wiki, immer als Ganzes, und verraten daher nie, was du fliegst oder trägst. Was gespeichert und gesendet wird, steht in [PRIVACY.md](PRIVACY.md) (Englisch, Französisch).
 
 ## Aus dem Quellcode
 Windows, Python 3.12.

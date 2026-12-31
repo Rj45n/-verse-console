@@ -16,11 +16,11 @@ def prevenir(texte):
 
 
 def _navigateur():
-    """Edge ou Chrome s'il est le navigateur par défaut : lui seul garde les réglages déjà enregistrés."""
+    """Edge, Chrome ou Brave s'il est le navigateur par défaut : lui seul garde les réglages déjà enregistrés."""
     try:
         with winreg.OpenKey(winreg.HKEY_CURRENT_USER, r"Software\Microsoft\Windows\Shell\Associations\UrlAssociations\http\UserChoice") as k:
             choix = winreg.QueryValueEx(k, "ProgId")[0]
-        nom = "msedge.exe" if choix.startswith("MSEdge") else "chrome.exe" if choix.startswith("Chrome") else None
+        nom = "msedge.exe" if choix.startswith("MSEdge") else "chrome.exe" if choix.startswith("Chrome") else "brave.exe" if choix.startswith("Brave") else None
         if nom:
             for racine in (winreg.HKEY_CURRENT_USER, winreg.HKEY_LOCAL_MACHINE):
                 try:

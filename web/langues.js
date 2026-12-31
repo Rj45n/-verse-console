@@ -1274,4 +1274,68 @@ Que se passe-t-il ?|What is happening?|Was passiert?|¿Qué ocurre?
 Exemple : hydratation 40 % dans le jeu, 75 % dans la console|Example: hydration 40% in the game, 75% in the console|Beispiel: Flüssigkeit 40 % im Spiel, 75 % in der Konsole|Ejemplo: hidratación 40 % en el juego, 75 % en la consola
 Ouvrir un ticket public sur GitHub|Open a public ticket on GitHub|Öffentliches Ticket auf GitHub öffnen|Abrir un ticket público en GitHub
 Enregistrer le rapport|Save the report|Bericht speichern|Guardar el informe
+Dossier du jeu|Game folder|Spielordner|Carpeta del juego
+Dossier de Star Citizen|Star Citizen folder|Star-Citizen-Ordner|Carpeta de Star Citizen
+Dans l’explorateur Windows, ouvrez le dossier du jeu, cliquez dans la barre d’adresse, copiez, puis collez ici. La console ne fait que le lire.|In Windows Explorer, open the game folder, click the address bar, copy, then paste here. The console only reads it.|Öffne den Spielordner im Windows-Explorer, klicke in die Adressleiste, kopiere und füge hier ein. Die Konsole liest ihn nur.|En el explorador de Windows, abre la carpeta del juego, haz clic en la barra de direcciones, copia y pega aquí. La consola solo la lee.
+Utiliser ce dossier|Use this folder|Diesen Ordner verwenden|Usar esta carpeta
+Chercher tout seul|Find it automatically|Automatisch suchen|Buscar automáticamente
+Collez un chemin complet, qui commence par la lettre du disque.|Paste a full path, starting with the drive letter.|Füge einen vollständigen Pfad ein, der mit dem Laufwerksbuchstaben beginnt.|Pega una ruta completa, que empiece por la letra de la unidad.
+Aucun Game.log dans ce dossier. Vérifiez-le, ou lancez le jeu une première fois.|No Game.log in this folder. Check it, or start the game once.|Keine Game.log in diesem Ordner. Prüfe ihn oder starte das Spiel einmal.|No hay ningún Game.log en esta carpeta. Compruébala o inicia el juego una vez.
+Windows n’arrive pas à lire ce disque. Vérifiez qu’il est bien branché et en bon état.|Windows cannot read this drive. Check that it is connected and in good condition.|Windows kann dieses Laufwerk nicht lesen. Prüfe, ob es angeschlossen und in Ordnung ist.|Windows no puede leer esta unidad. Comprueba que está conectada y en buen estado.
+Dossier utilisé, mais la console n’a pas pu le garder pour la prochaine fois.|Folder in use, but the console could not save it for next time.|Ordner wird verwendet, konnte aber nicht für das nächste Mal gespeichert werden.|Carpeta en uso, pero la consola no pudo guardarla para la próxima vez.
+Dossier refusé.|Folder refused.|Ordner abgelehnt.|Carpeta rechazada.
+Jeu trouvé.|Game found.|Spiel gefunden.|Juego encontrado.
+Jeu introuvable, et un disque ne répond pas. Indiquez le dossier du jeu ci-dessous.|Game not found, and a drive is not responding. Enter the game folder below.|Spiel nicht gefunden, und ein Laufwerk antwortet nicht. Gib den Spielordner unten an.|Juego no encontrado y una unidad no responde. Indica la carpeta del juego abajo.
+Jeu introuvable. Indiquez son dossier ci-dessous.|Game not found. Enter its folder below.|Spiel nicht gefunden. Gib den Ordner unten an.|Juego no encontrado. Indica su carpeta abajo.
+Parcourir…|Browse…|Durchsuchen…|Examinar…
+Guide de démarrage|Setup guide|Startanleitung|Guía de inicio
+Windows et raccourcis|Windows and shortcuts|Windows und Tastenkürzel|Windows y atajos
+Premier lancement|First start|Erster Start|Primer inicio
+Ouvrir la console quand Star Citizen se lance|Open the console when Star Citizen starts|Konsole öffnen, wenn Star Citizen startet|Abrir la consola cuando se inicia Star Citizen
+Elle attend alors sans fenêtre dès l’ouverture de Windows, avec une icône près de l’horloge.|It then waits without a window from Windows startup, with an icon near the clock.|Sie wartet dann ab dem Windows-Start ohne Fenster, mit einem Symbol neben der Uhr.|Espera entonces sin ventana desde el inicio de Windows, con un icono junto al reloj.
+Rouvrir la fenêtre au même endroit|Reopen the window in the same place|Fenster an derselben Stelle öffnen|Volver a abrir la ventana en el mismo lugar
+Placez-la une fois sur votre deuxième écran : elle y reviendra. Avec Edge, Chrome ou Brave.|Move it to your second screen once: it will come back there. With Edge, Chrome or Brave.|Verschiebe es einmal auf deinen zweiten Bildschirm: Es kehrt dorthin zurück. Mit Edge, Chrome oder Brave.|Colócala una vez en tu segunda pantalla: volverá allí. Con Edge, Chrome o Brave.
+Raccourcis clavier, même pendant le jeu|Keyboard shortcuts, even while playing|Tastenkürzel, auch während des Spiels|Atajos de teclado, incluso durante el juego
+Lieu à préciser|Location to follow|Ort folgt|Lugar por precisar
+Ils agissent sur la console, jamais dans le jeu. L’appel à l’aide prévient votre équipe sans donner votre position : vous pouvez ensuite écrire où vous êtes.|They act on the console, never in the game. The call for help alerts your team without giving your position: you can then type where you are.|Sie wirken auf die Konsole, nie im Spiel. Der Hilferuf alarmiert dein Team, ohne deine Position zu nennen: Danach kannst du schreiben, wo du bist.|Actúan sobre la consola, nunca en el juego. La petición de ayuda avisa a tu equipo sin dar tu posición: después puedes escribir dónde estás.
+Appel non envoyé : vous n’êtes dans aucune équipe|Call not sent: you are not in a team|Ruf nicht gesendet: Du bist in keinem Team|Petición no enviada: no estás en ningún equipo
+Appel à l’aide envoyé|Call for help sent|Hilferuf gesendet|Petición de ayuda enviada
+Appel à l’aide non envoyé|Call for help not sent|Hilferuf nicht gesendet|Petición de ayuda no enviada
+Jeu introuvable. Indiquez où il est installé.|Game not found. Show where it is installed.|Spiel nicht gefunden. Gib an, wo es installiert ist.|Juego no encontrado. Indica dónde está instalado.
+Télémétrie du jeu|Game telemetry|Spieltelemetrie|Telemetría del juego
+Activée, mais les commandes sont coupées.|On, but commands are off.|Aktiviert, aber die Befehle sind aus.|Activada, pero los comandos están desactivados.
+Activée dans les options du jeu.|On in the game options.|In den Spieloptionen aktiviert.|Activada en las opciones del juego.
+C’est elle qui envoie vos données à la console, sur ce PC seulement.|It sends your data to the console, on this PC only.|Sie sendet deine Daten an die Konsole, nur auf diesem PC.|Envía tus datos a la consola, solo en este PC.
+Activer|Turn on|Aktivieren|Activar
+Connexion|Connection|Verbindung|Conexión
+La console reçoit le jeu.|The console is receiving the game.|Die Konsole empfängt das Spiel.|La consola recibe el juego.
+Lancez le jeu et entrez dans l’univers, puis reliez la console.|Start the game and enter the universe, then link the console.|Starte das Spiel, betritt das Universum und verbinde dann die Konsole.|Inicia el juego y entra en el universo; luego conecta la consola.
+Collez la phrase secrète affichée dans les options du jeu.|Paste the passphrase shown in the game options.|Füge die in den Spieloptionen angezeigte Passphrase ein.|Pega la frase secreta que aparece en las opciones del juego.
+Relier|Link|Verbinden|Conectar
+Tablette ou téléphone|Tablet or phone|Tablet oder Handy|Tableta o teléfono
+Un appareil est relié.|A device is linked.|Ein Gerät ist verbunden.|Hay un dispositivo conectado.
+Facultatif : le Pupitre et ses boutons sur un autre écran.|Optional: the Control desk and its buttons on another screen.|Optional: das Bedienpult und seine Tasten auf einem anderen Bildschirm.|Opcional: los Mandos y sus botones en otra pantalla.
+Relier un appareil|Link a device|Gerät verbinden|Conectar un dispositivo
+Suivez ces étapes dans l’ordre. Chaque coche s’allume toute seule.|Follow these steps in order. Each tick turns on by itself.|Folge diesen Schritten der Reihe nach. Jedes Häkchen erscheint von selbst.|Sigue estos pasos en orden. Cada marca se activa sola.
+Tout est prêt. Bon vol !|All set. Fly safe!|Alles bereit. Guten Flug!|Todo listo. ¡Buen vuelo!
+Étape faite|Step done|Schritt erledigt|Paso completado
+Étape à faire|Step to do|Schritt offen|Paso pendiente
+Écran précédent|Previous screen|Vorheriger Bildschirm|Pantalla anterior
+Écran suivant|Next screen|Nächster Bildschirm|Pantalla siguiente
+Montrer la console|Show the console|Konsole zeigen|Mostrar la consola
+Appeler mon équipe à l’aide|Call my team for help|Mein Team um Hilfe rufen|Pedir ayuda a mi equipo
+Ce raccourci sert déjà à une autre action.|This shortcut is already used for another action.|Dieses Kürzel wird bereits für eine andere Aktion verwendet.|Este atajo ya se usa para otra acción.
+Windows a refusé ce réglage.|Windows refused this setting.|Windows hat diese Einstellung abgelehnt.|Windows ha rechazado este ajuste.
+Un autre programme utilise déjà un de ces raccourcis. Choisissez-en un autre.|Another program already uses one of these shortcuts. Choose another.|Ein anderes Programm verwendet bereits eines dieser Kürzel. Wähle ein anderes.|Otro programa ya usa uno de estos atajos. Elige otro.
+Appuyez sur les touches…|Press the keys…|Tasten drücken…|Pulsa las teclas…
+Ajoutez Ctrl ou Alt : seule, cette touche manquerait au jeu.|Add Ctrl or Alt: on its own, this key would be missing in the game.|Füge Strg oder Alt hinzu: Allein würde diese Taste im Spiel fehlen.|Añade Ctrl o Alt: sola, esta tecla faltaría en el juego.
+Ctrl|Ctrl|Strg|Ctrl
+Maj|Shift|Umschalt|Mayús
+Espace|Space|Leertaste|Espacio
+Page préc.|Page Up|Bild auf|Re Pág
+Page suiv.|Page Down|Bild ab|Av Pág
+Fin|End|Ende|Fin
+Début|Home|Pos1|Inicio
+Inser|Insert|Einfg|Insert
+Suppr|Delete|Entf|Supr
 `;

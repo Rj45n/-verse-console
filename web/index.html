@@ -217,10 +217,29 @@
 </main>
 <p id="retour" role="status"></p>
 
-<footer><label class="langue">Langue <select id="langue"><option value="">Comme le jeu</option><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option></select></label><label class="langue case" title="Pour diffuser ou partager une capture sans montrer votre compte"><input type="checkbox" id="discret"> Mode discret : cacher mon pseudo et mon solde</label><label class="langue case hors-widget"><input type="checkbox" id="maj-choix"> Me prévenir des nouvelles versions</label><label class="langue case hors-widget" id="maj-auto-zone" hidden><input type="checkbox" id="maj-auto"> Installer les nouvelles versions au lancement</label><button id="ranger" class="hors-widget">Ranger l'écran</button><button id="obs-voir" class="hors-widget">Affichage pour OBS</button><button id="journal-voir" class="hors-widget">Signaler un problème</button><span id="photos" hidden><span id="photos-etat"></span> <button id="photos-lancer">Télécharger les photos</button></span> Outil non officiel et indépendant, à usage personnel. Star Citizen est une marque de Cloud Imperium.</footer>
+<footer><label class="langue">Langue <select id="langue"><option value="">Comme le jeu</option><option value="fr">Français</option><option value="en">English</option><option value="de">Deutsch</option><option value="es">Español</option></select></label><label class="langue case" title="Pour diffuser ou partager une capture sans montrer votre compte"><input type="checkbox" id="discret"> Mode discret : cacher mon pseudo et mon solde</label><label class="langue case hors-widget"><input type="checkbox" id="maj-choix"> Me prévenir des nouvelles versions</label><label class="langue case hors-widget" id="maj-auto-zone" hidden><input type="checkbox" id="maj-auto"> Installer les nouvelles versions au lancement</label><button id="ranger" class="hors-widget">Ranger l'écran</button><button id="guide-voir" class="hors-widget" hidden>Guide de démarrage</button><button id="poste-voir" class="hors-widget" hidden>Windows et raccourcis</button><button id="obs-voir" class="hors-widget">Affichage pour OBS</button><button id="journal-voir" class="hors-widget">Signaler un problème</button><span id="photos" hidden><span id="photos-etat"></span> <button id="photos-lancer">Télécharger les photos</button></span> Outil non officiel et indépendant, à usage personnel. Star Citizen est une marque de Cloud Imperium.</footer>
 
+<dialog id="dlg-guide"><form method="dialog">
+  <h2>Premier lancement</h2><p id="gu-etat" role="status"></p>
+  <ol id="gu-etapes"></ol>
+  <label class="case" id="gu-jeu-zone" hidden><input type="checkbox" id="gu-jeu"> Ouvrir la console quand Star Citizen se lance</label>
+  <div class="boutons"><button value="fermer" class="fort">Fermer</button></div>
+</form></dialog>
+<dialog id="dlg-poste"><form method="dialog">
+  <h2>Windows et raccourcis</h2>
+  <label class="case" id="po-jeu-zone"><input type="checkbox" id="po-jeu"> Ouvrir la console quand Star Citizen se lance</label>
+  <p class="info" id="po-jeu-aide">Elle attend alors sans fenêtre dès l’ouverture de Windows, avec une icône près de l’horloge.</p>
+  <label class="case"><input type="checkbox" id="po-retenir"> Rouvrir la fenêtre au même endroit</label>
+  <p class="info">Placez-la une fois sur votre deuxième écran : elle y reviendra. Avec Edge, Chrome ou Brave.</p>
+  <label class="case"><input type="checkbox" id="po-raccourcis"> Raccourcis clavier, même pendant le jeu</label>
+  <div id="po-touches"></div>
+  <p class="info">Ils agissent sur la console, jamais dans le jeu. L’appel à l’aide prévient votre équipe sans donner votre position : vous pouvez ensuite écrire où vous êtes.</p>
+  <p id="po-etat" class="danger" role="status"></p>
+  <div class="boutons"><button value="fermer" class="fort">Fermer</button></div>
+</form></dialog>
 <dialog id="dlg-jeu"><form method="dialog">
   <h2>Connecter Star Citizen</h2>
+  <details id="dj" hidden><summary>Dossier du jeu</summary><p id="dj-etat" role="status"></p><label class="champ">Dossier de Star Citizen <input id="dj-chemin" autocomplete="off" spellcheck="false" maxlength="400" placeholder="D:\Jeux\Roberts Space Industries\StarCitizen" data-brut></label><p class="info">Dans l’explorateur Windows, ouvrez le dossier du jeu, cliquez dans la barre d’adresse, copiez, puis collez ici. La console ne fait que le lire.</p><button type="button" id="dj-parcourir">Parcourir…</button> <button type="button" id="dj-ok">Utiliser ce dossier</button> <button type="button" id="dj-auto" hidden>Chercher tout seul</button></details>
   <div id="tj" hidden><p id="tj-etat" role="status"></p><div id="tj-choix"></div></div>
   <ol>
     <li>Dans le jeu, ouvrez Options, puis Comms, FOIP, VR &amp; Head Tracking, tout en bas de la liste.</li>
@@ -314,5 +333,6 @@
 <script src="commerce.js"></script>
 <script src="achats.js"></script>
 <script src="confort.js"></script>
+<script src="poste.js"></script>
 </body>
 </html>
