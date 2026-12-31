@@ -3,6 +3,7 @@
 const Minage = (() => {
   let d = null, choix = memoire.minerai || '', auto = true, ici = '', exact = false, ouVu = '', vu = ''; const n = v => Math.round(v).toLocaleString(Langue.region), brut = (t, tag = 'span') => el(tag, { 'data-brut': '' }, t), sol = () => d?.gisements;
   const GENRE = { vaisseau: 'Au vaisseau', roc: 'Au ROC', main: 'À la main' }, RARETE = { common: 'Commun', uncommon: 'Peu commun', rare: 'Rare', epic: 'Épique', legendary: 'Légendaire' };
+  const TAUX = { 3: .45, 2: .3825, 1: .315 }, PRODUIT = { Ice: 'Pressurized Ice' };
   const bouton = nom => el('button', { className: 'lien', title: 'Voir où vendre et raffiner', onclick: () => choisir(nom) }, brut(nom)), info = t => el('p', { className: 'info' }, t);
   function prendre(nom) { choix = memoire.minerai = nom; garder(); $('mn-minerai').value = nom; vendre(); }
   function choisir(nom) { prendre(nom); $('mn-vente').scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' }); }
@@ -11,7 +12,9 @@ const Minage = (() => {
     const g = new Map(); for (const [nom, [genre, , grande, petite]] of Object.entries(sol().minerais)) for (const [v, p] of [[grande, 0], [petite, 1]]) if (v) { const k = v + genre + p; (g.get(k) || g.set(k, { v, genre, petite: p, noms: [] }).get(k)).noms.push(nom); }
     return s > 0 ? [...g.values()].map(x => ({ ...x, nb: s / x.v })).filter(x => Number.isInteger(x.nb) && x.nb <= (x.genre === 'vaisseau' ? 12 : 30)).sort((a, b) => a.petite - b.petite || a.nb - b.nb) : [];
   }
-  const reponse = s => { const r = decoder(s); return !s ? [] : r.length ? r.map(x => el('div', { className: 'mn-ligne' }, el('span', { className: 'mn-noms' }, ...x.noms.map(bouton)), el('b', {}, brut(`× ${x.nb}`)), el('small', {}, x.petite ? 'Au vaisseau, petites roches' : GENRE[x.genre]))) : [info('Aucun minerai ne correspond. Vérifiez le nombre, ou visez un seul groupe de roches.')]; };
+  /* Les autres minerais de la même roche, avec leur part */
+  const avec = nom => { const l = sol().contenu?.[nom] || []; return l.length ? [el('small', { className: 'mn-avec' }, el('span', {}, 'Avec aussi'), ' ', brut(l.map(([m, a, b]) => `${m} ${n(a)}–${n(b)} %`).join(', ')))] : []; };
+  const reponse = s => { const r = decoder(s); return !s ? [] : r.length ? r.map(x => el('div', { className: 'mn-ligne' }, el('span', { className: 'mn-noms' }, ...x.noms.map(bouton)), el('b', {}, brut(`× ${x.nb}`)), el('small', {}, x.petite ? 'Au vaisseau, sur Nyx I' : GENRE[x.genre]), ...x.noms.flatMap(avec))) : [info('Aucun minerai ne correspond. Vérifiez le nombre, ou visez un seul groupe de roches.')]; };
   const reconnaitre = () => $('mn-reponse').replaceChildren(...reponse(+$('mn-signature').value));
   const simple = x => String(x || '').toLowerCase().replace(/[^a-z0-9]/g, '');
   function position(t) { const h = (t?.actor?.state?.location?.hierarchy || []).map(x => simple(x.display_name)).filter(Boolean); const i = sol()?.ou.findIndex(([nom]) => h.some(x => x === simple(nom) || /L\d$/.test(nom) && x.startsWith(simple(nom)))) ?? -1; return i < 0 ? h.length ? null : '' : String(i); }
@@ -33,12 +36,16 @@ const Minage = (() => {
   const part = v => brut(num(v, v < 10 ? 1 : 0, '%'), 'b'), loin = x => x.dedans ? 'Vous y êtes.' : x.sauts ? x.sauts > 1 ? `${x.sauts} sauts` : '1 saut' : x.d === null ? x.sauts === 0 ? 'Ce système' : '' : x.d < 1e8 ? 'Tout près' : dist(x.d);
   const but = x => x.o ? el('button', { className: 'lien', title: 'Voir sur la carte', onclick: () => { Carte.montrer(x.o.nom, x.o.sys); onglets.find(b => b.dataset.ecran === 'carte').click(); } }, brut(x.lieu)) : brut(x.lieu);
   const place = i => Commerce.lieu(i), age = t => el('small', {}, Commerce.age(t));
+  function compagnons(nom) {
+    const c = sol().contenu || {}, dans = Object.keys(c).filter(k => c[k].some(x => x[0] === nom)), l = (t, noms) => noms.length ? [el('p', { className: 'info' }, el('span', {}, t), ' ', ...noms.flatMap((m, i) => i ? [', ', bouton(m)] : [bouton(m)]))] : [];
+    return [...l('Dans la même roche :', (c[nom] || []).map(x => x[0])), ...l('En petite quantité dans les roches de :', dans)];
+  }
   function vendre() {
     const m = sol()?.minerais[choix]; $('mn-ventes').replaceChildren(); if (!m) return;
     const p = d.produits.indexOf(choix), sys = $('mn-systeme').value, dans = i => !sys || d.lieux[i][1] === sys, gemme = m[0] !== 'vaisseau';
     const bloc = (titre, l) => el('div', {}, el('h3', {}, titre), ...(l.length ? l : [info('Aucun relevé.')])), prix = (i, v, t) => el('div', { className: 'co-prix' }, place(i), el('b', {}, brut(`${n(v)} aUEC`)), age(t));
     const raffine = d.prix.filter(x => x[0] === p && x[3] && dans(x[1])).sort((a, b) => b[3] - a[3] || b[6] - a[6]).slice(0, 6).map(x => prix(x[1], x[3], x[6]));
-    const l = ou(choix, sys).slice(0, 8), trouver = el('div', {}, el('h3', {}, 'Où en trouver'), ...(l.length ? [...l.map(x => el('div', { className: 'mn-ligne' }, el('span', {}, but(x), ' ', brut(x.sys, 'small')), part(x.part), el('small', {}, loin(x)))), info(Carte.situation() ? 'Votre système d\u2019abord, puis les endroits riches les plus proches de vous.' : 'Position inconnue : classé par richesse seulement.')] : [info('Aucun gisement connu.')]), ...(m[4] ? [info('Présent aussi dans des grottes.')] : []));
+    const l = ou(choix, sys).slice(0, 8), trouver = el('div', {}, el('h3', {}, 'Où en trouver'), ...(l.length ? [...l.map(x => el('div', { className: 'mn-ligne' }, el('span', {}, but(x), ' ', brut(x.sys, 'small')), part(x.part), el('small', {}, loin(x)))), info(Carte.situation() ? 'Votre système d\u2019abord, puis les endroits riches les plus proches de vous.' : 'Position inconnue : classé par richesse seulement.')] : [info('Aucun gisement connu.')]), ...(m[4] ? [info('Présent aussi dans des grottes.')] : []), ...compagnons(choix));
     $('mn-ventes').replaceChildren(trouver, ...(gemme ? [bloc('Vendre, prix par SCU', raffine)] : [
       bloc('Vendre brut, prix par SCU', d.bruts.filter(x => x[0] === choix && dans(x[1])).sort((a, b) => b[2] - a[2] || b[3] - a[3]).slice(0, 6).map(x => prix(x[1], x[2], x[3]))),
       bloc('Raffiner, bonus de rendement', d.rendements.filter(x => x[0] === choix && dans(x[1])).sort((a, b) => b[2] - a[2] || b[3] - a[3]).slice(0, 6).map(x => el('div', { className: 'co-prix' }, place(x[1]), el('b', { className: x[2] < 0 ? 'mn-moins' : '' }, brut(`${x[2] > 0 ? '+' : ''}${x[2]} %`)), age(x[3])))),
@@ -64,5 +71,19 @@ const Minage = (() => {
   $('mn-signature').oninput = reconnaitre; $('mn-lieu').onchange = () => { auto = !$('mn-lieu').value || $('mn-lieu').value === ici; lieu(); }; $('mn-minerai').onchange = e => { choix = memoire.minerai = e.target.value; garder(); vendre(); }; $('mn-systeme').onchange = vendre;
   $('mn-commande').onsubmit = e => { e.preventDefault(); const f = new FormData(e.target), min = (+f.get('h') || 0) * 60 + (+f.get('min') || 0); if (!(min > 0)) { dire('Indiquez la durée affichée par la raffinerie.', true); return; } Jeu.minuterie([f.get('nom').trim() || Langue.tr('Raffinage'), f.get('lieu').trim()].filter(Boolean).join(', '), min); e.target.reset(); dire('Minuterie lancée. Elle est dans le Pupitre et sonnera à la fin.'); };
   montrer(['minage', 'achats'].includes(memoire.vueCommerce) ? memoire.vueCommerce : 'trajets');
-  return { reponse, prendre, choix: () => choix, noms: () => Object.keys(sol()?.minerais || {}).sort(), ici: () => { const o = ici && sol()?.ou[ici]; return o ? { exact, lieu: o[0], sys: o[1], ...Carte.versGisement(o[0], o[1]), l: o[2] } : null; }, ou, but, part, loin, pret: () => !!sol(), mettre, maj, montrer, connait: nom => !!sol()?.minerais[nom], aller: nom => { montrer('minage'); choisir(nom); }, _decoder: decoder };
+  /* Raffiner une cargaison [[minerai, SCU]] : ce que chaque raffinerie en tire. Le bonus de la station multiplie le rendement de la méthode. Vente au meilleur prix du système de la raffinerie, sinon ailleurs. */
+  function raffiner(soute, taux) {
+    if (!d?.rendements || !sol()) return []; const total = soute.reduce((s, x) => s + x[1], 0); if (!total) return [];
+    const bonus = new Map(d.rendements.map(x => [x[0] + '|' + x[1], x[2]])), ventes = new Map(soute.map(([m]) => { const p = d.produits.indexOf(PRODUIT[m] || m); return [m, d.prix.filter(x => x[0] === p && x[3]).sort((a, b) => b[3] - a[3] || b[6] - a[6])]; }));
+    return [...new Set(d.rendements.map(x => x[1]))].map(i => {
+      const [, sys, , station] = d.lieux[i], o = Carte.trouverLieu(station, sys.toLowerCase()), minerais = soute.map(([m, q]) => {
+        const b = bonus.get(m + '|' + i), l = ventes.get(m), v = l.find(x => d.lieux[x[1]][1] === sys) || l[0], scu = q * taux * (1 + (b || 0) / 100);
+        return { m, q, bonus: b ?? null, scu, prix: v?.[3] || 0, vente: v?.[1] ?? null, gain: scu * (v?.[3] || 0), loin: !!v && d.lieux[v[1]][1] !== sys };
+      }), scu = minerais.reduce((s, x) => s + x.scu, 0);
+      const { d: dst, sauts } = Carte.versGisement(o?.nom || station, sys); return { i, sys, minerais, scu, part: 100 * scu / total, gain: minerais.reduce((s, x) => s + x.gain, 0), d: dst, sauts };
+    });
+  }
+  /* Méthodes connues, la plus généreuse d'abord : la note de rendement d'UEX donne la part tirée du minerai */
+  const methodes = () => [...(d?.methodes || [])].filter(m => TAUX[m[1]]).sort((a, b) => b[1] - a[1] || a[2] - b[2] || b[3] - a[3]).map(m => [m[0], TAUX[m[1]]]);
+  return { raffiner, methodes, reponse, prendre, choix: () => choix, noms: () => Object.keys(sol()?.minerais || {}).sort(), ici: () => { const o = ici && sol()?.ou[ici]; return o ? { exact, lieu: o[0], sys: o[1], ...Carte.versGisement(o[0], o[1]), l: o[2] } : null; }, ou, but, part, loin, pret: () => !!sol(), mettre, maj, montrer, connait: nom => !!sol()?.minerais[nom], aller: nom => { montrer('minage'); choisir(nom); }, _decoder: decoder };
 })();

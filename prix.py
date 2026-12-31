@@ -34,13 +34,18 @@ def gisements():
 def preparer_gisements(ressources, lieux):
     """minerais : {nom: [genre, rareté, signature d'une roche, signature d'une petite roche, dans des grottes]} ; ou : [[lieu, système, [[minerai, genre, part en %]]]]"""
     forme = re.compile(r"MineableRock_(?:(?:Asteroid|Surface)(Common|Uncommon|Rare|Epic|Legendary)|(GroundVehicle|FPS))_([A-Za-z]+?)(_\w+)?$")
-    minerais, cles = {}, {}
+    minerais, cles, contenu = {}, {}, {}
     for x in ressources:
         m, s = forme.match(x.get("Key") or ""), nombre(x.get("Signature"))
         if x.get("Kind") != "mineable" or not m or not s or m[3] in ("TEMPLATE", "Floor", "Flowstone"):
             continue
         genre = {"GroundVehicle": "roc", "FPS": "main"}.get(m[2], "vaisseau")
         cles[x["UUID"]] = (m[3], genre)
+        for p in (x.get("Composition") or {}).get("Parts") or [] if genre == "vaisseau" else []:
+            n, bas, haut = court(p.get("Key")), nombre(p.get("MinPercentage")), nombre(p.get("MaxPercentage"))
+            if n != m[3] and haut:
+                a = contenu.setdefault(m[3], {}).setdefault(n, [bas, haut])
+                a[:] = min(a[0], bas), max(a[1], haut)
         d = minerais.setdefault(m[3], [genre, (m[1] or "").lower(), 0, 0, 0])
         if genre == "roc" and d[0] == "main":
             d[0], d[2] = genre, 0
@@ -68,7 +73,7 @@ def preparer_gisements(ressources, lieux):
                     ou[(n[:60], str(a["System"])[:30])] = sorted(parts, key=lambda p: -p[2])
     if not minerais or not ou:
         raise ValueError("gisements vides")
-    return {"minerais": minerais, "ou": [[*k, v] for k, v in sorted(ou.items(), key=lambda e: (e[0][1], e[0][0]))]}
+    return {"minerais": minerais, "contenu": {k: [[n, *a] for n, a in v.items()] for k, v in contenu.items()}, "ou": [[*k, v] for k, v in sorted(ou.items(), key=lambda e: (e[0][1], e[0][0]))]}
 
 
 def preparer(prix, terminaux, bruts=(), rendements=(), methodes=()):

@@ -871,7 +871,10 @@ Signatures et gisements : fichiers du jeu, extraits par le|Signatures and deposi
 wiki Star Citizen|Star Citizen Wiki|Star Citizen Wiki|wiki de Star Citizen
 . La console ne lit pas votre scanner : c'est vous qui tapez le nombre.|. The console does not read your scanner: you type the number yourself.|. Die Konsole liest Ihren Scanner nicht: Sie tippen die Zahl selbst ein.|. La consola no lee su escáner: usted escribe el número.
 Au vaisseau|By ship|Mit dem Schiff|Con nave
-Au vaisseau, petites roches|By ship, small rocks|Mit dem Schiff, kleine Felsen|Con nave, rocas pequeñas
+Au vaisseau, sur Nyx I|By ship, on Nyx I|Mit dem Schiff, auf Nyx I|Con nave, en Nyx I
+Avec aussi|Also with|Außerdem mit|También con
+Dans la même roche :|In the same rock:|Im selben Felsen:|En la misma roca:
+En petite quantité dans les roches de :|In small amounts in rocks of:|In kleinen Mengen in Felsen mit:|En pequeña cantidad en rocas de:
 Au ROC|With a ROC|Mit dem ROC|Con el ROC
 À la main|By hand|Von Hand|A mano
 Commun|Common|Gewöhnlich|Común
@@ -933,7 +936,7 @@ Le jeu a annoncé ces plans, mais leur nom ne correspond pas à un seul plan de 
 C'est fait|Done|Erledigt|Hecho
 Plan reçu : {0}|Blueprint received: {0}|Bauplan erhalten: {0}|Plano recibido: {0}
 Le jeu se tait|Game is silent|Spiel sendet nichts|El juego no envía nada
-Le jeu n'envoie plus de données. Cliquez sur « Le jeu se tait » pour savoir quoi faire.|The game has stopped sending data. Click "Game is silent" to see what to do.|Das Spiel sendet keine Daten mehr. Klicken Sie auf „Spiel sendet nichts“, um zu sehen, was zu tun ist.|El juego ha dejado de enviar datos. Haga clic en «El juego no envía nada» para saber qué hacer.
+Le jeu n'envoie plus rien : cet écran est figé. Dans les options du jeu, mettez Game Telemetry sur Non puis sur Oui. Sinon, relancez le jeu.|The game has stopped sending data: this screen is frozen. In the game options, set Game Telemetry to No, then Yes. Otherwise, restart the game.|Das Spiel sendet nichts mehr: Diese Anzeige ist eingefroren. Stellen Sie Game Telemetry in den Spieloptionen auf Nein und dann auf Ja. Andernfalls starten Sie das Spiel neu.|El juego ya no envía nada: esta pantalla está congelada. En las opciones del juego, ponga Game Telemetry en No y luego en Sí. Si no, reinicie el juego.
 Le jeu accepte la liaison, mais n'envoie plus de données. Dans ses options, mettez Game Telemetry sur Non puis sur Oui. Si cela ne suffit pas, relancez le jeu.|The game accepts the connection but no longer sends data. In its options, set Game Telemetry to No, then Yes. If that is not enough, restart the game.|Das Spiel nimmt die Verbindung an, sendet aber keine Daten mehr. Stellen Sie Game Telemetry in den Spieloptionen auf Nein und dann auf Ja. Hilft das nicht, starten Sie das Spiel neu.|El juego acepta la conexión, pero ya no envía datos. En sus opciones, ponga Game Telemetry en No y luego en Sí. Si no basta, reinicie el juego.
 Régler les alertes|Set up alerts|Warnungen einstellen|Ajustar las alertas
 Alertes|Alerts|Warnungen|Alertas
@@ -1201,4 +1204,66 @@ Dernier lieu connu : {0}|Last known place: {0}|Letzter bekannter Ort: {0}|Últim
 Tourelle de minage|Mining turret|Bergbauturm|Torreta de minería
 Commande active|Active mode|Aktiver Modus|Modo activo
 Chargement…|Loading…|Wird geladen…|Cargando…
-En mode scan seulement|Scan mode only|Nur im Scanmodus|Solo en modo escaneo`;
+En mode scan seulement|Scan mode only|Nur im Scanmodus|Solo en modo escaneo
+Ma soute|My cargo hold|Mein Frachtraum|Mi bodega
+Dans la soute|In the hold|Im Frachtraum|En la bodega
+Miné depuis le départ|Mined since the start|Seit Beginn abgebaut|Minado desde el inicio
+Qualité|Quality|Qualität|Calidad
+Quantité|Quantity|Menge|Cantidad
+Matière inerte|Inert material|Inertes Material|Materia inerte
+Activer la lecture|Turn on reading|Auslesen einschalten|Activar la lectura
+Arrêter la lecture|Stop reading|Auslesen beenden|Detener la lectura
+Repartir de zéro|Start again from zero|Neu bei null beginnen|Empezar de cero
+Rien de nouveau pour l’instant.|Nothing new yet.|Noch nichts Neues.|Nada nuevo por ahora.
+Nom pas encore reconnu|Name not recognised yet|Name noch nicht erkannt|Nombre aún no reconocido
+Pas lue avec certitude|Not read with certainty|Nicht sicher gelesen|No leída con certeza
+À activer depuis la console du PC.|Turn it on from the console on the PC.|In der Konsole auf dem PC einschalten.|Se activa desde la consola del PC.
+Lecture du panneau…|Reading the panel…|Anzeige wird gelesen…|Leyendo el panel…
+En pause : la lecture reprend dans une tourelle du MOLE, en mode minage.|Paused: reading resumes in a MOLE turret, in mining mode.|Pausiert: Das Auslesen läuft in einem MOLE-Turm im Bergbaumodus weiter.|En pausa: la lectura se reanuda en una torreta del MOLE, en modo minería.
+Le jeu n’est pas ouvert sur ce PC.|The game is not open on this PC.|Das Spiel ist auf diesem PC nicht geöffnet.|El juego no está abierto en este PC.
+En pause : une fenêtre couvre le jeu.|Paused: a window is covering the game.|Pausiert: Ein Fenster verdeckt das Spiel.|En pausa: una ventana cubre el juego.
+Votre affichage n’est pas encore pris en charge : le jeu doit faire 1440 points de haut.|Your display is not supported yet: the game must be 1440 pixels high.|Ihre Anzeige wird noch nicht unterstützt: Das Spiel muss 1440 Pixel hoch sein.|Tu pantalla aún no es compatible: el juego debe tener 1440 píxeles de alto.
+Panneau illisible pour l’instant. Nouvel essai dans quelques secondes.|Panel unreadable for now. Trying again in a few seconds.|Anzeige momentan nicht lesbar. Neuer Versuch in wenigen Sekunden.|Panel ilegible por ahora. Nuevo intento en unos segundos.
+La lecture a échoué. Nouvel essai dans quelques secondes.|Reading failed. Trying again in a few seconds.|Auslesen fehlgeschlagen. Neuer Versuch in wenigen Sekunden.|La lectura ha fallado. Nuevo intento en unos segundos.
+Le jeu n’affiche que sept lignes : les plus petites peuvent manquer.|The game shows only seven rows: the smallest may be missing.|Das Spiel zeigt nur sieben Zeilen: Die kleinsten können fehlen.|El juego solo muestra siete líneas: pueden faltar las más pequeñas.
+La console n’a pas pu enregistrer ce choix.|The console could not save this choice.|Die Konsole konnte diese Auswahl nicht speichern.|La consola no pudo guardar esta elección.
+Le jeu n’envoie pas le contenu de la soute. La console peut le lire à l’écran : seulement le panneau Cargo, dans une tourelle du MOLE. L’image reste sur ce PC et n’est pas gardée.|The game does not send the contents of the hold. The console can read it on screen: only the Cargo panel, in a MOLE turret. The image stays on this PC and is not kept.|Das Spiel sendet den Inhalt des Frachtraums nicht. Die Konsole kann ihn vom Bildschirm ablesen: nur die Cargo-Anzeige, in einem MOLE-Turm. Das Bild bleibt auf diesem PC und wird nicht gespeichert.|El juego no envía el contenido de la bodega. La consola puede leerlo en pantalla: solo el panel Cargo, en una torreta del MOLE. La imagen se queda en este PC y no se guarda.
+Où raffiner|Where to refine|Wo raffinieren|Dónde refinar
+Meilleur gain|Best income|Bester Erlös|Mejor ganancia
+Meilleur rendement|Best yield|Beste Ausbeute|Mejor rendimiento
+Plus proche|Closest|Am nächsten|Más cercana
+Classer par|Sort by|Sortieren nach|Ordenar por
+Bonus|Bonus|Bonus|Bonificación
+inconnu|unknown|unbekannt|desconocida
+Prix inconnu|Price unknown|Preis unbekannt|Precio desconocido
+À vendre|Sell at|Verkaufen bei|Vender en
+À vendre dans un autre système|Sell in another system|In einem anderen System verkaufen|Vender en otro sistema
+Aucun minerai à raffiner pour l’instant.|No ore to refine yet.|Noch kein Erz zum Raffinieren.|Aún no hay mineral que refinar.
+Les minerais marqués « ? » ne sont pas encore comptés.|Ores marked “?” are not counted yet.|Mit „?“ markierte Erze sind noch nicht mitgezählt.|Los minerales marcados con «?» aún no se cuentan.
+Estimation : frais et durée de raffinage non comptés, et la qualité n’est pas prise en compte. Prix et bonus relevés par des joueurs.|Estimate: refining fees and time are not included, and quality is not taken into account. Prices and bonuses reported by players.|Schätzung: Raffineriekosten und -dauer sind nicht enthalten, die Qualität wird nicht berücksichtigt. Preise und Boni von Spielern gemeldet.|Estimación: no incluye los costes ni la duración del refinado, y no tiene en cuenta la calidad. Precios y bonificaciones comunicados por jugadores.
+Aucun minerai lu : la soute est vide, ou le décor derrière le panneau est trop lumineux.|No ore read: the hold is empty, or the view behind the panel is too bright.|Kein Erz gelesen: Der Frachtraum ist leer oder der Hintergrund hinter der Anzeige ist zu hell.|Ningún mineral leído: la bodega está vacía o el fondo detrás del panel es demasiado luminoso.
+Sessions|Sessions|Sitzungen|Sesiones
+Sessions passées|Past sessions|Frühere Sitzungen|Sesiones anteriores
+Argent|Money|Geld|Dinero
+Contrat|Contract|Auftrag|Contrato
+Vaisseau perdu|Ship lost|Schiff verloren|Nave perdida
+Plan obtenu|Blueprint received|Bauplan erhalten|Plano obtenido
+Accepté|Accepted|Angenommen|Aceptado
+Bilan|Summary|Bilanz|Balance
+Miné|Mined|Abgebaut|Minado
+Dernière soute lue|Last hold reading|Zuletzt gelesener Frachtraum|Última bodega leída
+Déroulé|Timeline|Verlauf|Cronología
+Contrats terminés|Contracts completed|Abgeschlossene Aufträge|Contratos completados
+Vaisseaux perdus|Ships lost|Verlorene Schiffe|Naves perdidas
+Rien de noté pendant cette session.|Nothing was recorded during this session.|In dieser Sitzung wurde nichts notiert.|No se anotó nada en esta sesión.
+Supprimer cette session|Delete this session|Diese Sitzung löschen|Eliminar esta sesión
+Confirmer la suppression ?|Confirm deletion?|Löschen bestätigen?|¿Confirmar la eliminación?
+La session n’a pas pu être supprimée.|The session could not be deleted.|Die Sitzung konnte nicht gelöscht werden.|No se pudo eliminar la sesión.
+La base des sessions n’a pas pu être ouverte sur ce PC.|The session database could not be opened on this PC.|Die Sitzungsdatenbank konnte auf diesem PC nicht geöffnet werden.|No se pudo abrir la base de datos de sesiones en este PC.
+Votre prochaine session de jeu s’inscrira ici.|Your next play session will appear here.|Ihre nächste Spielsitzung erscheint hier.|Tu próxima sesión de juego aparecerá aquí.
+Une session se termine après une demi-heure sans jeu. Tout reste sur ce PC, dans le fichier donnees/sessions.db.|A session ends after half an hour without playing. Everything stays on this PC, in the file donnees/sessions.db.|Eine Sitzung endet nach einer halben Stunde ohne Spiel. Alles bleibt auf diesem PC, in der Datei donnees/sessions.db.|Una sesión termina tras media hora sin jugar. Todo se queda en este PC, en el archivo donnees/sessions.db.
+Reconstituée|Rebuilt|Rekonstruiert|Reconstruida
+Achats en boutique|Shop purchases|Einkäufe im Laden|Compras en tienda
+Les sessions n’ont pas pu être lues. Rechargez la page.|The sessions could not be read. Reload the page.|Die Sitzungen konnten nicht gelesen werden. Laden Sie die Seite neu.|No se pudieron leer las sesiones. Recarga la página.
+Partie jouée sans la console, reconstituée d’après les journaux du jeu. L’argent gagné, les minerais et le temps à bord n’y figurent pas.|Played without the console, rebuilt from the game logs. Money earned, ores and time aboard are not included.|Ohne die Konsole gespielt, aus den Spielprotokollen rekonstruiert. Verdientes Geld, Erze und Zeit an Bord fehlen darin.|Partida jugada sin la consola, reconstruida a partir de los registros del juego. No incluye el dinero ganado, los minerales ni el tiempo a bordo.
+`;

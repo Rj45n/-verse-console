@@ -13,7 +13,8 @@ sys.path.insert(0, str(ICI / "gen"))
 import grpc
 from google.protobuf.json_format import MessageToDict
 import donnees
-import achats, historique, nouveautes, plans, prix, reglages_jeu
+import achats, historique, nouveautes, plans, prix, reglages_jeu, sessions
+import soute
 import traces
 from equipe import RELAIS, Equipe, Refus
 import visuels
@@ -25,7 +26,7 @@ from sc.game.telemetry.v1 import api_pb2 as api, api_pb2_grpc as api_grpc
 
 FICHIERS = {"/": ("index.html", "text/html"), "/app.js": ("app.js", "text/javascript"), "/style.css": ("style.css", "text/css"),
             "/trois.js": ("trois.js", "text/javascript"), "/visuels.js": ("visuels.js", "text/javascript"), "/modeles3d.js": ("modeles3d.js", "text/javascript"), "/vaisseau.js": ("vaisseau.js", "text/javascript"),
-            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/achats.js": ("achats.js", "text/javascript"), "/confort.js": ("confort.js", "text/javascript"), "/histoire.js": ("histoire.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/veille.webm": ("veille.webm", "video/webm"), "/vol.js": ("vol.js", "text/javascript"), "/equipe.js": ("equipe.js", "text/javascript"), "/commerce.js": ("commerce.js", "text/javascript"), "/minage.js": ("minage.js", "text/javascript"), "/plans.js": ("plans.js", "text/javascript"), "/qr.js": ("qr.js", "text/javascript"), "/obs": ("obs.html", "text/html"), "/obs.js": ("obs.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
+            "/ecran.js": ("ecran.js", "text/javascript"), "/ancien.js": ("ancien.js", "text/javascript"), "/achats.js": ("achats.js", "text/javascript"), "/soute.js": ("soute.js", "text/javascript"), "/confort.js": ("confort.js", "text/javascript"), "/histoire.js": ("histoire.js", "text/javascript"), "/sessions.js": ("sessions.js", "text/javascript"), "/langue.js": ("langue.js", "text/javascript"), "/langues.js": ("langues.js", "text/javascript"), "/jeu.js": ("jeu.js", "text/javascript"), "/veille.webm": ("veille.webm", "video/webm"), "/vol.js": ("vol.js", "text/javascript"), "/equipe.js": ("equipe.js", "text/javascript"), "/commerce.js": ("commerce.js", "text/javascript"), "/minage.js": ("minage.js", "text/javascript"), "/plans.js": ("plans.js", "text/javascript"), "/qr.js": ("qr.js", "text/javascript"), "/obs": ("obs.html", "text/html"), "/obs.js": ("obs.js", "text/javascript"), "/missions.js": ("missions.js", "text/javascript"), "/missions.json": ("missions.json", "application/json"),
             "/vaisseaux.json": ("vaisseaux.json", "application/json"), "/bio.js": ("bio.js", "text/javascript"), "/carte.js": ("carte.js", "text/javascript"), "/carte.json": ("carte.json", "application/json")}
 BASE_DISTANTE = "https://api.starcitizen-api.com"
 # Lecture seule : les seules routes d'écriture du service (DELETE /v2/me) suppriment le compte.
@@ -88,6 +89,12 @@ class Liaison:
         self.equipement, self.contrats, self.equipe = [], [], None
         self.carnet, self.plan, self.historique = plans.Carnet(), [0, ""], historique.Historique()
         self.recu, self.muet = time.time(), False
+        self.soute = soute.Soute(self, False)  # sans lecture de l'écran
+        self.sessions = self.tenir()
+
+    def tenir(self, fichier=None):
+        """La base des sessions, en mémoire seulement si aucun fichier n'est donné."""
+        return sessions.Sessions(fichier, self.historique, lambda: self.soute.vue())
 
     @property
     def meta(self):
@@ -117,12 +124,14 @@ class Liaison:
             self.cond.notify_all()
 
     def noter_contrats(self, liste):
+        self.sessions.contrats = liste
         with self.cond:
             self.contrats = liste
             self.version += 1
             self.cond.notify_all()
 
     def noter_plan(self, nom):
+        self.sessions.plan(nom)
         with self.cond:
             self.plan = [self.plan[0] + 1, nom]
             self.version += 1
@@ -177,6 +186,7 @@ class Liaison:
             traces.noter("liaison", "direct")
         traces.trame(t)
         self.historique.trame(t)
+        self.sessions.trame(t)
         with self.cond:
             self.recu = time.time()
             if c:
@@ -200,8 +210,9 @@ class Liaison:
                 self.muet = muet
                 traces.noter("liaison", "le jeu n'envoie plus rien" if muet else "le jeu envoie de nouveau")
         groupe = {"equipe": self.equipe.vue()} if self.equipe else {}  # hors du verrou : l'équipe prend le sien puis celui-ci
+        groupe["soute"] = self.soute.vue()
         with self.cond:
-            return version, {**groupe, "phase": self.phase, "code": self.code, "adresse": self.adresse, "trame": self.trame, "evenements": self.evenements, "equipement": self.equipement, "contrats": self.contrats, "plan": self.plan, "histoire": self.historique.version, "muet": self.muet}
+            return version, {**groupe, "phase": self.phase, "code": self.code, "adresse": self.adresse, "trame": self.trame, "evenements": self.evenements, "equipement": self.equipement, "contrats": self.contrats, "plan": self.plan, "histoire": self.historique.version, "sessions": self.sessions.version, "muet": self.muet}
 
     def _appel(self, methode, requete):
         stub = self.stub
@@ -274,7 +285,20 @@ class Contrats:
             self.signaler(self.liste())
 
     def liste(self):
-        return [{**c, "objectifs": [o for o in c["objectifs"].values() if o["texte"]]} for c in self.tous.values() if c["titre"]]
+        return [{"id": i, **c, "objectifs": [o for o in c["objectifs"].values() if o["texte"]]} for i, c in self.tous.items() if c["titre"]]
+
+
+def contrats_dates(bloc):
+    """Contrats d'un ancien journal, à l'heure de leur fin ou, à défaut, de leur acceptation."""
+    lus, quand, l = Contrats(lambda l: None), {}, bloc.split(b"\n")
+    utiles = [i for i, x in enumerate(l) if b'Added notification "' in x or b"<MissionEnded>" in x or b"<ObjectiveUpserted>" in x or b"PhaseMarker::CreateMarker>" in x]
+    bloc = b"\n".join(l[i] for i in sorted({j for i in utiles for j in (i, i + 1) if j < len(l)}))  # une notification peut tenir sur deux lignes
+    lus.lire(bloc)
+    for x in CONTRAT.finditer(bloc):
+        i, h = (x["m1"] or x["m2"] or x["m3"] or x["m4"]).decode(), re.match(historique.HEURE, bloc[bloc.rfind(b"\n<", 0, x.start()) + 1:][:60])
+        if h and (i not in quand or x["etat4"]):
+            quand[i] = historique.moment(h[1])
+    return [{**c, "t": quand[c["id"]]} for c in lus.liste() if c["id"] in quand]
 
 
 class Equipement:
@@ -523,6 +547,10 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                 self.envoyer(200, liaison.carnet.etat())
             elif u.path == "/api/historique":
                 self.envoyer(200, liaison.historique.etat())
+            elif u.path == "/api/sessions":
+                n = re.fullmatch(r"id=(\d{1,15})", u.query)
+                r = liaison.sessions.detail(int(n[1])) if n else liaison.sessions.etat()
+                self.envoyer(200, r) if r else self.envoyer(404, {"erreur": "INCONNU"})
             elif u.path == "/api/photos":
                 self.envoyer(200, visuels.etat())
             elif u.path == "/api/mobile" and mobile:
@@ -625,6 +653,16 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                     return self.envoyer(200, {**reglages_jeu.etat(journal()), **({"erreur": faute} if faute else {})})
                 elif self.path == "/api/achats":
                     return self.envoyer(200, achats.actualiser())
+                elif self.path == "/api/soute":
+                    if d == {"zero": True}:
+                        liaison.soute.zero()
+                    elif self.appareil != "pc":  # lire l'écran du PC se décide sur le PC
+                        return self.envoyer(403, {"erreur": "INTERDIT"})
+                    elif isinstance(d.get("actif"), bool):
+                        liaison.soute.activer(d["actif"])
+                        traces.noter("reglages", f"lecture de la soute {'activée' if d['actif'] else 'arrêtée'} à la demande du joueur")
+                    else:
+                        raise ValueError
                 elif self.path == "/api/plans":
                     erreur = None
                     if isinstance(d.get("id"), str):
@@ -639,6 +677,14 @@ def fabriquer(liaison, secrets, port, demo=False, mobile=None, langue=lambda: No
                         raise ValueError("demande inconnue")
                     liaison.historique.effacer()
                     return self.envoyer(200, liaison.historique.etat())
+                elif self.path == "/api/sessions":
+                    if d.get("nouvelle") is True:
+                        liaison.sessions.fermer()
+                    elif type(d.get("supprimer")) is int:
+                        liaison.sessions.supprimer(d["supprimer"])
+                    else:
+                        raise ValueError("demande inconnue")
+                    return self.envoyer(200, liaison.sessions.etat())
                 elif self.path == "/api/photo":
                     ranger_photo(d.get("classe"), d.get("image"))
                     return self.envoyer(200, mes_photos())
@@ -740,7 +786,7 @@ def main():
     a.add_argument("--verifier", metavar="VERSION", help=argparse.SUPPRESS)
     o = a.parse_args()
     if o.verifier:  # essai d'un programme qui vient d'être téléchargé : tout est chargé, rien n'est ouvert
-        os._exit(0 if o.verifier == VERSION and all((ICI / "web" / n).is_file() for n, _ in FICHIERS.values() if n.endswith((".js", ".html", ".css"))) else 1)
+        os._exit(0 if o.verifier == VERSION and (ICI / "chiffres.json").is_file() and all((ICI / "web" / n).is_file() for n, _ in FICHIERS.values() if n.endswith((".js", ".html", ".css"))) else 1)
     if sys.stdout:  # absente dans l'exécutable, qui n'a pas de console
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     else:
@@ -761,19 +807,27 @@ def main():
     if o.demo:
         from faux_jeu import CONTRATS, EQUIPEMENT, histoire
         liaison.historique.d.update(histoire())
+        liaison.soute.exemple()
+        liaison.sessions.exemple()
         liaison.noter_contrats(CONTRATS)
         noms = donnees.lire("equipement.json", {})
         liaison.equiper([decrire(noms, p, c) for p, c in EQUIPEMENT])
     else:
         liaison.historique = historique.Historique(donnees.DOSSIER / "historique.json")
+        liaison.soute = soute.Soute(liaison)
+        liaison.sessions = liaison.tenir(donnees.DOSSIER / "sessions.db")
+        liaison.soute.lancer()
     if not o.demo and not o.sans_log:
         log = o.log or trouver_log()
         traces.noter("demarrage", f"Game.log : {log or 'introuvable'}")
         if log:
             liaison.carnet = plans.Carnet(donnees.DOSSIER / "mes_plans.json", log, liaison.noter_plan)
             liaison.historique.log = log
-            for ancien in (liaison.carnet, liaison.historique):
-                threading.Thread(target=ancien.archives, daemon=True).start()
+            def anciens():
+                liaison.historique.archives()  # d'abord : les sessions reprennent ses morts et ses pertes
+                liaison.sessions.archives(log, contrats_dates)
+            for lire in (liaison.carnet.archives, anciens):
+                threading.Thread(target=lire, daemon=True).start()
             threading.Thread(target=Equipement(log, liaison.equiper, Contrats(liaison.noter_contrats), liaison.carnet, liaison.historique).boucle, daemon=True).start()
         else:
             print("Game.log introuvable : l'équipement ne sera pas affiché. Indiquez-le avec --log.")
@@ -826,6 +880,10 @@ def main():
     except KeyboardInterrupt:
         pass
     liaison.couper()
+    try:
+        liaison.sessions.ecrire()
+    except Exception as e:  # la fermeture passe avant tout
+        print(f"Sessions : {e}")
     nouveautes.relancer()
     os._exit(0)  # les flux ouverts ne doivent pas retenir le programme
 

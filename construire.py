@@ -33,7 +33,7 @@ def main():
     travail = ICI / "build"
     travail.mkdir(exist_ok=True)
     icone(travail / "icone.ico")
-    donnees = [("web", "web"), ("proto/LICENSE", "proto"), ("README*.md", ".")]
+    donnees = [("web", "web"), ("chiffres.json", "."), ("proto/LICENSE", "proto"), ("README*.md", ".")]
     PyInstaller.__main__.run([str(ICI / "serveur.py"), "--name=ConsoleDeBord", "--onefile", "--noconsole", "--noconfirm", "--clean", f"--icon={travail / 'icone.ico'}",
                               f"--paths={ICI / 'gen'}", f"--workpath={travail}", f"--specpath={travail}", f"--distpath={ICI / 'dist'}",
                               *(f"--add-data={ICI / a};{b}" for a, b in donnees)])

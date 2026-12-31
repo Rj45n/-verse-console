@@ -377,9 +377,9 @@ let version = ''; /* console mise à jour : la page se recharge seule, sinon une
 function recevoir(n) {
   if (n.version && version && n.version !== version && !document.querySelector('dialog[open]')) return location.reload(); if (n.version) version ||= n.version;
   ecarter(n.trame);
-  masquer(n.trame?.actor?.state); const avant = etat.phase, tu = !!etat.muet; etat = n; const vu = n.trame?.vehicle?.state; if (vu) dernier = { nom: vu.name, sante: vu.health, t: Date.now() }; Carte.suivre(n.trame); basculer(n.trame); window.suivreJeu?.(n); window.suivreEquipe?.(n.equipe); Plans.maj(n.plan); if (typeof Histoire !== 'undefined') Histoire.maj(n.histoire);
+  masquer(n.trame?.actor?.state); const avant = etat.phase, tu = !!etat.muet; etat = n; const vu = n.trame?.vehicle?.state; if (vu) dernier = { nom: vu.name, sante: vu.health, t: Date.now() }; Carte.suivre(n.trame); basculer(n.trame); window.suivreJeu?.(n); window.suivreEquipe?.(n.equipe); Plans.maj(n.plan); Soute.maj(n.soute); if (typeof Histoire !== 'undefined') Histoire.maj(n.histoire); if (typeof Sessions !== 'undefined') Sessions.maj(n.sessions);
   if (n.phase !== avant || !!n.muet !== tu) {
-    if (n.muet) dire('Le jeu n\u2019envoie plus de données. Cliquez sur « Le jeu se tait » pour savoir quoi faire.', true);
+    $('muet-bandeau').hidden = !n.muet;
     if (n.phase === 'direct') { chargerActions(); if (!mobile && !Langue.choix) appel('/api/config').then(c => { if (c.langue && c.langue !== Langue.jeu) location.reload(); }).catch(() => {}); $('dlg-jeu').close(); }
     else if (avant === 'direct') { actions = []; afficherActions(); $('info-actions').textContent = 'Connectez le jeu pour voir les commandes.'; }
     $('err-jeu').textContent = n.muet ? 'Le jeu accepte la liaison, mais n\u2019envoie plus de données. Dans ses options, mettez Game Telemetry sur Non puis sur Oui. Si cela ne suffit pas, relancez le jeu.' : n.phase === 'refus' ? (n.code === 'UNAUTHENTICATED' ? 'Le jeu refuse cette phrase. Copiez-la à nouveau dans ses options.' : `Le jeu refuse la connexion (${n.code}).`) : n.phase === 'attente' ? `Rien ne répond sur ${n.adresse}. Lancez le jeu et vérifiez que Game Telemetry est sur Oui. Nouvel essai automatique.` : '';

@@ -283,7 +283,7 @@ const Jeu = (() => {
   let outilVu = 0;
   function outils(x, tout) {
     const a = activite() || (situation(x) === 'foreuse' ? 'minage' : ''), m = performance.now(), n = $('pu-outil'); n.hidden = !a; if (!a || !tout && m - outilVu < 1000) return; outilVu = m; if (a !== 'explo' && a !== 'combat') Commerce.ouvrir();
-    texte($('ou-titre'), MODES_JEU[a]);
+    texte($('ou-titre'), MODES_JEU[a]); $('ou-soute').hidden = a !== 'minage';
     refaire($('ou-saisie'), a + (a === 'minage' && Minage.pret()), () => a !== 'minage' || !Minage.pret() ? [] : (() => {
       const rep = el('div', { 'aria-live': 'polite' }), radar = el('input', { type: 'number', min: 1, max: 200000, inputMode: 'numeric', placeholder: '12810', value: signature, oninput: e => { signature = e.target.value; rep.replaceChildren(...Minage.reponse(+signature)); } });
       const choix = el('select', { id: 'ou-minerai', 'aria-label': 'Minerai', onchange: e => { Minage.prendre(e.target.value); outils(derniere, true); } }, el('option', { value: '' }, 'Choisir un minerai'), ...Minage.noms().map(v => el('option', { value: v, 'data-brut': '' }, v))); choix.value = Minage.choix(); rep.replaceChildren(...Minage.reponse(+signature));

@@ -26,6 +26,10 @@
 
 ![A mining turret of the MOLE in the control desk](captures/tourelle.png)
 
+![Cargo hold and best refineries](captures/soute.png)
+
+![Past sessions](captures/sessions.png)
+
 ![Blueprints](captures/plans.png)
 
 ![Alerts](captures/alertes.png)
@@ -60,6 +64,7 @@ The executable is not signed, so Windows SmartScreen may show "Windows protected
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## What's new
+- **1.14.0**: My cargo hold: in a MOLE turret, the console can read the Cargo panel on your screen (ores, quality, quantity), then compare refineries and estimate what the load is worth. Every play session is kept, with money, ships, ores and timeline, and older ones are rebuilt from the game logs. The Mining tool also shows which ores share the same rock, and a banner tells you when the game stops sending data.
 - **1.13.3**: Mining turrets, such as the ones on the MOLE, have their own buttons in the Control desk: laser, modules, scanning and radar ping. The Mining tool opens there by itself.
 - **1.13.1**: Long lists now have a search box, and mining spots are sorted from nearest to farthest. The mining screens start from where you are, or from your last known place when the game is at its menu.
 - **1.13.0**: In Crafting and Mining, each ore now shows where to find it: the best spots, closest to your character first. Play styles in the Control desk: choose combat, mining, hauling, salvage or exploration, in a ship or on foot. The buttons, figures and tools change to match.
@@ -91,6 +96,7 @@ All downloads are on the [releases page](https://github.com/Rj45n/-verse-console
 - **Expert mode**: in the Control desk, one panel for the ship's power. See which systems are on or in alert, the shields face by face and the weapons, and switch the ship, thrusters, weapons and shields on or off. The game does not yet share how power is split between modules.
 - **Alerts**: missile, hull, shields, fuel, oxygen, armistice, arrival. Spoken aloud if you turn the voice on. They never send a command. Choose for each one: voice, sound, screen only or nothing, and set the level for ten of them. Serious alerts can repeat.
 - **History**: every death with its place, likely cause and the last minute as curves (hull, shields, health, oxygen, speed), and for each ship the time on board, time in flight, jumps and losses. Older deaths and losses are read from the game log. The game does not give the cause of a death, so the console works it out. Everything stays on your PC, without other players' names.
+- **Past sessions**: in the Control desk, each play session with its result, time in flight, ships, ores, contracts, deaths and timeline, exportable as CSV. A session ends after half an hour without playing. Sessions played without the console are rebuilt from the logs the game keeps, without money earned, ores or time on board. Everything stays on your PC (`donnees/sessions.db`), without your balance or other players' names.
 - **Shopping**: where to buy about 3,000 items (ships, weapons, armour, components, mining gear, clothing) and where to rent ships, cheapest place first. Filter by department, by system or by what you can afford. Prices are recorded by players on UEX and show their age. The whole list is downloaded when you click: your searches and your balance never leave your PC.
 - **Your layout**: move the Cockpit and Control desk panels by dragging or with arrows, change their column or hide them. Each device keeps its own layout.
 - **New versions**: if you say yes, the console asks GitHub for the latest version number when it starts (once an hour at most), installs it and restarts. It never does so in the middle of a session: a button appears instead. The file must come from this page, match the SHA-256 fingerprint given by GitHub and start correctly in a trial run, otherwise nothing is replaced. You can also choose to be told only, or nothing at all.
@@ -104,6 +110,7 @@ All downloads are on the [releases page](https://github.com/Rj45n/-verse-console
   - Only what you type is sent, never the telemetry. Anyone with the code can read and write in the crew.
 - **Trading**: best routes for your cargo hold and budget, where to sell and where to buy. Prices recorded by the [UEX](https://uexcorp.space) community, downloaded as a whole when you click, then worked out on this PC.
 - **Mining** (in *Trading*): type the signature shown on your radar to get the ore and the number of rocks, see what can be mined where you are, where to sell raw or refined, and which refinery gives the best yield. Refining timers go to the control desk. Signatures and deposits come from the game files extracted by the [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data); the console never reads your scanner. For each ore, the best spots are listed from your position: your system first, then the rich spots closest to you. Distances to asteroid belts are approximate. Every long list has a search box, and mining spots go from nearest to farthest.
+- **My cargo hold** (in *Mining*, off by default): the game does not send what is in the hold, so the console can read it on the screen. It looks only at the Cargo panel, only in a MOLE turret in mining mode, and only when no other window covers the game. The picture stays in memory while it is read: it is neither saved nor sent. It then ranks refineries by income, yield or distance and says where to sell. This is an estimate: refining fees, time and quality are not counted. The game must be 1440 pixels high, a new load takes about 40 seconds to appear, and a value that is not certain is shown as “?”.
 - **Crafting**: search over 1,700 crafting blueprints, see the materials, the crafting time and the missions that can give them, sorted from nearest to farthest from where you are. Pick what you want to craft and the console adds up the materials; click an ore to see where to find it. New blueprints are ticked automatically from the game log; tick the ones you already had once. Data extracted from the game files by the [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data).
 - **Ground vehicles**: the game may send no speed, fuel or condition for them. The console then recognises the vehicle by its seat and adapts the buttons.
 - **OBS overlay**: speed, height, shields, hull and hydrogen for your streams, without handle, balance or location.

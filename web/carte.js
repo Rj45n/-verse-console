@@ -130,7 +130,7 @@ const Carte = (() => {
   function ouvrir() { if (!L.length) return; if (!ouverte) { ouverte = true; changer(moi?.sys || 'stanton'); } maj(); }
   /* Pour l'équipe : retrouver un lieu par son nom */
   const chercher = q => { const n = norme(q); return n.length < 2 ? [] : L.filter(o => o.n.includes(n)).sort((a, b) => a.n.indexOf(n) - b.n.indexOf(n) || RANG[a.type] - RANG[b.type]).slice(0, 25); };
-  const trouverLieu = (nom, sys) => { const n = norme(nom); return n ? L.find(o => o.n === n && (!sys || o.sys === sys)) : undefined; };
+  const trouverLieu = (nom, sys) => { const lire = n => n ? L.find(o => o.n === n && (!sys || o.sys === sys)) : undefined; return lire(norme(nom)) || sys && lire(norme((nom || '').replace(/ \(\w+\)$| Station$/, ''))) || undefined; }; /* UEX écrit « Pyro Gateway (Nyx) » et « Checkmate Station » */
   const montrer = (nom, sys) => { const o = trouverLieu(nom, sys); if (!o) return false; if (!ouverte) { ouverte = true; changer(o.sys); } suivreMoi(false); requestAnimationFrame(() => choisir(o)); return true; };
   /* Pour les missions : le lieu le plus proche parmi plusieurs, en passant par les portails si besoin. Système d'abord, distance ensuite. */
   const portail = (de, vers) => { const v = L.find(o => o.type === 'etoile' && o.sys === vers); return v && L.find(o => o.sys === de && o.n === norme(v.nom) + 'gateway'); };

@@ -35,13 +35,13 @@ const Histoire = (() => {
       info('Le temps se compte quand la console est reliée au jeu. Les pertes viennent du journal du jeu.')];
   }
   function peindre() {
-    for (const b of $('hi-vues').children) b.setAttribute('aria-pressed', b.dataset.vue === vue); $('vols').classList.toggle('autre', vue !== 'vols'); $('hi-corps').hidden = vue === 'vols'; if (vue === 'vols') return;
+    for (const b of $('hi-vues').children) b.setAttribute('aria-pressed', b.dataset.vue === vue); $('vols').classList.toggle('autre', vue !== 'vols'); $('hi-corps').hidden = vue === 'vols'; if (vue === 'vols') return; if (vue === 'sessions') return Sessions.peindre();
     if (!d) return $('hi-corps').replaceChildren(info('Chargement…'));
     const effacer = mobile || !d.morts.length && !d.vaisseaux.length ? [] : [el('button', { onclick: async e => { const b = e.currentTarget; if (b.dataset.sur) { d = await appel('/api/historique', { effacer: true }).catch(() => d); return peindre(); } b.dataset.sur = 1; b.textContent = 'Confirmer : morts et vaisseaux ?'; setTimeout(() => { delete b.dataset.sur; b.textContent = 'Effacer cet historique'; }, 4000); } }, 'Effacer cet historique')];
     $('hi-corps').replaceChildren(...(vue === 'morts' ? morts() : vaisseaux()), ...effacer);
   }
   async function charger() { demandee = Date.now(); try { d = await appel('/api/historique'); } catch { return; } peindre(); }
-  $('hi-vues').onclick = e => { const v = e.target.dataset.vue; if (!v) return; vue = v; peindre(); if (v !== 'vols') charger(); };
+  $('hi-vues').onclick = e => { const v = e.target.dataset.vue; if (!v) return; vue = v; peindre(); if (v === 'sessions') Sessions.montrer(); else if (v !== 'vols') charger(); };
   /* Appelé à chaque trame : on recharge quand une mort s'ajoute, et chaque minute pour les temps */
-  return { maj: v => { if (vue === 'vols' || document.hidden || v === undefined || !d) return; if (v !== d.version && Date.now() - demandee > 2000 || vue === 'vaisseaux' && Date.now() - demandee > 6e4) charger(); } };
+  return { maj: v => { if (vue === 'vols' || vue === 'sessions' || document.hidden || v === undefined || !d) return; if (v !== d.version && Date.now() - demandee > 2000 || vue === 'vaisseaux' && Date.now() - demandee > 6e4) charger(); } };
 })();

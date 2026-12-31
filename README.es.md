@@ -26,6 +26,10 @@
 
 ![Una torreta de minería de la MOLE en los mandos](captures/tourelle.png)
 
+![Bodega y mejores refinerías](captures/soute.png)
+
+![Sesiones anteriores](captures/sessions.png)
+
 ![Planos](captures/plans.png)
 
 ![Alertas](captures/alertes.png)
@@ -49,6 +53,7 @@
 Gratuito y no oficial, para uso personal y no comercial. Lee `GameTelemetryService` (127.0.0.1:2942) y puede consultar starcitizen-api.com.
 
 ## Novedades
+- **1.14.0**: Mi bodega: en una torreta de la MOLE, la consola puede leer el panel Cargo en tu pantalla (minerales, calidad, cantidad), y luego comparar refinerías y estimar cuánto vale la carga. Cada sesión de juego se guarda con el dinero, las naves, los minerales y su desarrollo, y las más antiguas se reconstruyen con los registros del juego. La herramienta Minería también muestra qué minerales comparten la misma roca, y un aviso indica cuándo el juego deja de enviar datos.
 - **1.13.3**: Las torretas de minería, como las de la MOLE, tienen sus propios botones en los mandos: láser, módulos, escaneo y ping de radar. La herramienta Minería se abre ahí sola.
 - **1.13.1**: Las listas largas tienen un buscador, y los lugares de minería se ordenan del más cercano al más lejano. La minería parte de donde estás, o de tu último lugar conocido cuando el juego está en el menú.
 - **1.13.0**: En Fabricación y Minería, cada mineral indica dónde encontrarlo: los mejores lugares, empezando por los más cercanos a tu personaje. El panel de mandos ofrece modos de juego: combate, minería, transporte, salvamento o exploración, en nave y a pie. Los botones, las cifras y las herramientas se adaptan.
@@ -91,6 +96,7 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
 - **Modo experto**: en los mandos, un panel para la energía de la nave. Mira qué sistemas están encendidos o en alerta, los escudos cara por cara y las armas, y enciende o apaga la nave, los propulsores, las armas y los escudos. El juego aún no comunica el reparto de energía entre los módulos.
 - **Alertas**: misil, casco, escudos, combustible, oxígeno, armisticio, llegada. Con voz si la activas. Nunca envían órdenes. Elige para cada una: voz, sonido, solo pantalla o nada, y ajusta el nivel de diez de ellas. Las alertas graves pueden repetirse.
 - **Historial**: cada muerte con su lugar, su causa probable y el último minuto en curvas (casco, escudos, salud, oxígeno, velocidad), y para cada nave el tiempo a bordo, el tiempo en vuelo, los saltos y las pérdidas. Las muertes y pérdidas más antiguas se leen del registro del juego. El juego no da la causa de una muerte: la consola la deduce. Todo se queda en tu PC, sin los nombres de otros jugadores.
+- **Sesiones anteriores**: en los mandos, cada sesión con su resultado, el tiempo en vuelo, las naves, los minerales, los contratos, las muertes y su desarrollo, exportable en CSV. Una sesión termina tras media hora sin jugar. Las sesiones jugadas sin la consola se reconstruyen con los registros que guarda el juego, sin el dinero ganado, los minerales ni el tiempo a bordo. Todo se queda en tu PC (`donnees/sessions.db`), sin tu saldo ni los nombres de otros jugadores.
 - **Compras**: dónde comprar unos 3.000 artículos (naves, armas, armaduras, componentes, equipo de minería, ropa) y dónde alquilar naves, primero el lugar más barato. Filtra por sección, por sistema o por lo que puedes pagar. Los precios los registran jugadores en UEX, con su antigüedad. La lista completa se descarga al hacer clic: tus búsquedas y tu saldo nunca salen de tu PC.
 - **Tu disposición**: mueve los paneles de la Cabina y de los Mandos arrastrándolos o con flechas, cámbialos de columna u ocúltalos. Cada dispositivo guarda la suya.
 - **Nuevas versiones**: si aceptas, la consola pide a GitHub el último número de versión al iniciarse (una vez por hora como máximo), instala la nueva versión y se reinicia. Nunca lo hace en plena sesión: aparece un botón en su lugar. El archivo debe venir de esta página, tener la huella SHA-256 indicada por GitHub y arrancar bien en la prueba; si no, no se reemplaza nada. También puedes elegir solo recibir avisos, o nada.
@@ -104,6 +110,7 @@ Demo sin el juego: `ConsoleDeBord.exe --demo --port 8643`
   - Solo se envía lo que escribes, nunca la telemetría. Quien tenga el código puede leer y escribir en el equipo.
 - **Comercio**: mejores rutas según tu bodega y presupuesto, dónde vender y dónde comprar. Precios de la comunidad [UEX](https://uexcorp.space), descargados enteros al hacer clic y calculados en este PC.
 - **Minería** (en *Comercio*): escribe la firma que muestra tu radar para saber el mineral y el número de rocas, mira qué se puede minar donde estás, dónde vender en bruto o refinado y qué refinería rinde más. Los temporizadores de refinado van a los mandos. Las firmas y los yacimientos vienen de los archivos del juego extraídos por la [wiki de Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data); la consola nunca lee tu escáner. Para cada mineral, los mejores lugares se ordenan según tu posición: primero tu sistema, luego los lugares ricos más cercanos. La distancia a los cinturones de asteroides es aproximada. Cada lista larga tiene su buscador, y los lugares de minería van del más cercano al más lejano.
+- **Mi bodega** (en *Minería*, desactivada por defecto): el juego no envía el contenido de la bodega, así que la consola puede leerlo en la pantalla. Solo mira el panel Cargo, solo en una torreta de la MOLE en modo minería y solo si ninguna otra ventana tapa el juego. La imagen permanece en memoria mientras se lee: no se guarda ni se envía. Después ordena las refinerías por ganancia, rendimiento o distancia e indica dónde vender. Es una estimación: no cuenta los costes, la duración ni la calidad. El juego debe tener 1440 píxeles de alto, una carga nueva tarda unos 40 segundos en aparecer y un valor dudoso se muestra como «?».
 - **Fabricación**: busca entre más de 1700 planos de fabricación y mira los materiales, el tiempo y las misiones que pueden darlos, ordenadas de la más cercana a la más lejana. Elige lo que quieres fabricar y la consola suma los materiales; haz clic en un mineral para ver dónde encontrarlo. Los planos nuevos se marcan solos gracias al registro del juego; marca una vez los que ya tenías. Datos extraídos de los archivos del juego por la [wiki de Star Citizen](https://github.com/StarCitizenWiki/scunpacked-data).
 - **Vehículos terrestres**: el juego puede no enviar velocidad, combustible ni estado. La consola reconoce entonces el vehículo por su asiento y adapta los botones.
 - **Vista para OBS**: velocidad, altura, escudos, casco e hidrógeno para tus directos, sin alias, saldo ni ubicación.

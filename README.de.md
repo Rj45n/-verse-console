@@ -26,6 +26,10 @@
 
 ![Ein Bergbauturm der MOLE im Bedienpult](captures/tourelle.png)
 
+![Frachtraum und beste Raffinerien](captures/soute.png)
+
+![Frühere Sitzungen](captures/sessions.png)
+
 ![Baupläne](captures/plans.png)
 
 ![Warnungen](captures/alertes.png)
@@ -49,6 +53,7 @@
 Kostenlos und inoffiziell, nur für den persönlichen und nicht kommerziellen Gebrauch. Liest `GameTelemetryService` (127.0.0.1:2942) und kann starcitizen-api.com abfragen.
 
 ## Neuigkeiten
+- **1.14.0**: Mein Frachtraum: In einem Turm der MOLE kann die Konsole das Cargo-Feld auf deinem Bildschirm lesen (Erze, Qualität, Menge), dann Raffinerien vergleichen und den Wert der Ladung schätzen. Jede Spielsitzung wird mit Geld, Schiffen, Erzen und Verlauf gespeichert, ältere werden aus den Spielprotokollen rekonstruiert. Das Bergbau-Werkzeug zeigt auch, welche Erze im selben Felsen stecken, und ein Hinweis erscheint, wenn das Spiel keine Daten mehr sendet.
 - **1.13.3**: Bergbautürme wie die der MOLE haben eigene Tasten im Bedienpult: Laser, Module, Scan und Radar-Ping. Das Bergbau-Werkzeug öffnet sich dort von selbst.
 - **1.13.1**: Lange Listen haben jetzt ein Suchfeld, und Abbauorte sind vom nächsten zum entferntesten sortiert. Der Bergbau geht von deinem Standort aus, oder vom letzten bekannten Ort, wenn das Spiel im Menü ist.
 - **1.13.0**: In Herstellung und Bergbau zeigt jedes Erz jetzt, wo es zu finden ist: die besten Orte, die nächsten zuerst. Das Bedienpult bietet Spielmodi: Kampf, Bergbau, Transport, Bergung oder Erkundung, im Schiff und zu Fuß. Tasten, Werte und Werkzeuge passen sich an.
@@ -91,6 +96,7 @@ Demo ohne das Spiel: `ConsoleDeBord.exe --demo --port 8643`
 - **Expertenmodus**: im Bedienpult, eine Tafel für die Schiffsenergie. Sieh, welche Systeme an sind oder warnen, die Schilde Seite für Seite und die Waffen, und schalte Schiff, Schubdüsen, Waffen und Schilde ein oder aus. Das Spiel übermittelt die Energieverteilung zwischen den Modulen noch nicht.
 - **Warnungen**: Rakete, Hülle, Schilde, Treibstoff, Sauerstoff, Waffenstillstandszone, Ankunft. Auf Wunsch mit Sprachausgabe. Sie senden nie einen Befehl. Wähle für jede: Stimme, Ton, nur Anzeige oder nichts, und stelle bei zehn die Schwelle ein. Ernste Warnungen können sich wiederholen.
 - **Verlauf**: jeder Tod mit Ort, wahrscheinlicher Ursache und der letzten Minute als Kurven (Hülle, Schilde, Gesundheit, Sauerstoff, Geschwindigkeit), dazu für jedes Schiff Zeit an Bord, Flugzeit, Sprünge und Verluste. Ältere Tode und Verluste stammen aus dem Spielprotokoll. Das Spiel nennt die Todesursache nicht, die Konsole leitet sie ab. Alles bleibt auf deinem PC, ohne die Namen anderer Spieler.
+- **Frühere Sitzungen**: im Bedienpult, jede Sitzung mit Ergebnis, Flugzeit, Schiffen, Erzen, Aufträgen, Toden und Verlauf, als CSV exportierbar. Eine Sitzung endet nach einer halben Stunde ohne Spiel. Sitzungen ohne die Konsole werden aus den Protokollen des Spiels rekonstruiert, ohne verdientes Geld, Erze und Zeit an Bord. Alles bleibt auf deinem PC (`donnees/sessions.db`), ohne deinen Kontostand und ohne die Namen anderer Spieler.
 - **Einkauf**: wo es rund 3.000 Artikel gibt (Schiffe, Waffen, Rüstungen, Komponenten, Bergbauausrüstung, Kleidung) und wo man Schiffe mietet, der günstigste Ort zuerst. Filtere nach Abteilung, System oder Budget. Die Preise erfassen Spieler auf UEX, ihr Alter wird angezeigt. Die ganze Liste wird auf Klick geladen: Deine Suchen und dein Kontostand verlassen nie deinen PC.
 - **Deine Anordnung**: Verschiebe die Felder von Cockpit und Bedienpult durch Ziehen oder mit Pfeilen, wechsle ihre Spalte oder blende sie aus. Jedes Gerät behält seine eigene.
 - **Neue Versionen**: Wenn du zustimmst, fragt die Konsole GitHub beim Start (höchstens einmal pro Stunde) nach der neuesten Versionsnummer, installiert sie und startet neu. Das passiert nie mitten in einer Sitzung: Stattdessen erscheint eine Taste. Die Datei muss von dieser Seite stammen, dem von GitHub genannten SHA-256-Fingerabdruck entsprechen und im Test richtig starten, sonst wird nichts ersetzt. Du kannst dich auch nur informieren lassen oder ganz ablehnen.
@@ -104,6 +110,7 @@ Demo ohne das Spiel: `ConsoleDeBord.exe --demo --port 8643`
   - Nur deine Eingaben werden gesendet, nie die Telemetrie. Wer den Code hat, kann im Team lesen und schreiben.
 - **Handel**: beste Routen für Frachtraum und Budget, wo verkaufen und wo kaufen. Preise der [UEX](https://uexcorp.space)-Community, beim Klick vollständig geladen und auf diesem PC berechnet.
 - **Bergbau** (unter *Handel*): Gib die Signatur von deinem Radar ein und erhalte Erz und Anzahl der Felsen. Sieh, was es an deinem Ort abzubauen gibt, wo du roh oder raffiniert verkaufst und welche Raffinerie die beste Ausbeute hat. Raffinerie-Timer landen im Bedienpult. Signaturen und Vorkommen stammen aus den Spieldateien, extrahiert vom [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data); die Konsole liest deinen Scanner nie aus. Für jedes Erz werden die besten Orte nach deiner Position sortiert: zuerst dein System, dann die ergiebigen Orte in deiner Nähe. Entfernungen zu Asteroidengürteln sind ungefähr. Jede lange Liste hat ein Suchfeld, und die Abbauorte sind vom nächsten zum entferntesten sortiert.
+- **Mein Frachtraum** (unter *Bergbau*, standardmäßig aus): Das Spiel sendet den Inhalt des Frachtraums nicht, daher kann die Konsole ihn vom Bildschirm lesen. Sie betrachtet nur das Cargo-Feld, nur in einem Turm der MOLE im Bergbaumodus und nur, wenn kein anderes Fenster das Spiel verdeckt. Das Bild bleibt nur zum Lesen im Speicher: Es wird weder gespeichert noch gesendet. Danach ordnet sie die Raffinerien nach Ertrag, Ausbeute oder Entfernung und zeigt, wo du verkaufst. Das ist eine Schätzung: Kosten, Dauer und Qualität sind nicht eingerechnet. Das Spiel muss 1440 Pixel hoch sein, eine neue Ladung erscheint nach etwa 40 Sekunden, und ein unsicherer Wert wird als „?“ angezeigt.
 - **Herstellung**: Durchsuche über 1.700 Baupläne und sieh Materialien, Herstellungszeit und Missionen, die sie vergeben können, von der nächsten bis zur fernsten sortiert. Wähle, was du herstellen willst, und die Konsole addiert die Materialien; ein Klick auf ein Erz zeigt den Fundort. Neue Baupläne werden über das Spielprotokoll automatisch markiert; bereits vorhandene markierst du einmal selbst. Daten aus den Spieldateien, extrahiert vom [Star Citizen Wiki](https://github.com/StarCitizenWiki/scunpacked-data).
 - **Bodenfahrzeuge**: Das Spiel sendet für sie teils weder Tempo, Treibstoff noch Zustand. Die Konsole erkennt das Fahrzeug dann am Sitz und passt die Tasten an.
 - **OBS-Anzeige**: Geschwindigkeit, Höhe, Schilde, Hülle und Wasserstoff für Streams, ohne Handle, Guthaben oder Ort.

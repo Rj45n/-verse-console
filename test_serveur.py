@@ -1,6 +1,6 @@
 import contextlib, http.client, io, json, tempfile, threading, time, unittest
 from pathlib import Path
-import donnees, serveur, faux_jeu
+import donnees, serveur, soute, faux_jeu
 
 besoin = unittest.skipUnless(donnees.etat()["la"], "données non téléchargées (python donnees.py)")
 
@@ -174,7 +174,7 @@ class Tests(unittest.TestCase):
         e = serveur.Equipement(f, lambda l: None, serveur.Contrats(vues.append))
         ecrire(f"<t> <CLocalMissionPhaseMarker::CreateMarker> Creating objective marker: missionId [{m}], generator name [EckhartSecurity_CareerBoard], contract [X]\r\n"
                + note("Canal rejoint", mission="00000000-0000-0000-0000-000000000000") + note("Contrat accepté :  Mise en demeure - (Alan)") + note("Nouvel objectif : Rejoindre : Belair's Site", o))
-        e.lire(); self.assertEqual(vues[-1], [{"titre": "Mise en demeure - (Alan)", "donneur": "Eckhart Security", "etat": "", "objectifs": [{"texte": "Rejoindre : Belair's Site", "fait": False}]}])
+        e.lire(); self.assertEqual(vues[-1], [{"id": m, "titre": "Mise en demeure - (Alan)", "donneur": "Eckhart Security", "etat": "", "objectifs": [{"texte": "Rejoindre : Belair's Site", "fait": False}]}])
         fin = note("Objectif terminé : Rejoindre : Belair's Site\r\n<t> ", o); coupe = fin.index("\n") + 1
         ecrire(fin[:coupe]); e.lire(); self.assertFalse(vues[-1][0]["objectifs"][0]["fait"])
         ecrire(fin[coupe:] + f"<t> <MissionEnded> Received MissionEnded push message for: mission_id {m} - mission_state MISSION_STATE_COMPLETED [T]\r\n")
@@ -317,10 +317,10 @@ class Tests(unittest.TestCase):
     def test_gisements(self):
         import prix
         roche = lambda u, k, s: {"UUID": u, "Key": "MineableRock_" + k, "Kind": "mineable", "Signature": s}
-        R = [roche("a", "AsteroidRare_Gold", 3585), roche("b", "SurfaceRare_Gold_small", 1782), roche("c", "GroundVehicle_Beradom", 4000), roche("d", "Asteroid_test_Gold", 4000), roche("e", "FPS_TEMPLATE", 3000)]
+        R = [{**roche("a", "AsteroidRare_Gold", 3585), "Composition": {"Parts": [{"Key": k, "MinPercentage": a, "MaxPercentage": b} for k, a, b in (("Ore_Gold", 5.7, 78.3), ("Ore_Borase", 2, 5), ("Raw_Ice", 3, 6))]}}, roche("b", "SurfaceRare_Gold_v5", 1782), roche("c", "GroundVehicle_Beradom", 4000), roche("d", "Asteroid_test_Gold", 4000), roche("e", "FPS_TEMPLATE", 3000)]
         lieu = lambda nom, *d: {"Provider": {"Name": nom}, "Groups": [{"Deposits": [{"ResourceUUID": u, "RelativeProbability": p} for u, p in d]}], "Locations": [{"Name": "Daymar", "System": "Stanton"}]}
         g = prix.preparer_gisements(R, [lieu("HPP_Stanton2b", ("a", 1), ("c", 3)), lieu("Loot_Caves_X", ("c", 1)), lieu("HPP_ShipGraveyard", ("a", 1))])
-        self.assertEqual(g, {"minerais": {"Gold": ["vaisseau", "rare", 3585, 1782, 0], "Beradom": ["roc", "", 4000, 0, 1]}, "ou": [["Daymar", "Stanton", [["Beradom", "roc", 75.0], ["Gold", "vaisseau", 25.0]]]]})
+        self.assertEqual(g, {"minerais": {"Gold": ["vaisseau", "rare", 3585, 1782, 0], "Beradom": ["roc", "", 4000, 0, 1]}, "contenu": {"Gold": [["Borase", 2, 5], ["Ice", 3, 6]]}, "ou": [["Daymar", "Stanton", [["Beradom", "roc", 75.0], ["Gold", "vaisseau", 25.0]]]]})
         p = prix.preparer([{"id_terminal": 1, "commodity_name": "Gold", "price_sell": 9}], [{"id": 1, "name": "R", "type": "refinery", "star_system_name": "Stanton", "is_available_live": 1}], [{"id_terminal": 1, "commodity_name": "Gold (Ore)", "price_sell": 4}], [{"id_terminal": 1, "commodity_name": "Gold (Ore)", "value": -3}], [{"name": "Cormack", "rating_yield": 1, "rating_cost": 2, "rating_speed": 3}])
         self.assertEqual((p["bruts"], p["rendements"], p["methodes"]), ([["Gold", 0, 4, 0]], [["Gold", 0, -3, 0]], [["Cormack", 1, 2, 3]]))
 
@@ -348,6 +348,56 @@ class Tests(unittest.TestCase):
         h.d["journaux"] = []; h.archives(); self.assertEqual(len(h.etat()["morts"]), 2)
         h0[0] = 2e9; h.effacer(); h.d["journaux"] = []; h.archives(); self.assertEqual(historique.Historique(f).etat()["morts"], [])
         self.assertEqual(self.req("POST", "/api/historique", {})[0], 400); self.assertEqual(json.loads(self.req("GET", "/api/historique")[1])["morts"], [])
+
+    def test_sessions(self):
+        import sessions, historique
+        h0, d = [1e6], Path(self.tmp.name) / "sess"; f = d / "sessions.db"; mine = {"actif": True, "releve": "a", "gains": [["Gold", 1.0]], "lignes": [{"q": 1, "nom": "Gold", "qualite": "553"}]}
+        histo = historique.Historique(None, None, lambda: h0[0]); neuve = lambda: sessions.Sessions(f, histo, lambda: mine, lambda: h0[0]); b = neuve()
+        def tr(n=1, solde=1000, lieu="Levski", vaisseau=True, jeu="IN_GAME", qt="IDLE"):
+            for _ in range(n):
+                h0[0] += 1; b.trame({"game": {"state": "GAME_STATE_" + jeu}, "vehicle": {"state": {"name": "Argo MOLE", "class_name": "ARGO_MOLE", "flight": {"state": {"is_landed": False}}, "quantum_travel": {"state": "QUANTUM_TRAVEL_STATE_" + qt}}} if vaisseau else {},
+                                     "actor": {"state": {"uec_balance": solde, "player_name": "Nomsecret", "location": {"hierarchy": [{"display_name": "Nyx"}, {"display_name": lieu}]}}}})
+        tr(5, jeu="IN_FRONTEND"); self.assertEqual(b.etat()["sessions"], [])  # au menu, rien ne commence
+        tr(30); tr(5, lieu="Survol"); tr(5, qt="TRAVELING"); tr(30, solde=1600, lieu="Nyx I"); tr(10, solde=1500, vaisseau=False)
+        mine["gains"] = [["", .5], ["Gold", 3.25]]; b.contrats = [{"id": "c1", "titre": "Livrer", "etat": ""}]; b.plan("Morozov"); s, = b.etat()["sessions"]
+        self.assertEqual((s["gains"], s["frais"], s["sauts"], s["scu"], s["vaisseau"], s["lieu"], s["ici"], s["jeu"]), (600, 100, 1, 2.75, "Argo MOLE", "Nyx I", True, 79))
+        mine["gains"] = [["Gold", 3.75]]; b.contrats[0]["etat"] = "COMPLETED"; histo.d["morts"] = [{"t": int(h0[0]) - 3, "lieu": ["Nyx I"], "vaisseau": ""}]; histo.d["pertes"] = [{"id": "9", "t": 5, "classe": "X", "raison": "Collision"}]
+        b.etat(); x = b.detail(s["id"]); self.assertEqual(x["minerais"], [{"nom": "Gold", "scu": 2.75}]); self.assertEqual(x["soute"][0]["qualite"], "553")
+        self.assertEqual([(e["genre"], e["texte"], e["detail"], e["valeur"]) for e in x["evenements"] if e["genre"] != "mort"], [("lieu", "Levski", "Nyx", None), ("lieu", "Nyx I", "Nyx", None), ("argent", "Nyx I", "", 600), ("argent", "Levski", "", -100), ("plan", "Morozov", "", None), ("contrat", "Livrer", "COMPLETED", None)])
+        self.assertEqual(b.etat()["sessions"][0]["morts"], 1); self.assertEqual(b.etat()["sessions"][0]["pertes"], 0)
+        b.base.close(); mine.update(releve="b", gains=[["Gold", .5]]); h0[0] += 600; b = neuve(); tr(30, lieu="Nyx I", solde=9000)  # console relancée : même session, l'argent de l'intervalle n'est pas compté
+        s, = b.etat()["sessions"]; self.assertEqual((s["scu"], s["gains"], s["contrats"], s["jeu"]), (3.25, 600, 1, 108)); self.assertEqual(sum(e["genre"] == "lieu" for e in b.detail(s["id"])["evenements"]), 2)
+        self.assertFalse(b.supprimer(s["id"])); h0[0] += 3600; tr(70, solde=9000); n, v = b.etat()["sessions"]; self.assertEqual((n["scu"], n["gains"], n["contrats"], v["id"]), (0, 0, 0, s["id"]))  # une nouvelle, sans l'ancien minerai ni l'ancien contrat
+        b.fermer(); tr(3); b.fermer(); self.assertEqual(len(b.etat()["sessions"]), 2)  # trois secondes de jeu ne font pas une session
+        self.assertTrue(b.supprimer(s["id"])); self.assertIsNone(b.detail(s["id"])); self.assertEqual(b.base.execute("SELECT COUNT(*) FROM evenement WHERE session=?", (s["id"],)).fetchone()[0], 0)
+        b.base.close(); self.assertNotIn(b"Nomsecret", f.read_bytes()); f.write_bytes(b"abime" * 500); b = neuve(); self.assertTrue(b.prete); self.assertEqual(len(list(d.glob("sessions-abimee-*.db"))), 1); b.base.close()
+
+    def test_sessions_reconstituees(self):
+        import sessions, historique
+        d = Path(self.tmp.name) / "LIVE"; (d / "logbackups").mkdir(parents=True); h = lambda m, s=0: f"<2026-12-26T{20 + m // 60:02}:{m % 60:02}:{s:02}.000Z> [Notice] "; mi = "0498f07d-f0b0-405a-9ba0-bbc694c7fe42"
+        monde = lambda m, r: h(m) + f'<Context Establisher Done> establisher="Network" map="megamap" gamerules="SC_{r}" sessionId="x" nickname="Nomsecret"\n'; bord = lambda m, v: h(m) + f"<Vehicle Control Flow> CVehicleMovementBase::ClearDriver: Local client node [12] releasing control token for '{v}_123456789012' [1]\n"
+        achat = lambda m, o, p, r: h(m) + f"<CEntityComponentShopUIProvider::SendShopBuyRequest> Sending SShopBuyRequest - playerId[1] shopId[2] shopName[X] kioskId[7] client_price[{p}.000000] itemClassGUID[a] itemName[{o}] quantity[21] \n" + h(m, 1) + f"<CEntityComponentShopUIProvider::RmShopFlowResponse> Received ShopFlowResponse - playerId[1] shopId[2] shopName[X] kioskId[7] kioskState[BuyRequestProcessing] result[{r}] type[Buying]\n"
+        note = lambda m, t: h(m) + f'<SHUDEvent_OnNotification> Added notification "{t}: " [88] to queue. New queue size: 1, MissionId: [{mi}], ObjectiveId: []\n'; lieu = lambda m, l: h(m) + f"<RequestLocationInventory> Player[Nomsecret] requested inventory for Location[{l}]\n"
+        un = bord(1, "AU_MENU") + monde(2, "Frontend") + monde(5, "Default") + monde(5, "Default") + lieu(6, "Stanton4_NewBabbage") + lieu(7, "Stanton4_NewBabbage") + bord(9, "ARGO_MOLE") + bord(12, "GRIN_ROC") + bord(14, "ARGO_MOLE") + achat(15, "mag_01", 10920, "Success") + achat(16, "mag_01", 500, "Failed") \
+            + note(17, "Contrat accepté :  Livrer") + h(20) + "<Quantum Drive Arrived - Arrived at Final Destination> x\n" + h(30) + f"<MissionEnded> Received MissionEnded push message for: mission_id {mi} - mission_state MISSION_STATE_COMPLETED [T]\n" + h(35) + "<Channel Disconnected> cause=1\n" + achat(36, "mag_01", 9, "Success")
+        ecrire = lambda n, t, m: ((d / "logbackups" / n).write_text(t, "utf-8"), __import__("os").utime(d / "logbackups" / n, (m, m))); ecrire("Game Build(1) a.log", un, 1); ecrire("Game Build(1) b.log", monde(50, "Default") + h(60) + "<x> fin\n", 2); ecrire("Game Build(1) c.log", monde(100, "Default") + h(110) + "<x> fin\n", 3); ecrire("PSOCacheGen x.log", un, 4)
+        histo, base = historique.Historique(), historique.moment(b"2026-12-26T20:00:00"); histo.d["pertes"] = [{"id": "9", "t": base + 1200, "classe": "GRIN_ROC", "raison": "Collision"}]; f = d / "s.db"; lire = lambda: (b := sessions.Sessions(f, histo, None, lambda: base + 9e4), b.archives(d / "Game.log", serveur.contrats_dates))[0]
+        b = lire(); n, v = b.etat()["sessions"]; self.assertEqual([v[k] for k in ("debut", "fin", "jeu", "frais", "gains", "sauts", "contrats", "pertes", "vaisseau", "lieu", "source", "ici")], [base + 300, base + 3600, 2400, 10920, 0, 1, 1, 1, "ARGO MOLE", "New Babbage", "journal", False])  # deux lancements à 15 min d'écart : une session
+        self.assertEqual((n["debut"], n["jeu"]), (base + 6000, 600)); x = b.detail(v["id"]); self.assertEqual([(e["t"] - base, e["genre"], e["valeur"]) for e in x["evenements"]], [(360, "lieu", None), (901, "argent", -10920), (1200, "perte", None), (1800, "contrat", None)]); self.assertEqual([y["nom"] for y in x["bord"]], ["ARGO MOLE", "GRIN ROC"])
+        b.supprimer(n["id"]); b.base.execute("DELETE FROM journal"); b.base.commit(); b.base.close(); b = lire(); self.assertEqual(len(b.etat()["sessions"]), 1); self.assertEqual(b.etat()["sessions"][0]["jeu"], 2400)  # relu : ni doublon, ni retour de la session effacée
+        self.assertIsNone(b.s); b.base.close(); self.assertNotIn(b"Nomsecret", f.read_bytes())
+
+    def test_sessions_par_le_web(self):
+        self.connecter(); time.sleep(.3); s = json.loads(self.req("GET", "/api/sessions")[1])["sessions"]; self.assertTrue(s[0]["ici"])
+        self.assertEqual(json.loads(self.req("GET", f"/api/sessions?id={s[0]['id']}")[1])["id"], s[0]["id"]); self.assertEqual(self.req("GET", "/api/sessions?id=999999")[0], 404)
+        for corps in ({}, {"supprimer": "1"}, {"supprimer": True}): self.assertEqual(self.req("POST", "/api/sessions", corps)[0], 400)
+        self.assertEqual(self.req("POST", "/api/sessions", {"nouvelle": True})[0], 200)
+        code = self.ouvrir(); self.mob("POST", "/api/code", {"code": code}); k = self.cookie.split(";")[0]
+        self.assertEqual(self.mob("GET", "/api/sessions", Cookie=k)[0], 200)
+        self.attendre(lambda: json.loads(self.req("GET", "/api/sessions")[1])["sessions"]); i = json.loads(self.req("GET", "/api/sessions")[1])["sessions"][0]["id"]
+        try: self.assertEqual(self.mob("POST", "/api/sessions", {"supprimer": i}, Cookie=k)[0], 403)
+        except ConnectionError: pass  # refusée sans même lire la demande : la coupure peut arriver avant la réponse
+        self.assertEqual(self.req("GET", f"/api/sessions?id={i}")[0], 200)
 
     def test_achats(self):
         import achats, prix; from unittest import mock
@@ -525,6 +575,103 @@ class Tests(unittest.TestCase):
             self.assertEqual(serveur.interroger_base(c, "k")[0], 400, c)
         for c in ("/v2/users/a%20b/profile", "/v2/starmap/systems/by-name/Stanton", "/v2/ships", "/v2/versions"):
             self.assertTrue(serveur.CHEMIN_DISTANT.match(c), c)
+
+    def soute_lue(self, s, *listes):
+        """Une session qui lit ces listes, chacune assez de fois pour être sûre."""
+        for l in listes:
+            q = [x[0] for x in l]
+            for _ in range(5):
+                if not s.lecture(q):
+                    if not s.prete(): continue
+                    s.adopter([x[1:] for x in l])
+                for (_, m), x in zip(s.lignes, l): m.noter(*x[1:])
+        return s.vue()
+
+    def test_soute_ce_qui_a_ete_mine(self):
+        I = (1180, soute.INERTE, ""); s = soute.Session()
+        v = self.soute_lue(s, [I, (72, "Gold", "???"), (35, "Borase", "584"), (15, "Gold", "553")])
+        self.assertEqual((v["total"], v["gagne"], v["gains"]), (13.02, 0, []))
+        v = self.soute_lue(s, [(1201, soute.INERTE, ""), (72, "Gold", "???"), (67, "Tungsten", "530"), (42, "Lindinium", "305"), (35, "Borase", "584"), (20, "Lindinium", "585"), (15, "Gold", "553")],
+                           [(1259, soute.INERTE, ""), (898, "Lindinium", "305"), (100, "Tungsten", "530"), (74, "Lindinium", "585"), (72, "Gold", "???"), (35, "Borase", "584"), (15, "Gold", "553")])
+        self.assertEqual((v["total"], v["gagne"]), (24.53, 11.51)); self.assertEqual(v["gains"], [["Lindinium", 9.72], ["Tungsten", 1.0], [soute.INERTE, .79]])
+        self.assertEqual([x["qualite"] for x in v["lignes"]], ["", "305", "530", "585", "", "584", "553"])
+        v = self.soute_lue(s, [(300, "Torite", "530"), (20, soute.INERTE, "")])  # vendue, puis une autre roche
+        self.assertEqual((v["total"], v["gagne"]), (3.2, 11.51)); v = self.soute_lue(s, [(500, "Torite", "530"), (20, soute.INERTE, "")])
+        self.assertEqual((v["gagne"], v["gains"][1]), (13.51, ["Torite", 2.0])); s.zero(); self.assertEqual(s.vue()["gains"], [])
+
+    def test_soute_ne_croit_pas_une_seule_lecture(self):
+        s = soute.Session(); self.soute_lue(s, [(898, "Gold", "530"), (35, "Borase", "553")])
+        self.assertFalse(s.lecture([998, 35])); self.assertFalse(s.prete()); self.assertTrue(s.lecture([898, 35]))  # lue une fois : oubliée
+        for attendu in (False, False, True): s.lecture([398, 35]); self.assertEqual(s.prete(), attendu)  # une baisse demande trois lectures
+        m = soute.Minerai(); m.noter("Gold", "5?0"); self.assertEqual((m.nom, m.qualite), ("", ""))
+        m.noter("Gold", "5?0"); self.assertEqual((m.nom, m.qualite), ("Gold", "")); m.noter("Torite", "530"); self.assertEqual(m.nom, "")
+        m = soute.Minerai()
+        for q in ("584", "584", "564", "504"): m.noter("", q)
+        self.assertEqual(m.qualite, "")
+
+    def test_soute_lit_les_chiffres(self):
+        connus = soute.modeles(); self.assertEqual({x for x, _ in connus}, set("0123456789"))
+        for x, f in connus:  # chaque forme apprise, dessinée seule, est relue sans doute
+            im = soute.Image(bytes(soute.L * soute.A * 4)); bas, haut = min(f), max(f)
+            for j in range(15):
+                for i in range(11): im.r[100 + j][100 + i] = int(250 * (f[j * 11 + i] - bas) / (haut - bas))
+            lu, doute = soute.chiffre(im, (101, 110, 101, 114), connus); self.assertTrue(lu == x or doute > .6, (x, lu, doute))
+        im = soute.Image(bytes(soute.L * soute.A * 4))
+        for n in range(9):
+            for y in range(120 + 22 * n, 133 + 22 * n): im.r[y][70:110] = [230] * 40
+        self.assertEqual([h for h, _ in soute.rangees(im)], [120 + 22 * n for n in range(7)])
+        self.assertEqual(soute.rangees(soute.Image(bytes(soute.L * soute.A * 4))), [])
+        for lu, vrai in (("RATURE INERTE", soute.INERTE), ("U MATURE INERTE", soute.INERTE), ("SORASE ŒE)", "Borase"), ("I TUHaSTEN (ORE)", "Tungsten"), ("aou (ORE)", "Gold"), ("(ORE)", ""), ("LNDINLIM (ORE)", "Lindinium"), ("", "")): self.assertEqual(soute.nommer(lu), vrai, lu)
+
+    def test_soute_vide(self):
+        im = soute.Image(bytes(soute.L * soute.A * 4)); s = soute.Soute(type("L", (), {"reveiller": lambda s: 0})(), False)
+        self.assertEqual(s.lire(im), "ILLISIBLE")
+        for p in (im.r, im.v, im.b): p[90][80:310] = bytes([220] * 230)
+        self.assertEqual(s.lire(im), "VIDE")
+
+    def test_soute_devant_un_decor_rouge(self):
+        """Rouge et vert saturés, décor clair à gauche, panneau décalé : tout se lit dans le bleu."""
+        formes = dict(reversed(soute.modeles(True))); self.assertEqual(set(formes), set("0123456789"))
+        for dx in (-20, 0, 18):
+            im = soute.Image(bytes(soute.L * soute.A * 4))
+            for y in range(im.a): im.r[y], im.v[y], im.b[y] = [255] * im.l, [235] * im.l, [170 if x < 50 + dx else 60 for x in range(im.l)]
+            for n, q in enumerate(("302", "023", "009")):
+                for x0, c in zip((72, 88, 100), q):
+                    f, h = formes[c], 140 + 22 * n; bas, haut = min(f), max(f)
+                    for j in range(1, 14):
+                        for i in range(11): im.b[h + j][x0 + dx + i] = max(im.b[h + j][x0 + dx + i], int(60 + 190 * (f[j * 11 + i] - bas) / (haut - bas)))
+                for y in range(h + 11, h + 14): im.b[y][x0 + dx - 15:x0 + dx - 12] = [250] * 3
+            self.assertEqual(soute.rangees(im), []); b = im.en_bleu(); l = soute.rangees(b); self.assertEqual(len(l), 3)
+            lus = soute.quantites_lues(b, l, soute.modeles(True)); self.assertTrue(lus and all(q in (None, v) for q, v in zip(lus[0], (302, 23, 9))), (dx, lus))
+
+    def test_soute_complete_une_ligne_douteuse(self):
+        s = soute.Soute(type("L", (), {"reveiller": lambda s: 0})(), False)
+        self.assertEqual(s.completer([184, None, 9]), [184, None, 9]); self.assertEqual(s.completer([None, 23, 9]), [184, 23, 9])
+        self.assertEqual(s.completer([190, None, 9]), [190, None, 9])  # une ligne a changé : l'ancienne lecture ne sert plus
+        self.assertEqual(s.completer([190, 23, None, 5]), [190, 23, None, 5])
+        s.rangs = [(m - 60, *r) for m, *r in s.rangs]; self.assertEqual(s.completer([190, 23, 9, None]), [190, 23, 9, None])
+        s.rangs = []; suite = [s.completer([427, None, 54], [427, q, 54]) for q in (197, 197, None, 147, 197)]
+        self.assertEqual(suite, [[427, None, 54]] * 4 + [[427, 197, 54]])  # trois lectures presque sûres sur quatre
+
+    def test_soute_deduit_la_qualite(self):
+        def lu(nom, *q):
+            m = soute.Minerai()
+            for x in q: m.noter(nom, x), m.noter(nom, x)
+            return m.qualite
+        self.assertEqual((lu("Gold", "2??"), lu("Gold", "55?"), lu("Lindinium", "?0?"), lu("Lindinium", "585")), ("264", "553", "305", "585"))
+        self.assertEqual((lu("Gold", "9??"), lu("Gold", "???"), lu("", "55?"), lu("Gold", "1??"), lu(soute.INERTE, "264")), ("", "", "", "", ""))  # 916 ou 959 : on ne choisit pas
+        self.assertTrue(all(len(v) == 7 and all(len(x) == 3 for x in v) for v in soute.QUALITES.values()))
+
+    def test_soute_eteinte_par_defaut(self):
+        s = soute.Soute(self.liaison, False); self.assertFalse(s.vue()["actif"]); s.lancer(); self.assertIsNone(s.fil)
+        self.assertEqual(self.req("POST", "/api/soute", {"actif": "oui"})[0], 400); self.assertEqual(self.req("POST", "/api/soute", {"zero": True})[0], 200)
+        try:
+            self.assertEqual(self.req("POST", "/api/soute", {"actif": True})[0], 200); self.assertTrue(self.liaison.soute.vue()["actif"]); self.assertIsNone(self.liaison.soute.fil)
+        finally: self.req("POST", "/api/soute", {"actif": False})
+        code = self.ouvrir(); self.mob("POST", "/api/code", {"code": code}); k = self.cookie.split(";")[0]
+        self.assertEqual(self.mob("POST", "/api/soute", {"actif": True}, Cookie=k)[0], 403); self.assertEqual(self.mob("POST", "/api/soute", {"zero": True}, Cookie=k)[0], 200)
+        siege = lambda nom, mode: type("L", (), {"phase": "direct", "muet": False, "trame": {"actor": {"state": {"seat_name": nom, "operator_mode": "ACTOR_OPERATOR_MODE_" + mode}}}})
+        for nom, mode, oui in (("ARGO_MOLE_Turret_Left_10", "MINING", True), ("ARGO_MOLE_Turret_Left_10", "SCANNING", False), ("RSI_Polaris_Turret_1", "MINING", False), (None, "MINING", False)): s.liaison = siege(nom, mode); self.assertEqual(s.au_poste(), oui)
 
     def test_page_fermee_sans_erreur(self):
         def essai(panne):
