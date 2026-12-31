@@ -23,4 +23,11 @@ jobs:
       - run: python construire.py
       - run: |
           v="v$(python -c 'import chemins; print(chemins.VERSION)')"
-          gh release view "$v" || gh release create "$v" dist/ConsoleDeBord.exe --target "$GITHUB_SHA" --title "$v" --notes "Download ConsoleDeBord.exe and double-click it. The interface follows the language set in the game (English, French, German or Spanish). Unofficial fan project, neither endorsed nor supported by RSI or Cloud Imperium Games. The executable is not signed, so Windows may show a warning."
+          for essai in 1 2 3; do  # l'envoi du fichier échoue parfois : on réessaie, sans jamais toucher à une version publiée
+            brouillon=$(gh release view "$v" --json isDraft --jq .isDraft 2>/dev/null || true)
+            if [ "$brouillon" = false ]; then exit 0; fi
+            if [ "$brouillon" = true ]; then gh release delete "$v" --yes || true; fi
+            gh release create "$v" dist/ConsoleDeBord.exe --target "$GITHUB_SHA" --title "$v" --notes "Download ConsoleDeBord.exe and double-click it. The interface follows the language set in the game (English, French, German or Spanish). Unofficial fan project, neither endorsed nor supported by RSI or Cloud Imperium Games. The executable is not signed, so Windows may show a warning." && exit 0
+            sleep 15
+          done
+          exit 1
