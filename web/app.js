@@ -70,7 +70,7 @@ const PRUDENCE = new Set(['powerplants', 'engines', 'ifcs_core']);
 /* Le découplage n'y est pas : le jeu répond OK à v_ifcs_vector_decoupling_on sans rien faire, seule la bascule agit (constaté le 27/12/2026) */
 const EXPLICITES = { v_ifcs_toggle_gforce_safety: ['v_ifcs_gsafe_on', 'v_ifcs_gsafe_off'], v_power_toggle: ['v_power_set_on', 'v_power_set_off'],
   v_weapon_gimbals_state_toggle: ['v_weapon_gimbals_state_set_locked', 'v_weapon_gimbals_state_set_unlocked'], v_weapon_pip_toggle_lead_lag: ['v_weapon_pip_set_lag', 'v_weapon_pip_set_lead'], v_weapon_pip_combination_type_toggle: ['v_weapon_pip_combination_type_set_single', 'v_weapon_pip_combination_type_set_combined_weapon_group'] };
-for (const n of ['ifcs_gravity_compensation', 'ifcs_wind_compensation', 'ifcs_speed_limiter', 'ifcs_proximity_assist', 'ifcs_stability', 'ifcs_core', 'ifcs_command', 'weapon_staggered_fire', 'weapon_pip_prec_line', 'weapon_ui_scale', 'weapon_pip_fade']) EXPLICITES[`v_${n}_toggle`] = [`v_${n}_on`, `v_${n}_off`];
+for (const n of ['ifcs_gravity_compensation', 'ifcs_wind_compensation', 'ifcs_speed_limiter', 'ifcs_proximity_assist', 'ifcs_stability', 'ifcs_core', 'ifcs_command', 'weapon_staggered_fire', 'weapon_pip_prec_line', 'weapon_ui_scale', 'weapon_pip_fade', 'flight_advanced_hud']) EXPLICITES[`v_${n}_toggle`] = [`v_${n}_on`, `v_${n}_off`];
 for (const n of ['thrusters', 'weapons', 'shields']) EXPLICITES[`v_power_toggle_${n}`] = [`v_power_set_${n}_on`, `v_power_set_${n}_off`];
 const sansEffet = new Set(), action = n => actions.find(a => a.action_name === n);
 /* Si la commande explicite n'a rien changé, le clic suivant essaie la bascule */
@@ -394,7 +394,7 @@ function recevoir(n) {
     $('muet-bandeau').hidden = !n.muet;
     if (n.phase === 'direct') { chargerActions(); if (!mobile && !Langue.choix) appel('/api/config').then(c => { if (c.langue && c.langue !== Langue.jeu) location.reload(); }).catch(() => {}); $('dlg-jeu').close(); }
     else if (avant === 'direct') { actions = []; afficherActions(); $('info-actions').textContent = 'Connectez le jeu pour voir les commandes.'; }
-    $('err-jeu').textContent = n.muet ? 'Le jeu accepte la liaison, mais n\u2019envoie plus de données. Dans ses options, mettez Game Telemetry sur Non puis sur Oui. Si cela ne suffit pas, relancez le jeu.' : n.phase === 'refus' ? (n.code === 'UNAUTHENTICATED' ? 'Le jeu refuse cette phrase. Copiez-la à nouveau dans ses options.' : `Le jeu refuse la connexion (${n.code}).`) : n.phase === 'attente' ? `Rien ne répond sur ${n.adresse}. Lancez le jeu et vérifiez que Game Telemetry est sur Oui. Nouvel essai automatique.` : '';
+    $('err-jeu').textContent = n.muet ? 'Le jeu accepte la liaison, mais n\u2019envoie plus de données. Dans ses options, mettez Game Telemetry sur Non puis sur Oui. Si cela ne suffit pas, relancez le jeu.' : n.phase === 'refus' ? (n.code === 'UNAUTHENTICATED' ? 'Le jeu refuse cette phrase : il en a sans doute créé une nouvelle. Cliquez sur « Utiliser la phrase du jeu », ou copiez-la dans ses options.' : `Le jeu refuse la connexion (${n.code}).`) : n.phase === 'attente' ? `Rien ne répond sur ${n.adresse}. Lancez le jeu et vérifiez que Game Telemetry est sur Oui. Nouvel essai automatique.` : '';
   }
   if (!prevu) { prevu = true; document.hidden ? (prevu = false) : requestAnimationFrame(dessiner); }
 }

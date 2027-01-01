@@ -22,8 +22,8 @@ BASCULES = {"v_ifcs_vector_decoupling_toggle": "ifcs_coupled", "v_ifcs_toggle_es
 # Commandes explicites : (champ, valeur voulue)
 FIXES = {"v_ifcs_vector_decoupling_off": ("ifcs_coupled", True), "v_ifcs_vector_decoupling_on": ("ifcs_coupled", False),
          "v_ifcs_gravity_compensation_on": ("ifcs_gravity_compensation", True), "v_ifcs_gravity_compensation_off": ("ifcs_gravity_compensation", False)}
-ACTIONS += [(a, "vehicle_flight", False) for a in (*BASCULES, *FIXES, "v_lights", "v_toggle_landing_system", "mobiglas",
-            "v_flightready", "v_atc_request", "v_toggle_all_doors", "v_master_mode_cycle", "v_set_quantum_mode", "v_toggle_qdrive_engagement", "v_set_guns_mode", "v_set_scan_mode",
+ACTIONS += [(a, "vehicle_flight", False) for a in ("v_flight_advanced_hud_toggle", *BASCULES, *FIXES, "v_lights", "v_toggle_landing_system", "mobiglas",
+            "v_flightready", "v_atc_request", "v_toggle_all_doors", "v_master_mode_cycle", "v_set_quantum_mode", "v_toggle_qdrive_engagement", "v_set_guns_mode", "v_set_scan_mode", "v_set_flight_mode",
             "v_starmap", "toggle_flashlight", "toggleEquipHelmet", "visor_wipe", "v_ifcs_speed_limiter_toggle")]
 
 EQUIPEMENT = [("armor_helmet", "srvl_armor_heavy_helmet_01_01_gld"), ("armor_torso", "srvl_armor_heavy_core_01_01_gld"), ("armor_arms", "srvl_armor_heavy_arms_01_01_gld"),
@@ -35,7 +35,7 @@ class FauxJeu(api_grpc.GameTelemetryServiceServicer):
     def __init__(self, phrase):
         self.phrase, self.debut, self.a_pied, self.recues, self.dernier = phrase, time.time(), False, [], {}
         self.sante, self.inverses = 0.86, set()
-        self.mode, self.train, self.feux = t.VEHICLE_MASTER_MODE_SCM, False, True
+        self.mode, self.train, self.feux, self.poste = t.VEHICLE_MASTER_MODE_SCM, False, True, t.ACTOR_OPERATOR_MODE_FLIGHT
 
     def garde(self, ctx):
         if dict(ctx.invocation_metadata()).get("authorization") != "Bearer " + self.phrase:
@@ -72,6 +72,11 @@ class FauxJeu(api_grpc.GameTelemetryServiceServicer):
         if req.action_name.endswith("_stealth"): self.mode = t.VEHICLE_MASTER_MODE_STEALTH
         if req.action_name in ("demo_landing_gear", "v_toggle_landing_system"): self.train = not self.train
         if req.action_name in ("demo_lights", "v_lights"): self.feux = not self.feux
+        poste = {"v_set_quantum_mode": "QUANTUM_NAVIGATION", "v_set_flight_mode": "FLIGHT", "v_set_guns_mode": "COMBAT", "v_set_scan_mode": "SCANNING"}.get(req.action_name)
+        nav = self.mode == t.VEHICLE_MASTER_MODE_NAVIGATION
+        if poste and not (poste == "FLIGHT" and not nav or poste in ("COMBAT", "QUANTUM_NAVIGATION") and nav != (poste[0] == "Q")):  # accepté sans effet dans le mauvais mode, comme le vrai jeu
+            self.poste = getattr(t, "ACTOR_OPERATOR_MODE_" + poste)
+        if req.action_name == "v_flight_advanced_hud_toggle": self.inverses ^= {"advanced_hud_enabled_" + ("nav" if nav else "scm")}  # un réglage par mode
         if req.action_name in BASCULES: self.inverses ^= {BASCULES[req.action_name]}
         if req.action_name in FIXES:  # les deux champs sont actifs au départ
             champ, voulu = FIXES[req.action_name]
@@ -114,7 +119,7 @@ class FauxJeu(api_grpc.GameTelemetryServiceServicer):
         if self.a_pied:
             e.locomotion = t.ACTOR_LOCOMOTION_STATE_ON_FOOT
             return f
-        e.locomotion, e.crew_role, e.operator_mode = t.ACTOR_LOCOMOTION_STATE_SEATED, t.ACTOR_CREW_ROLE_PILOT, t.ACTOR_OPERATOR_MODE_FLIGHT
+        e.locomotion, e.crew_role, e.operator_mode = t.ACTOR_LOCOMOTION_STATE_SEATED, t.ACTOR_CREW_ROLE_PILOT, self.poste
         k = f.vehicle.state
         k.name, k.class_name, k.manufacturer, k.type = "Drake Cutlass Black", "DRAK_Cutlass_Black", "Drake Interplanetary", t.VEHICLE_TYPE_SPACESHIP
         k.lights_enabled, k.health = self.feux, self.sante

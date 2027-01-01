@@ -386,7 +386,6 @@ La carte, les missions et les fiches de vaisseaux ne sont pas encore sur ce PC. 
 Photos : {0} sur {1}|Pictures: {0} of {1}|Bilder: {0} von {1}|Fotos: {0} de {1}
 {0} photos de vaisseaux et d'équipement à télécharger ({1} Mo, depuis starcitizen.tools).|{0} ship and equipment pictures to download ({1} MB, from starcitizen.tools).|{0} Schiffs- und Ausrüstungsbilder zum Herunterladen ({1} MB, von starcitizen.tools).|{0} fotos de naves y equipo por descargar ({1} MB, desde starcitizen.tools).
 Collez la phrase secrète copiée dans le jeu.|Paste the passphrase copied from the game.|Füge die im Spiel kopierte Passphrase ein.|Pega la frase secreta copiada en el juego.
-Le jeu refuse cette phrase. Copiez-la à nouveau dans ses options.|The game refuses this passphrase. Copy it again from its options.|Das Spiel lehnt diese Passphrase ab. Kopiere sie erneut aus den Optionen.|El juego rechaza esta frase. Cópiala de nuevo en sus opciones.
 Phrase effacée de ce PC.|Passphrase erased from this PC.|Passphrase von diesem PC gelöscht.|Frase borrada de este PC.
 Collez une clé valide.|Paste a valid key.|Füge einen gültigen Schlüssel ein.|Pega una clave válida.
 Clé enregistrée. Lancez une recherche.|Key saved. Run a search.|Schlüssel gespeichert. Starte eine Suche.|Clave guardada. Haz una búsqueda.
@@ -1338,4 +1337,7 @@ Fin|End|Ende|Fin
 Début|Home|Pos1|Inicio
 Inser|Insert|Einfg|Insert
 Suppr|Delete|Entf|Supr
+ATH avancé|Advanced HUD|Erweitertes HUD|HUD avanzado
+Le mode quantum demande le mode navigation. Appuyez d'abord sur « Mode navigation ».|Quantum mode needs navigation mode. Press “Navigation mode” first.|Der Quantummodus braucht den Navigationsmodus. Drücke zuerst „Navigationsmodus“.|El modo quantum necesita el modo de navegación. Pulsa primero «Modo navegación».
+Le jeu refuse cette phrase : il en a sans doute créé une nouvelle. Cliquez sur « Utiliser la phrase du jeu », ou copiez-la dans ses options.|The game refuses this passphrase: it has probably made a new one. Click “Use the game's passphrase”, or copy it from the game options.|Das Spiel lehnt diese Passphrase ab: Es hat wohl eine neue erstellt. Klicke auf „Passphrase des Spiels verwenden“ oder kopiere sie aus den Spieloptionen.|El juego rechaza esta frase: seguramente ha creado una nueva. Haz clic en «Usar la frase del juego» o cópiala de las opciones del juego.
 `;

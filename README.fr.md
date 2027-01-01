@@ -53,6 +53,7 @@
 Gratuit et non officiel, à usage personnel et non commercial. Il lit `GameTelemetryService` (127.0.0.1:2942) et peut consulter starcitizen-api.com.
 
 ## Nouveautés
+- **1.15.1** : Si le jeu crée une nouvelle phrase secrète, la console la reprend toute seule. Modes quantum, scan, minage et récupération : un deuxième clic quitte le mode, et le bouton quantum est présent dans tous les modes de vol. Nouveau bouton *ATH avancé*.
 - **1.15.0** : La console s'installe dans Windows. Une icône près de l'horloge pour l'ouvrir, la mettre à jour ou la quitter. Elle peut s'ouvrir quand le jeu se lance, se rouvrir sur votre deuxième écran, et répondre à des raccourcis clavier pendant que vous jouez. Un guide de démarrage en quatre étapes avec des coches, et un bouton *Parcourir* pour le dossier du jeu.
 - **1.14.2** : Vous pouvez choisir le dossier du jeu : cliquez sur le bouton de liaison en haut à gauche, puis *Dossier du jeu*. Un disque en panne ou débranché n'empêche plus la console de démarrer.
 - **1.14.1** : L'oxygène s'appelle maintenant « oxygène du sang » : le jeu n'envoie pas la réserve de la combinaison. Une valeur que le jeu n'envoie pas est affichée « – » sur tous les écrans, jamais 0 %. Nouveau bouton *Signaler un problème* : il prépare un rapport sans informations personnelles, que vous relisez et envoyez vous-même.

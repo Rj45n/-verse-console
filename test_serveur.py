@@ -46,6 +46,22 @@ class Tests(unittest.TestCase):
         self.phase("refus")
         self.assertEqual(self.liaison.code, "UNAUTHENTICATED")
 
+    def test_nouvelle_phrase_reprise_du_jeu(self):
+        """Le jeu a changé de phrase : la console relit la sienne, et ne garde la nouvelle que si elle marche."""
+        g, port = faux_jeu.demarrer("nouvelle"); l = serveur.Liaison(f"127.0.0.1:{port}"); l.RELIRE, gardees, lue = .05, [], ["ancienne"]
+        l.relire, l.garder = lambda: lue[0], gardees.append
+        try:
+            l.connecter("ancienne"); fin = time.time() + 6
+            while time.time() < fin and l.phase != "refus": time.sleep(.02)
+            time.sleep(.3); self.assertEqual((l.phase, gardees), ("refus", []))  # même phrase dans le fichier : on n'insiste pas
+            lue[0] = "fausse"; time.sleep(.5); self.assertEqual(gardees, [])
+            lue[0] = "nouvelle"; fin = time.time() + 6
+            while time.time() < fin and l.phase != "direct": time.sleep(.02)
+            self.assertEqual((l.phase, gardees), ("direct", ["nouvelle"]))
+            g.jeu.phrase = "autre"; l.relire = lambda: ""; l.connecter("faux"); time.sleep(.5); l.couper(); time.sleep(.2); self.assertEqual(l.phase, "arret")
+        finally:
+            l.couper(); g.stop(0)
+
     def test_flux_et_contrat_conserve(self):
         self.connecter(); time.sleep(.3)
         t = self.liaison.trame

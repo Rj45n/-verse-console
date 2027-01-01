@@ -122,6 +122,7 @@ const Jeu = (() => {
     scm: ['v_master_mode_set_scm', 'Mode SCM', x => x.mm && x.mm === 'SCM'], nav: ['v_master_mode_set_nav', 'Mode navigation', x => x.mm && x.mm === 'NAVIGATION'],
     quantum: ['v_set_quantum_mode', 'Mode quantum', x => x.poste === 'QUANTUM_NAVIGATION'], sauter: ['v_toggle_qdrive_engagement', 'Lancer ou arrêter le saut', x => x.qt === 'TRAVELING'], vol: ['v_set_flight_mode', 'Mode vol', x => x.poste === 'FLIGHT'], tir: ['v_set_guns_mode', 'Mode tir', x => x.poste === 'COMBAT'],
     scan: ['v_set_scan_mode', 'Mode scan', x => x.poste === 'SCANNING'], ping: ['v_invoke_ping', 'Ping radar'], scanner: ['v_scanning_trigger_scan', 'Scanner'], large: ['v_dec_scan_focus_level', 'Élargir le scan'], etroit: ['v_inc_scan_focus_level', 'Resserrer le scan'],
+    ath: ['v_flight_advanced_hud_toggle', 'ATH avancé', x => x.mm === 'NAVIGATION' ? x.r?.advanced_hud_enabled_nav : x.r?.advanced_hud_enabled_scm],
     decouple: ['v_ifcs_vector_decoupling_toggle', 'Couplé', x => x.r?.ifcs_coupled?.active], limite: ['v_ifcs_speed_limiter_toggle', 'Limiteur de vitesse', x => x.r?.ifcs_speed_limiter?.active], prox: ['v_ifcs_proximity_assist_toggle', 'Aide de proximité', x => x.r?.ifcs_proximity_assist?.active],
     cardans: ['v_weapon_gimbals_state_toggle', 'Cardans bloqués', x => x.w?.settings?.gimbals_locked], alterne: ['v_weapon_staggered_fire_toggle', 'Tir alterné', x => x.w?.settings?.staggered_fire], tout: ['v_power_toggle', 'Tout le vaisseau', x => x.p?.powerplants, x => x.p?.powerplants], moteurs: ['v_power_toggle_thrusters', 'Énergie propulseurs', x => x.p?.engines, x => x.p?.engines], armes: ['v_power_toggle_weapons', 'Énergie armes', x => x.p?.weapons], bouclier: ['v_power_toggle_shields', 'Énergie boucliers', x => x.p?.shield_generators], hele: ['v_target_hail', 'Appeler la cible'], amarrer: ['v_toggle_docking_request', 'Demander l\u2019amarrage'],
     lag: ['v_weapon_pip_toggle_lead_lag', 'Viseur en retard', x => x.w?.settings?.use_lag_pips], lignes: ['v_weapon_pip_prec_line_toggle', 'Lignes de précision', x => x.w?.settings?.precision_lines], separes: ['v_weapon_pip_combination_type_toggle', 'Viseur unique', x => x.w?.settings?.use_single_pips], estompe: ['v_weapon_pip_fade_toggle', 'Viseurs estompés', x => x.w?.settings?.use_fading_pips], grands: ['v_weapon_ui_scale_toggle', 'Viseurs agrandis', x => x.w?.settings?.magnified_ui],
@@ -135,13 +136,13 @@ const Jeu = (() => {
   const SITUATIONS = {
     sol: ['Posé', ['pret', 'tour', 'portes', 'verrous', 'feux', 'train', 'vtol', 'quantum', 'nuit', 'mobi', 'carte']],
     voyage: ['Voyage quantum', ['sauter', 'carte', 'mobi', 'bouclier', 'feux', 'vol', 'nuit']],
-    combat: ['Combat', ['scm', 'nav', 'train', 'tour', 'cardans', 'alterne', 'decouple', 'bouclier', 'armes', 'scan', 'ping', 'hele', 'vol', 'limite', 'nuit', 'feux']],
-    minage: ['Minage', ['laser', 'm1', 'm2', 'm3', 'scan', 'tir', 'ping', 'larguer', 'decouple', 'prox', 'vol', 'feux', 'mobi']],
-    recup: ['Récupération', ['tetes', 'gauche', 'droite', 'fracture', 'desint', 'plus', 'moins', 'scan', 'tir', 'vol', 'feux', 'mobi']],
-    scan: ['Scan', ['scanner', 'ping', 'large', 'etroit', 'vol', 'tir', 'minage', 'recup', 'hele', 'mobi']],
-    vol: ['En vol', [...VOL, 'decouple', 'limite', 'prox', 'vtol', 'tir', 'scan', 'minage', 'recup', 'ping', 'amarrer', 'nuit', 'carte', 'mobi']],
-    fret: ['Transport', ['quantum', 'sauter', 'train', 'tour', 'zone', 'eloigner', 'rapprocher', 'portes', 'nav', 'scm', 'amarrer', 'bouclier', 'feux', 'mobi', 'carte']],
-    explo: ['Exploration', ['scan', 'scanner', 'ping', 'quantum', 'sauter', 'large', 'etroit', 'feux', 'nuit', 'train', 'nav', 'scm', 'vtol', 'limite', 'carte', 'mobi']],
+    combat: ['Combat', ['scm', 'nav', 'train', 'tour', 'cardans', 'alterne', 'decouple', 'bouclier', 'armes', 'scan', 'ping', 'hele', 'quantum', 'vol', 'ath', 'limite', 'nuit', 'feux']],
+    minage: ['Minage', ['laser', 'm1', 'm2', 'm3', 'scan', 'tir', 'ping', 'larguer', 'decouple', 'prox', 'minage', 'nav', 'scm', 'quantum', 'sauter', 'vol', 'ath', 'feux', 'mobi']],
+    recup: ['Récupération', ['tetes', 'gauche', 'droite', 'fracture', 'desint', 'plus', 'moins', 'scan', 'tir', 'recup', 'nav', 'scm', 'quantum', 'sauter', 'vol', 'ath', 'feux', 'mobi']],
+    scan: ['Scan', ['scanner', 'ping', 'large', 'etroit', 'scan', 'nav', 'scm', 'quantum', 'sauter', 'vol', 'tir', 'minage', 'recup', 'hele', 'ath', 'mobi']],
+    vol: ['En vol', [...VOL, 'decouple', 'limite', 'prox', 'vtol', 'tir', 'scan', 'minage', 'recup', 'ping', 'amarrer', 'ath', 'nuit', 'carte', 'mobi']],
+    fret: ['Transport', ['quantum', 'sauter', 'train', 'tour', 'zone', 'eloigner', 'rapprocher', 'portes', 'nav', 'scm', 'amarrer', 'bouclier', 'ath', 'feux', 'mobi', 'carte']],
+    explo: ['Exploration', ['scan', 'scanner', 'ping', 'quantum', 'sauter', 'large', 'etroit', 'feux', 'nuit', 'train', 'nav', 'scm', 'vtol', 'limite', 'ath', 'carte', 'mobi']],
     eva: ['En EVA', ['lampe', 'mobi', 'carte', 'visiere', 'casque']],
     pied: ['À pied', ['mobi', 'carte', 'lampe', 'visiere', 'casque', 'saluer']],
     pilote: ['Aux commandes', ['pret', 'portes', 'verrous', 'feux', 'tour', 'quantum', 'nuit', 'mobi', 'carte']],
@@ -173,18 +174,21 @@ const Jeu = (() => {
   const situation = x => !x.vit ? 'rien' : x.terre && /PILOT$/.test(x.e?.crew_role) ? 'route' : foreuse(x) ? 'foreuse' : x.tireur ? 'tourelle' : x.v ? (x.sol ? 'sol' : x.qt === 'TRAVELING' ? 'voyage' : x.poste === 'COMBAT' && x.train === 'DEPLOYED' ? 'vol' : { COMBAT: 'combat', TURRET: 'combat', MISSILE: 'combat', MINING: 'minage', SALVAGE: 'recup', SCANNING: 'scan' }[x.poste] || 'vol') : x.loco === 'EVA' ? 'eva' : x.loco === 'SEATED' ? (/PILOT$/.test(x.e?.crew_role) ? 'pilote' : 'siege') : /* assis, le jeu met plusieurs secondes à envoyer le vaisseau */ 'pied';
   let derniere = vue(null);
   /* États qui changent aussitôt, à la différence du train ou des portes */
-  const INSTANTANES = new Set(['feux', 'nuit', 'quantum', 'vol', 'tir', 'scan', 'minage', 'recup', 'decouple', 'limite', 'prox', 'cardans', 'alterne', 'armes', 'bouclier', 'tout', 'moteurs', 'lag', 'lignes', 'separes', 'estompe', 'grands']);
+  const INSTANTANES = new Set(['feux', 'nuit', 'quantum', 'vol', 'tir', 'scan', 'minage', 'recup', 'decouple', 'limite', 'prox', 'cardans', 'alterne', 'armes', 'bouclier', 'tout', 'moteurs', 'lag', 'lignes', 'separes', 'estompe', 'grands', 'ath']);
   const VISEURS = new Set(['lag', 'lignes', 'separes', 'estompe', 'grands']), VISEE = new Set([...VISEURS, 'cardans', 'alterne']);
   /* Vérifié dans une tourelle de Polaris : le jeu applique les réglages de viseur en SCM et les ignore en navigation */
   const horsScan = (k, x) => foreuse(x) && x.poste !== 'SCANNING' && ['scanner', 'large', 'etroit'].includes(k), /* MOLE, en jeu : refusés (MAP_INACTIVE) en mode minage */
     enPause = (k, x) => horsScan(k, x) || (VISEURS.has(k) && x.mm === 'NAVIGATION');
+  /* Ces commandes ne savent qu'entrer dans un mode : pour en sortir, on revient au vol en navigation, aux armes en SCM */
+  const ENTRER = new Set(['quantum', 'scan', 'minage', 'recup']), quitterMode = k => ENTRER.has(k) && derniere.v && !derniere.tireur && cmd(k)[2](derniere) ? derniere.mm === 'NAVIGATION' ? 'v_set_flight_mode' : 'v_set_guns_mode' : '';
   async function presser(k, b) {
-    const [nom, titre, , sur] = cmd(k), a = action(nom) && viser(nom, b.getAttribute('aria-pressed') === 'true'); if (!a) return;
+    const [entree, titre, , sur] = cmd(k), sortir = action(quitterMode(k)) ? quitterMode(k) : '', nom = sortir || entree, a = action(nom) && viser(nom, b.getAttribute('aria-pressed') === 'true'); if (!a) return;
     if (sur?.(derniere) && !(+b.dataset.sur > performance.now())) { b.dataset.sur = performance.now() + 3000; b.classList.add('confirme'); b.lastChild.textContent = 'Confirmer ?'; setTimeout(() => { if (!b.classList.contains('confirme')) return; b.classList.remove('confirme'); b.lastChild.textContent = ''; }, 3000); return; }
-    const fixe = nom.startsWith('v_set_'), avant = !!cmd(k)[2]?.(derniere), voulu = fixe || !avant; b.dataset.sur = 0; b.classList.remove('confirme'); const r = await tirer(a, b); if (r !== 'Envoyée') return dire(`${titre} : ${r}`, true);
+    const fixe = nom.startsWith('v_set_'), avant = !!cmd(k)[2]?.(derniere), voulu = !sortir && (fixe || !avant); b.dataset.sur = 0; b.classList.remove('confirme'); const r = await tirer(a, b); if (r !== 'Envoyée') return dire(`${titre} : ${r}`, true);
     /* Le jeu peut accepter une commande sans l'appliquer : on le dit, et le clic suivant essaie l'autre commande */
     if (INSTANTANES.has(k) && avant !== voulu) setTimeout(() => {
       const f = cmd(k)[2](derniere); if (f !== undefined && !!f === voulu && voulu && k === 'nuit' && !derniere.tireur) dire('Vision nocturne activée. Elle ne se voit qu\u2019à travers la verrière, depuis le cockpit.'); if (f === undefined || !!f === voulu) return; tracer(`sans effet : ${a.action_name}`);
+      if (k === 'quantum' && voulu && derniere.mm !== 'NAVIGATION') return dire('Le mode quantum demande le mode navigation. Appuyez d\u2019abord sur « Mode navigation ».', true);
       if (VISEE.has(k) && derniere.mm === 'NAVIGATION') return dire(`${titre} : le jeu n\u2019a rien changé, car le vaisseau est sans doute en navigation. Réessayez en mode SCM.`, true); /* la commande n'est pas en cause : on garde la même */
       sansEffet.has(nom) ? sansEffet.delete(nom) : sansEffet.add(nom); dire(`${titre} : le jeu n\u2019a rien changé. Réessayez, ou vérifiez le mode du vaisseau.`, true);
     }, 1500);

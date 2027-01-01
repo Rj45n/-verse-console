@@ -53,6 +53,7 @@
 Gratuito y no oficial, para uso personal y no comercial. Lee `GameTelemetryService` (127.0.0.1:2942) y puede consultar starcitizen-api.com.
 
 ## Novedades
+- **1.15.1**: Si el juego crea una nueva frase secreta, la consola la recoge sola. Modos quantum, escaneo, minería y recuperación: un segundo clic sale del modo, y el botón quantum aparece en todos los modos de vuelo. Nuevo botón *HUD avanzado*.
 - **1.15.0**: La consola se integra en Windows. Un icono junto al reloj para abrirla, actualizarla o salir. Puede abrirse al iniciar el juego, volver a abrirse en tu segunda pantalla y responder a atajos de teclado mientras juegas. Una guía de inicio en cuatro pasos con marcas y un botón *Examinar* para la carpeta del juego.
 - **1.14.2**: Ya puedes elegir la carpeta del juego: haz clic en el botón de conexión, arriba a la izquierda, y luego en *Carpeta del juego*. Una unidad averiada o desconectada ya no impide que la consola arranque.
 - **1.14.1**: El oxígeno se llama ahora oxígeno en sangre: el juego no envía la reserva del traje. Un valor que el juego no envía se muestra como «–» en todas las pantallas, nunca como 0 %. Nuevo botón *Informar de un problema*: prepara un informe sin datos personales, que revisas y envías tú.

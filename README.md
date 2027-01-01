@@ -64,6 +64,7 @@ The executable is not signed, so Windows SmartScreen may show "Windows protected
 Demo without the game: `ConsoleDeBord.exe --demo --port 8643`
 
 ## What's new
+- **1.15.1**: If the game makes a new passphrase, the console picks it up by itself. Quantum, scan, mining and salvage modes: a second click leaves the mode, and the quantum button shows in every flight mode. New *Advanced HUD* button.
 - **1.15.0**: The console settles into Windows. An icon near the clock to open, update or quit it. It can open when the game starts, reopen on your second screen, and answer keyboard shortcuts while you play. A four-step setup guide with ticks, and a *Browse* button for the game folder.
 - **1.14.2**: You can now choose the game folder: click the connection button at the top left, then *Game folder*. A failing or disconnected drive no longer stops the console from starting.
 - **1.14.1**: Oxygen is now called blood oxygen: the game does not send your suit's supply. A value the game does not send is shown as “–” on every screen, never as 0%. New *Report a problem* button: it prepares a report without personal details, which you check and send yourself.

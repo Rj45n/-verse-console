@@ -81,11 +81,14 @@ SILENCE = 30
 
 
 class Liaison:
+    RELIRE = 5  # secondes entre deux lectures des réglages du jeu, après un refus
+
     def __init__(self, adresse):
         self.adresse, self.cond = adresse, threading.Condition()
         self.phase, self.code, self.trame, self.contrat = "arret", None, None, None
         self.version, self.generation, self.evenements, self.n_evt = 0, 0, [], 0
         self.phrase, self.canal, self.stub = "", None, None
+        self.relire, self.garder, self.reprise = None, None, ""  # la phrase inscrite dans les réglages du jeu
         self.equipement, self.contrats, self.equipe = [], [], None
         self.carnet, self.plan, self.historique = plans.Carnet(), [0, ""], historique.Historique()
         self.recu, self.muet = time.time(), False
@@ -174,10 +177,21 @@ class Liaison:
                 return
             if code in ("UNAUTHENTICATED", "UNIMPLEMENTED", "PERMISSION_DENIED"):
                 self._etat("refus", code)  # réessayer avec la même phrase échouerait encore
-                return
+                return self._reprendre(gen) if code == "UNAUTHENTICATED" and self.relire else None
             self._etat("attente", code)
             time.sleep(attente)
             attente = min(attente * 2, 5)
+
+    def _reprendre(self, gen):
+        """Le jeu a changé de phrase : on attend qu'il l'inscrive dans ses réglages. Une même phrase n'est essayée qu'une fois."""
+        refusee = self.phrase
+        while gen == self.generation:
+            p = self.relire()
+            if p and p != refusee and len(p) <= 128 and p.isascii() and p.isprintable() and gen == self.generation:
+                traces.noter("liaison", "nouvelle phrase lue dans les réglages du jeu")
+                self.reprise = p
+                return self.connecter(p)
+            time.sleep(self.RELIRE)
 
     def _recevoir(self, msg):
         t = MessageToDict(msg, preserving_proto_field_name=True, always_print_fields_with_no_presence=True)
@@ -185,6 +199,9 @@ class Liaison:
         c = t.get("actor", {}).get("state", {}).get("tracked_contract")
         if self.phase != "direct":
             traces.noter("liaison", "direct")
+            if self.reprise and self.reprise == self.phrase and self.garder:
+                self.garder(self.phrase)
+            self.reprise = ""
         traces.trame(t)
         rapport.suivre(t)
         self.historique.trame(t)
@@ -927,6 +944,9 @@ def main():
         if not web:
             prevenir(message("version", langue) if autre else message("port", langue, o.port, o.port + 1))
             sys.exit(1)
+    if not o.demo:  # seulement si le joueur a demandé de retenir sa phrase sur ce PC
+        liaison.relire = lambda: reglages_jeu.phrase(jeu.journal()) if "phrase" in secrets.enregistres else ""
+        liaison.garder = lambda p: secrets.definir("phrase", p, True)
     if secrets.lire("phrase"):
         liaison.connecter(secrets.lire("phrase"))
     threading.Thread(target=mobile.reprendre, daemon=True).start()

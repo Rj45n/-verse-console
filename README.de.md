@@ -53,6 +53,7 @@
 Kostenlos und inoffiziell, nur für den persönlichen und nicht kommerziellen Gebrauch. Liest `GameTelemetryService` (127.0.0.1:2942) und kann starcitizen-api.com abfragen.
 
 ## Neuigkeiten
+- **1.15.1**: Erstellt das Spiel eine neue Passphrase, übernimmt die Konsole sie von selbst. Quantum-, Scan-, Abbau- und Bergungsmodus: Ein zweiter Klick verlässt den Modus, und die Quantum-Schaltfläche ist in jedem Flugmodus da. Neue Schaltfläche *Erweitertes HUD*.
 - **1.15.0**: Die Konsole zieht in Windows ein. Ein Symbol neben der Uhr zum Öffnen, Aktualisieren oder Beenden. Sie kann sich beim Spielstart öffnen, sich auf deinem zweiten Bildschirm wieder öffnen und während des Spiels auf Tastenkürzel reagieren. Eine Startanleitung in vier Schritten mit Häkchen und eine Schaltfläche *Durchsuchen* für den Spielordner.
 - **1.14.2**: Du kannst jetzt den Spielordner wählen: Klicke oben links auf die Verbindungsschaltfläche, dann auf *Spielordner*. Ein defektes oder getrenntes Laufwerk verhindert den Start der Konsole nicht mehr.
 - **1.14.1**: Sauerstoff heißt jetzt Blutsauerstoff: Das Spiel sendet den Vorrat des Anzugs nicht. Ein Wert, den das Spiel nicht sendet, wird auf allen Bildschirmen als „–“ angezeigt, nie als 0 %. Neue Schaltfläche *Problem melden*: Sie erstellt einen Bericht ohne persönliche Daten, den du prüfst und selbst sendest.
